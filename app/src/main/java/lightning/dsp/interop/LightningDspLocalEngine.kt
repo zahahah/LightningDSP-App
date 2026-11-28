@@ -104,9 +104,9 @@ class LightningDspLocalEngine(
         return LightningDspWrapper.setLimiter(handle, threshold, release) and LightningDspWrapper.setPostGain(handle, postGain)
     }
 
-    override fun setReverb(enable: Boolean, preset: Int): Boolean
+    override fun setReverb(enable: Boolean, preset: Int, intensityPercent: Int): Boolean
     {
-        return LightningDspWrapper.setReverb(handle, enable, preset)
+        return LightningDspWrapper.setReverb(handle, enable, preset, intensityPercent.coerceIn(0, 100))
     }
 
     override fun setCrossfeed(enable: Boolean, mode: Int): Boolean

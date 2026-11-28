@@ -45,6 +45,7 @@ class LightningDspCardView(context: Context) : LinearLayout(context),
         Effect("convolver", Constants.PREF_CONVOLVER, R.string.key_convolver_enable, R.string.convolver_enable)
     )
     private val parameters = mapOf(
+        "reverb" to Parameter(Constants.PREF_REVERB, R.string.key_reverb_intensity, R.string.reverb_intensity, 100f, 0f, 100f),
         "bass" to Parameter(Constants.PREF_BASS, R.string.key_bass_max_gain, R.string.bass_max_gain, 5f, 3f, 15f),
         "stereo_wide" to Parameter(Constants.PREF_STEREOWIDE, R.string.key_stereowide_mode, R.string.stereowide_level, 60f, 30f, 75f),
         "tube" to Parameter(Constants.PREF_TUBE, R.string.key_tube_drive, R.string.tube_drive, 2f, -3f, 12f)
@@ -216,7 +217,9 @@ class LightningDspCardView(context: Context) : LinearLayout(context),
 
     private fun updateValueLabel(value: Float) {
         val parameter = selectedParameter
-        val valueText = if (parameter?.key == R.string.key_stereowide_mode)
+        val valueText = if (parameter?.key == R.string.key_reverb_intensity)
+            String.format(Locale.getDefault(), "%.0f%%", value)
+        else if (parameter?.key == R.string.key_stereowide_mode)
             String.format(Locale.getDefault(), "%.1f", value)
         else String.format(Locale.getDefault(), "%+.1f dB", value)
         valueLabel.text = context.getString(parameter?.title ?: R.string.output_control_postgain) + " · " + valueText

@@ -16,5 +16,19 @@
             android:key="@string/key_reverb_preset"
             app:useSimpleSummaryProvider="true"
             app:iconSpaceReserved="false"/>
+        <lightning.dsp.preference.MaterialSeekbarPreference
+            android:title="@string/reverb_intensity"
+            android:summary="@string/reverb_intensity_summary"
+            android:key="@string/key_reverb_intensity"
+            android:defaultValue="100"
+            app:minValue="0"
+            app:maxValue="100"
+            app:unit="%"
+            app:precision="0"
+            app:seekBarIncrement="1"
+            app:allowDividerAbove="false"
+            app:updatesContinuously="true"
+            app:showSeekBarValue="true"
+            app:iconSpaceReserved="false"/>
     </lightning.dsp.preference.SwitchPreferenceGroup>
 </PreferenceScreen>

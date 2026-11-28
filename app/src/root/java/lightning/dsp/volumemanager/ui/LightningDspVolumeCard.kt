@@ -118,6 +118,9 @@ private data class DspEffect(
 private val bassParameter = DspParameter(
     Constants.PREF_BASS, R.string.key_bass_max_gain, R.string.bass_max_gain, 5f, 3f, 15f, "Bass gain"
 )
+private val reverbParameter = DspParameter(
+    Constants.PREF_REVERB, R.string.key_reverb_intensity, R.string.reverb_intensity, 100f, 0f, 100f, "Reverb intensity"
+)
 private val stereoParameter = DspParameter(
     Constants.PREF_STEREOWIDE, R.string.key_stereowide_mode, R.string.stereowide_level, 60f, 30f, 75f, "Stereo width"
 )
@@ -130,7 +133,7 @@ private val dspEffects = listOf(
     DspEffect("bass", Constants.PREF_BASS, R.string.key_bass_enable, R.string.ldsp_vm_effect_bass, "BASS", bassParameter),
     DspEffect("equalizer", Constants.PREF_EQ, R.string.key_eq_enable, R.string.eq_enable, "MEQ"),
     DspEffect("graphic_eq", Constants.PREF_GEQ, R.string.key_geq_enable, R.string.geq_enable, "AREQ"),
-    DspEffect("reverb", Constants.PREF_REVERB, R.string.key_reverb_enable, R.string.ldsp_vm_effect_reverb, "REV"),
+    DspEffect("reverb", Constants.PREF_REVERB, R.string.key_reverb_enable, R.string.ldsp_vm_effect_reverb, "REV", reverbParameter),
     DspEffect("stereo_wide", Constants.PREF_STEREOWIDE, R.string.key_stereowide_enable, R.string.ldsp_vm_effect_stereo, "ST", stereoParameter),
     DspEffect("crossfeed", Constants.PREF_CROSSFEED, R.string.key_crossfeed_enable, R.string.crossfeed_enable, "CF"),
     DspEffect("tube", Constants.PREF_TUBE, R.string.key_tube_enable, R.string.tube_enable, "AM", tubeParameter),
@@ -380,7 +383,9 @@ internal fun LightningDspVolumeCard(
                 range = range,
                 enabled = true,
                 label = parameter?.shortTitle ?: context.getString(R.string.output_control_postgain),
-                valueLabel = if (parameter?.key == R.string.key_stereowide_mode)
+                valueLabel = if (parameter?.key == R.string.key_reverb_intensity)
+                    String.format(Locale.getDefault(), "%.0f%%", sliderValue)
+                else if (parameter?.key == R.string.key_stereowide_mode)
                     String.format(Locale.getDefault(), "%.1f", sliderValue)
                 else String.format(Locale.getDefault(), "%+.1f dB", sliderValue),
                 // Capture this composition's selected effect explicitly. A callable reference

@@ -140,6 +140,7 @@ abstract class LightningDspBaseEngine(
             cache.select(Constants.PREF_REVERB)
             val reverbEnabled = cache.get(R.string.key_reverb_enable, false)
             val reverbPreset = cache.get(R.string.key_reverb_preset, "0").toInt()
+            val reverbIntensity = ReverbIntensityPolicy.percent(cache.get(R.string.key_reverb_intensity, 100f))
 
             cache.select(Constants.PREF_STEREOWIDE)
             val swEnabled = cache.get(R.string.key_stereowide_enable, false)
@@ -179,7 +180,7 @@ abstract class LightningDspBaseEngine(
                     Constants.PREF_BASS -> setBassBoost(bassEnabled, bassMaxGain)
                     Constants.PREF_EQ -> setMultiEqualizer(eqEnabled, eqFilterType, eqInterpolationMode, eqBands)
                     Constants.PREF_GEQ -> setGraphicEq(geqEnabled, geqBands)
-                    Constants.PREF_REVERB -> setReverb(reverbEnabled, reverbPreset)
+                    Constants.PREF_REVERB -> setReverb(reverbEnabled, reverbPreset, reverbIntensity)
                     Constants.PREF_STEREOWIDE -> setStereoEnhancement(swEnabled, swMode)
                     Constants.PREF_CROSSFEED -> setCrossfeed(crossfeedEnabled, crossfeedMode)
                     Constants.PREF_TUBE -> setVacuumTube(tubeEnabled, tubeDrive)
@@ -373,7 +374,7 @@ abstract class LightningDspBaseEngine(
 
     // Effect config
     abstract fun setOutputControl(threshold: Float, release: Float, postGain: Float): Boolean
-    abstract fun setReverb(enable: Boolean, preset: Int): Boolean
+    abstract fun setReverb(enable: Boolean, preset: Int, intensityPercent: Int): Boolean
     abstract fun setCrossfeed(enable: Boolean, mode: Int): Boolean
     abstract fun setCrossfeedCustom(enable: Boolean, fcut: Int, feed: Int): Boolean
     abstract fun setBassBoost(enable: Boolean, maxGain: Float): Boolean

@@ -65,6 +65,7 @@ class LightningDspRemoteEngine(
 
     @Volatile var effect: AudioEffectHidden? = createEffect()
     private val effectAttachmentLock = Any()
+    private val reverbPresetState = ReverbPresetState()
     @Volatile private var disposed = false
     private val supplementalState = SupplementalStateFence(
         canUseEndpoint = { supplemental && sessionId > 0 &&
@@ -417,11 +418,19 @@ class LightningDspRemoteEngine(
         ) == AudioEffect.SUCCESS) and (effect.setParameter(1200, enable.toShort()) == AudioEffect.SUCCESS)
     }
 
-    override fun setReverb(enable: Boolean, preset: Int): Boolean {
+    override fun setReverb(enable: Boolean, preset: Int, intensityPercent: Int): Boolean {
+        val endpoint = effect ?: return false
         var ret = true
-        if (enable)
-            ret = effect.setParameter(128, preset.toShort()) == AudioEffect.SUCCESS
-        return ret and (effect.setParameter(1203, enable.toShort()) == AudioEffect.SUCCESS)
+        if (enable) {
+            // Changing the mix must not clear the room's active tail. A new endpoint
+            // still receives the full preset, even when its ID has not changed.
+            if (reverbPresetState.needsPreset(endpoint, preset)) {
+                ret = endpoint.setParameter(128, preset.toShort()) == AudioEffect.SUCCESS
+                if (ret) reverbPresetState.markApplied(endpoint, preset)
+            }
+            ret = (endpoint.setParameter(129, intensityPercent.coerceIn(0, 100).toShort()) == AudioEffect.SUCCESS) and ret
+        }
+        return ret and (endpoint.setParameter(1203, enable.toShort()) == AudioEffect.SUCCESS)
     }
 
     override fun setCrossfeed(enable: Boolean, mode: Int): Boolean {

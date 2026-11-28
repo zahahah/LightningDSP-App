@@ -32,7 +32,7 @@ object LightningDspWrapper {
     external fun setMultiEqualizer(self: LightningDspHandle, enable: Boolean, filterType: Int, interpolationMode: Int, bands: DoubleArray): Boolean
     external fun setVdc(self: LightningDspHandle, enable: Boolean, vdcContents: String): Boolean
     external fun setCompander(self: LightningDspHandle, enable: Boolean, timeConstant: Float, granularity: Int, tfResolution: Int, bands: DoubleArray): Boolean
-    external fun setReverb(self: LightningDspHandle, enable: Boolean, preset: Int): Boolean
+    external fun setReverb(self: LightningDspHandle, enable: Boolean, preset: Int, intensityPercent: Int): Boolean
     external fun setConvolver(self: LightningDspHandle, enable: Boolean, impulseResponse: FloatArray, irChannels: Int, irFrames: Int): Boolean
     external fun setGraphicEq(self: LightningDspHandle, enable: Boolean, graphicEq: String): Boolean
     external fun setCrossfeed(self: LightningDspHandle, enable: Boolean, mode: Int, customFcut: Int, customFeed: Int): Boolean

@@ -117,6 +117,7 @@
     <string name="key_geq_nodes" translatable="false">geq_nodes</string>
 
     <string name="key_reverb_enable" translatable="false">reverb_enable</string>
+    <string name="key_reverb_intensity" translatable="false">reverb_intensity</string>
     <string name="key_reverb_preset" translatable="false">reverb_preset</string>
 
     <string name="key_stereowide_enable" translatable="false">stereowide_enable</string>
