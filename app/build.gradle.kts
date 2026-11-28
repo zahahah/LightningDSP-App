@@ -277,36 +277,44 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 }
 
-// Keep the vendored DSP submodule pinned to upstream while carrying the small
-// LightningDSP post-gain fix as a reproducible app-repository patch.
+// Keep the vendored DSP submodule pinned to upstream while carrying the
+// LightningDSP DSP fixes as reproducible app-repository patches.
 val postGainPatch = layout.projectDirectory.file("patches/extra-post-gain-30db.patch")
+val reverbIntensityPatch = layout.projectDirectory.file("patches/reverb-intensity.patch")
 val vendoredDsp = layout.projectDirectory.dir("src/main/cpp/libjamesdsp").asFile
-val patchedPostGainSources = listOf(
+val patchedDspSources = listOf(
     file("src/main/cpp/libjamesdsp/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c"),
     file("src/main/cpp/libjamesdsp/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c"),
+    file("src/main/cpp/libjamesdsp/Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/reverb.c"),
+    file("src/main/cpp/libjamesdsp/Main/libjamesdsp/jni/jamesdsp/jdsp/jdsp_header.h"),
 )
-val applyPostGainPatch = tasks.register("applyLightningDspPostGainPatch") {
-    inputs.file(postGainPatch)
-    outputs.files(patchedPostGainSources)
+val applyLightningDspPatches = tasks.register("applyLightningDspPatches") {
+    inputs.files(postGainPatch, reverbIntensityPatch)
+    outputs.files(patchedDspSources)
     doLast {
-        val alreadyApplied = project.exec {
-            workingDir = vendoredDsp
-            commandLine("git", "apply", "--reverse", "--check", postGainPatch.asFile.absolutePath)
-            isIgnoreExitValue = true
-            standardOutput = ByteArrayOutputStream()
-            errorOutput = ByteArrayOutputStream()
-        }.exitValue == 0
-        if (!alreadyApplied) {
-            project.exec {
+        listOf(postGainPatch, reverbIntensityPatch).forEach { patch ->
+            val alreadyApplied = project.exec {
                 workingDir = vendoredDsp
-                commandLine("git", "apply", "--check", postGainPatch.asFile.absolutePath)
-            }.assertNormalExitValue()
-            project.exec {
-                workingDir = vendoredDsp
-                commandLine("git", "apply", postGainPatch.asFile.absolutePath)
-            }.assertNormalExitValue()
+                commandLine("git", "apply", "--reverse", "--check", patch.asFile.absolutePath)
+                isIgnoreExitValue = true
+                standardOutput = ByteArrayOutputStream()
+                errorOutput = ByteArrayOutputStream()
+            }.exitValue == 0
+            if (!alreadyApplied) {
+                project.exec {
+                    workingDir = vendoredDsp
+                    commandLine("git", "apply", "--check", patch.asFile.absolutePath)
+                }.assertNormalExitValue()
+                project.exec {
+                    workingDir = vendoredDsp
+                    commandLine("git", "apply", patch.asFile.absolutePath)
+                }.assertNormalExitValue()
+            }
         }
     }
+}
+val applyPostGainPatch = tasks.register("applyLightningDspPostGainPatch") {
+    dependsOn(applyLightningDspPatches)
 }
 tasks.named("preBuild").configure { dependsOn(applyPostGainPatch) }
 tasks.configureEach {

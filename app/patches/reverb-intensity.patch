@@ -1,0 +1,149 @@
+diff --git a/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c b/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c
+index 67d7213..59a8153 100644
+--- a/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c
++++ b/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c
+@@ -379,6 +379,13 @@ int32_t EffectDSPMainCommand(EffectDSPMain *dspmain, uint32_t cmdCode, uint32_t
+ 				*replyData = 0;
+ 				return 0;
+ 			}
++			else if (cmd == 129)
++			{
++				int16_t reverbIntensity = ((int16_t *)cep)[8];
++				Reverb_SetIntensity(&dspmain->jdsp, reverbIntensity);
++				*replyData = 0;
++				return 0;
++			}
+ 			else if (cmd == 1204)
+ 			{
+ 				int16_t stereoWidenEnabled = ((int16_t *)cep)[8];
+diff --git a/Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/reverb.c b/Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/reverb.c
+index ccb7e6f..8f5fad7 100644
+--- a/Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/reverb.c
++++ b/Main/libjamesdsp/jni/jamesdsp/jdsp/Effects/reverb.c
+@@ -928,7 +928,29 @@ void sf_reverb_process(sf_reverb_state_st *rv, float inputL, float inputR, float
+ // Reverb
+ void Reverb_SetParam(JamesDSPLib *jdsp, int presets)
+ {
+-	sf_presetreverb(&jdsp->reverb, (int)jdsp->fs, (sf_reverb_preset)presets);
++	const int rate = (int)jdsp->fs;
++	if (jdsp->reverb.presetConfigured &&
++		jdsp->reverb.configuredPreset == presets &&
++		jdsp->reverb.configuredRate == rate)
++		return;
++
++	sf_presetreverb(&jdsp->reverb, rate, (sf_reverb_preset)presets);
++	jdsp->reverb.configuredPreset = presets;
++	jdsp->reverb.configuredRate = rate;
++	jdsp->reverb.presetConfigured = 1;
++}
++
++void Reverb_SetIntensity(JamesDSPLib *jdsp, int intensityPercent)
++{
++	if (intensityPercent < 0)
++		intensityPercent = 0;
++	if (intensityPercent > 100)
++		intensityPercent = 100;
++
++	const float target = (float)intensityPercent / 100.0f;
++	uint32_t targetBits;
++	memcpy(&targetBits, &target, sizeof(targetBits));
++	__atomic_store_n(&jdsp->reverb.intensityTargetBits, targetBits, __ATOMIC_RELAXED);
+ }
+ void ReverbEnable(JamesDSPLib *jdsp)
+ {
+@@ -940,6 +962,50 @@ void ReverbDisable(JamesDSPLib *jdsp)
+ }
+ void ReverbProcess(JamesDSPLib *jdsp, size_t n)
+ {
++	uint32_t targetBits = __atomic_load_n(&jdsp->reverb.intensityTargetBits, __ATOMIC_RELAXED);
++	float target;
++	memcpy(&target, &targetBits, sizeof(target));
++	const float sampleRate = jdsp->fs;
++	float intensity = jdsp->reverb.currentIntensity;
++	if (!jdsp->reverb.rampInitialized || targetBits != jdsp->reverb.rampTargetBits)
++	{
++		jdsp->reverb.rampTargetBits = targetBits;
++		jdsp->reverb.rampInitialized = 1;
++		const int rampFrames = sampleRate > 0.0f ? (int)(sampleRate * 0.020f + 0.5f) : 1;
++		jdsp->reverb.rampRemaining = intensity == target ? 0 : rampFrames;
++		jdsp->reverb.rampStep = jdsp->reverb.rampRemaining > 0
++			? (target - intensity) / (float)jdsp->reverb.rampRemaining
++			: 0.0f;
++	}
+ 	for (size_t i = 0; i < n; i++)
+-		sf_reverb_process(&jdsp->reverb, jdsp->tmpBuffer[0][i], jdsp->tmpBuffer[1][i], &jdsp->tmpBuffer[0][i], &jdsp->tmpBuffer[1][i]);
++	{
++		const float dryL = jdsp->tmpBuffer[0][i];
++		const float dryR = jdsp->tmpBuffer[1][i];
++		float processedL, processedR;
++		sf_reverb_process(&jdsp->reverb, dryL, dryR, &processedL, &processedR);
++		if (jdsp->reverb.rampRemaining > 0)
++		{
++			intensity += jdsp->reverb.rampStep;
++			--jdsp->reverb.rampRemaining;
++			if (jdsp->reverb.rampRemaining == 0)
++				intensity = target;
++		}
++		if (intensity <= 0.0f)
++		{
++			jdsp->tmpBuffer[0][i] = dryL;
++			jdsp->tmpBuffer[1][i] = dryR;
++		}
++		else if (intensity >= 1.0f)
++		{
++			// Keep the historical full-strength output bit-identical.
++			jdsp->tmpBuffer[0][i] = processedL;
++			jdsp->tmpBuffer[1][i] = processedR;
++		}
++		else
++		{
++			jdsp->tmpBuffer[0][i] = dryL + (processedL - dryL) * intensity;
++			jdsp->tmpBuffer[1][i] = dryR + (processedR - dryR) * intensity;
++		}
++	}
++	jdsp->reverb.currentIntensity = intensity;
+ }
+diff --git a/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c b/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c
+index b840240..f4da3c1 100644
+--- a/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c
++++ b/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c
+@@ -1112,6 +1112,9 @@ void JamesDSPInit(JamesDSPLib *jdsp, int n, float sample_rate)
+ 	CompressorDisable(jdsp);
+ 	BassBoostConstructor(jdsp);
+ 	BassBoostDisable(jdsp);
++	// Existing presets remain at their full strength unless an intensity is set.
++	jdsp->reverb.currentIntensity = 1.0f;
++	Reverb_SetIntensity(jdsp, 100);
+ 	ReverbDisable(jdsp);
+ 	StereoEnhancementConstructor(jdsp);
+ 	StereoEnhancementDisable(jdsp);
+diff --git a/Main/libjamesdsp/jni/jamesdsp/jdsp/jdsp_header.h b/Main/libjamesdsp/jni/jamesdsp/jdsp/jdsp_header.h
+index d09661c..567c435 100644
+--- a/Main/libjamesdsp/jni/jamesdsp/jdsp/jdsp_header.h
++++ b/Main/libjamesdsp/jni/jamesdsp/jdsp/jdsp_header.h
+@@ -358,6 +358,17 @@ typedef struct
+ 	float ertolate; // early reflection mix parameters
+ 	float erefwet;
+ 	float dry;
++	// Reverb output mix state. The target is exchanged atomically with the
++	// AudioEffect control thread; currentIntensity is audio-thread owned.
++	uint32_t intensityTargetBits;
++	float currentIntensity;
++	uint32_t rampTargetBits;
++	float rampStep;
++	int rampRemaining;
++	int rampInitialized;
++	int configuredPreset;
++	int configuredRate;
++	int presetConfigured;
+ } sf_reverb_state_st;
+ typedef enum
+ {
+@@ -607,6 +618,7 @@ extern void BassBoostSetParam(JamesDSPLib *jdsp, float maxG);
+ extern void BassBoostProcess(JamesDSPLib *jdsp, size_t n);
+ // Reverb
+ extern void Reverb_SetParam(JamesDSPLib *jdsp, int presets);
++extern void Reverb_SetIntensity(JamesDSPLib *jdsp, int intensityPercent);
+ extern void ReverbEnable(JamesDSPLib *jdsp);
+ extern void ReverbDisable(JamesDSPLib *jdsp);
+ extern void ReverbProcess(JamesDSPLib *jdsp, size_t n);

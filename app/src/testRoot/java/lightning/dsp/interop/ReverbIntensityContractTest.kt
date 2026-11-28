@@ -25,11 +25,26 @@ class ReverbIntensityContractTest {
         val local = source("src/main/java/lightning/dsp/interop/LightningDspLocalEngine.kt")
         val remote = source("src/main/java/lightning/dsp/interop/LightningDspRemoteEngine.kt")
         val wrapper = source("src/main/java/lightning/dsp/interop/LightningDspWrapper.kt")
+        val jni = source("src/main/cpp/liblightningdsp-wrapper/LightningDspWrapper.cpp")
         assertTrue(local.contains("LightningDspWrapper.setReverb(handle, enable, preset, intensityPercent.coerceIn(0, 100))"))
         assertTrue(wrapper.contains("setReverb(self: LightningDspHandle, enable: Boolean, preset: Int, intensityPercent: Int)"))
+        assertTrue(jni.contains("jint intensityPercent"))
+        assertTrue(jni.contains("Reverb_SetIntensity(dsp, intensityPercent)"))
         assertTrue(remote.contains("reverbPresetState.needsPreset(endpoint, preset)"))
         assertTrue(remote.contains("if (ret) reverbPresetState.markApplied(endpoint, preset)"))
         assertTrue(remote.contains("endpoint.setParameter(129, intensityPercent.coerceIn(0, 100).toShort())"))
+    }
+
+    @Test fun vendoredDspPatchesAreReproduciblyAppliedBeforeNativeBuilds() {
+        val build = source("build.gradle.kts")
+        assertTrue(build.contains("applyLightningDspPatches"))
+        assertTrue(build.contains("reverbIntensityPatch"))
+        assertTrue(build.contains("dependsOn(applyPostGainPatch)"))
+        assertTrue(File(app, "patches/reverb-intensity.patch").isFile)
+        val patch = File(app, "patches/reverb-intensity.patch").readText()
+        assertTrue(patch.contains("cmd == 129"))
+        assertTrue(patch.contains("Reverb_SetIntensity"))
+        assertFalse("Reverb patch must not duplicate the independent post-gain patch", patch.contains("JamesDSPSetPostGain"))
     }
 
     @Test fun bothVolumePanelsExposeTheSameSavedPercentageParameter() {

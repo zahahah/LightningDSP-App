@@ -442,9 +442,11 @@ Java_lightning_dsp_interop_LightningDspWrapper_setCompander(JNIEnv *env, jobject
 
 extern "C" JNIEXPORT jboolean JNICALL
 Java_lightning_dsp_interop_LightningDspWrapper_setReverb(JNIEnv *env, jobject obj, jlong self,
-                                                                          jboolean enable, jint preset)
+                                                                          jboolean enable, jint preset,
+                                                                          jint intensityPercent)
 {
     DECLARE_DSP_B
+    Reverb_SetIntensity(dsp, intensityPercent);
     if(enable)
     {
         Reverb_SetParam(dsp, preset);
