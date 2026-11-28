@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 import lightning.dsp.flavor.RootShellImpl
 import lightning.dsp.volumemanager.backend.OverlayPermissionGrant
 import lightning.dsp.volumemanager.backend.NotificationListenerAccessGrant
+import lightning.dsp.service.NotificationListenerComponentLifecycle
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -260,6 +261,8 @@ class LightningDspVolumeManagerActivity : BaseActivity() {
                 lifecycleScope.launch {
                     try {
                         val accessGranted = withContext(Dispatchers.IO) {
+                            NotificationListenerComponentLifecycle.enableForMediaControlsRequest(
+                                this@LightningDspVolumeManagerActivity)
                             NotificationListenerAccessGrant.grant(
                                 Process.myUid() / 100000,
                                 { NotificationManagerCompat.getEnabledListenerPackages(this@LightningDspVolumeManagerActivity)
@@ -271,6 +274,7 @@ class LightningDspVolumeManagerActivity : BaseActivity() {
                         if (accessGranted) {
                             LightningDspVolumeManager.setShowMediaControls(true)
                         } else {
+                            NotificationListenerComponentLifecycle.sync(this@LightningDspVolumeManagerActivity)
                             isChecked = false
                             Toast.makeText(this@LightningDspVolumeManagerActivity,
                                 R.string.ldsp_vm_media_play_pause_access_failed, Toast.LENGTH_LONG).show()

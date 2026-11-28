@@ -28,6 +28,7 @@ import lightning.dsp.flavor.UpdateManager
 import lightning.dsp.model.preference.ThemeMode
 import lightning.dsp.model.room.AppBlocklistDatabase
 import lightning.dsp.model.room.AppBlocklistRepository
+import lightning.dsp.service.NotificationListenerComponentLifecycle
 import lightning.dsp.service.RootAudioProcessorService
 import lightning.dsp.session.dump.DumpManager
 import lightning.dsp.session.root.RootSessionDatabase
@@ -176,6 +177,10 @@ open class MainApplication : Application(), SharedPreferences.OnSharedPreference
             seed("lightningdsp_volume_panel", lightning.dsp.utils.preferences.RootExperienceDefaults::panel)
         }
 
+        // Do not let Android keep the notification listener's process alive when no root
+        // media-session feature currently needs it.
+        NotificationListenerComponentLifecycle.sync(this)
+
         if (isRoot()) applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             if (!lightning.dsp.interop.DiagnosticModeOption.restore(this@MainApplication))
                 Timber.w("Diagnostic mode could not be restored; root diagnostic state is unverified")
@@ -259,6 +264,11 @@ open class MainApplication : Application(), SharedPreferences.OnSharedPreference
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
+        if (isRoot() && (key == null || key == getString(R.string.key_audioformat_processing) ||
+                key == getString(R.string.key_audioformat_processing_app_mixer) ||
+                key == getString(R.string.key_audioformat_enhanced_processing))) {
+            NotificationListenerComponentLifecycle.sync(this)
+        }
         if (isRoot() && key == lightning.dsp.utils.logging.DiagnosticMode.KEY) {
             applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                 if (!lightning.dsp.interop.DiagnosticModeOption.restore(this@MainApplication))

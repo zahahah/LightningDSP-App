@@ -1,4 +1,4 @@
-# LightningDSP app 1.7.2-beta-6
+# LightningDSP app 1.7.2-beta-8
 
 This pre-release adds Android 14/15 processing-mode defaults and updates the Fusion Mode description. It also carries forward the work-profile, volume-panel and audio-recovery changes, plus an optional build for testing the modern libxposed API. The usual APK still uses the legacy Xposed entry point to preserve compatibility with existing setups.
 
@@ -15,7 +15,8 @@ This pre-release adds Android 14/15 processing-mode defaults and updates the Fus
 - Improve the panel's initialization after Vector injects late and after SystemUI services become available.
 - Keep the panel centered and sized to its content; expand its media controls without turning the panel into a scrolling viewport.
 - Preserve app rows and media grouping through lock-screen, wake and unlock transitions, and allow touches outside the visible panel to reach the underlying screen.
-- Keep the stock path safe during startup and for Samsung devices unless the replacement is explicitly ready and enabled.
+- Keep the stock path safe for unsupported builds. Route the first volume event to the opted-in replacement while the root suppression lease reconnects, and replay the original stock callback if surface attachment fails.
+- Disable the unused notification-listener component in Global and Fusion when Volume Manager media controls are off; keep it available when Session Mode or those controls need media sessions.
 
 #### Audio and hook reliability
 - Recover Session Mode when AudioFlinger rejects the first effect attachment, without accepting stale work.
@@ -38,7 +39,7 @@ This pre-release adds Android 14/15 processing-mode defaults and updates the Fus
 
 ### Versions and compatibility
 
-Root app **1.7.2/code 156**, package `com.lightning.dsp`, signed with the existing owner certificate. The universal APK includes arm64-v8a, armeabi-v7a, x86 and x86_64 app libraries. This does not make the module's ARM64 audio driver universal.
+Root app **1.7.2/code 158**, package `com.lightning.dsp`, signed with the existing owner certificate. The universal APK includes arm64-v8a, armeabi-v7a, x86 and x86_64 app libraries. This does not make the module's ARM64 audio driver universal.
 
 Work-profile routing depends on Android exposing the profile and an eligible package inventory through the supported root path. The SystemUI replacement requires its app scope and hook enabled in a compatible Vector/LSPosed setup; stock controls remain the fallback when the replacement is unavailable. Global Mode still cannot exclude one app from a shared output mix.
 

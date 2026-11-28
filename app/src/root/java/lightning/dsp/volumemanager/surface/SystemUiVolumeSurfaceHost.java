@@ -109,6 +109,12 @@ public final class SystemUiVolumeSurfaceHost {
         return host != null && host.ready && host.renderingLocked == host.presentationLocked();
     }
 
+    /** True only for the live SystemUI host and the owner's explicit replacement opt-in. */
+    public static boolean isReplacementOptedIn() {
+        SystemUiVolumeSurfaceHost host = instance;
+        return host != null && host.optedIn();
+    }
+
     /** Captured from a verified controller callback, including its original looper. */
     public static void setStockFallback(Runnable fallback) { stockFallback = fallback; }
 

@@ -21,6 +21,7 @@ import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import lightning.dsp.volumemanager.ui.LightningVolumeOverlay
 import lightning.dsp.MainApplication
+import lightning.dsp.service.NotificationListenerComponentLifecycle
 import me.timschneeberger.rootlessjamesdsp.service.NotificationListenerService
 import lightning.dsp.utils.Constants
 import lightning.dsp.utils.extensions.ContextExtensions.sendLocalBroadcast
@@ -978,6 +979,7 @@ object LightningDspVolumeManager {
 
     private fun configureMediaControls() {
         if (!::panelPreferences.isInitialized) return
+        NotificationListenerComponentLifecycle.sync(context)
         var hasNotificationAccess = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
         // The default-enabled controls need the same narrowly scoped grant as the settings switch.
         // Run off the UI thread, at most once per process; never grant when controls are disabled.

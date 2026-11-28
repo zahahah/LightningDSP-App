@@ -67,6 +67,9 @@ class SystemUiVolumePanelHookContractTest {
         assertTrue(hook.contains("backend.before(method, HookBackend.DEFAULT_PRIORITY"))
         assertTrue(hook.contains("if (!suppressionActive()"))
         assertTrue(hook.contains("param.args[1] = flags & ~FLAG_SHOW_UI"))
+        assertTrue(hook.contains("SystemUiVolumeSurfaceHost.isReplacementOptedIn()"))
+        assertTrue(hook.contains("Do not spend the first"))
+        assertTrue(host.contains("public static boolean isReplacementOptedIn()"))
         assertTrue(hook.indexOf("if (!suppressionActive())") <
             hook.indexOf("if (!SystemUiVolumeSurfaceHost.isReady())"))
         assertTrue(hook.contains("Queue this request through the bounded surface attach"))

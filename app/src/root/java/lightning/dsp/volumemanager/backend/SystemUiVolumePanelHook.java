@@ -198,8 +198,17 @@ public final class SystemUiVolumePanelHook {
                     }
                     int flags = (Integer) param.args[1];
                     if (!suppressionActive()) {
-                        if (!SystemUiVolumeSurfaceHost.isReady() && (flags & FLAG_SHOW_UI) != 0)
+                        if ((flags & FLAG_SHOW_UI) != 0 && SystemUiVolumeSurfaceHost.isReplacementOptedIn()) {
+                            // The root suppression lease may lag the user's explicit opt-in
+                            // while its bridge starts or reconnects. Do not spend the first
+                            // volume press merely warming the replacement and showing stock.
+                            // The host keeps this request pending and replays the exact stock
+                            // callback if the bounded surface attach actually fails.
+                            SystemUiVolumeSurfaceHost.showFromVolumeEvent();
+                            param.args[1] = flags & ~FLAG_SHOW_UI;
+                        } else if (!SystemUiVolumeSurfaceHost.isReady() && (flags & FLAG_SHOW_UI) != 0) {
                             SystemUiVolumeSurfaceHost.warmFromVolumeEvent();
+                        }
                         return;
                     }
                     if (!SystemUiVolumeSurfaceHost.isReady()) {
