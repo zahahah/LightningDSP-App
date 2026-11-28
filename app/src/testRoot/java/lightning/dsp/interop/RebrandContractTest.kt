@@ -115,4 +115,29 @@ class RebrandContractTest {
         assertTrue(audioProcessing
             .contains("android:defaultValue=\"false\""))
     }
+
+    @Test fun extendedPostGainReachesTheVendoredDspSetter() {
+        val controller = source("src/main/cpp/libjamesdsp/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c")
+        val setterStart = controller.indexOf("void JamesDSPSetPostGain(")
+        val setterEnd = controller.indexOf("int JamesDSPGetMutexStatus(", setterStart)
+        assertTrue(setterStart >= 0 && setterEnd > setterStart)
+        val setter = controller.substring(setterStart, setterEnd)
+        assertTrue(setter.contains("pGaindB < -30.0"))
+        assertTrue(setter.contains("pGaindB > 30.0"))
+        assertTrue(setter.contains("UINT64_C(0x7ff0000000000000)"))
+
+        val command = source("src/main/cpp/libjamesdsp/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c")
+        val commandStart = command.indexOf("if (cmd == 1500)")
+        val commandEnd = command.indexOf("if (cep->psize == 4 && cep->vsize == 68)", commandStart)
+        assertTrue(commandStart >= 0 && commandEnd > commandStart)
+        val handler = command.substring(commandStart, commandEnd)
+        assertTrue(handler.contains("JamesDSPSetPostGain(&dspmain->jdsp, postgain)"))
+        assertFalse(handler.contains("postgain > 15.0"))
+        assertFalse(handler.contains("postgain < -15.0"))
+
+        val build = source("build.gradle.kts")
+        assertTrue(build.contains("applyLightningDspPostGainPatch"))
+        assertTrue(build.contains("dependsOn(applyPostGainPatch)"))
+        assertTrue(File(app, "patches/extra-post-gain-30db.patch").isFile)
+    }
 }

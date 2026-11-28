@@ -1,3 +1,5 @@
+import java.io.ByteArrayOutputStream
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -273,4 +275,43 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+}
+
+// Keep the vendored DSP submodule pinned to upstream while carrying the small
+// LightningDSP post-gain fix as a reproducible app-repository patch.
+val postGainPatch = layout.projectDirectory.file("patches/extra-post-gain-30db.patch")
+val vendoredDsp = layout.projectDirectory.dir("src/main/cpp/libjamesdsp").asFile
+val patchedPostGainSources = listOf(
+    file("src/main/cpp/libjamesdsp/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c"),
+    file("src/main/cpp/libjamesdsp/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c"),
+)
+val applyPostGainPatch = tasks.register("applyLightningDspPostGainPatch") {
+    inputs.file(postGainPatch)
+    outputs.files(patchedPostGainSources)
+    doLast {
+        val alreadyApplied = project.exec {
+            workingDir = vendoredDsp
+            commandLine("git", "apply", "--reverse", "--check", postGainPatch.asFile.absolutePath)
+            isIgnoreExitValue = true
+            standardOutput = ByteArrayOutputStream()
+            errorOutput = ByteArrayOutputStream()
+        }.exitValue == 0
+        if (!alreadyApplied) {
+            project.exec {
+                workingDir = vendoredDsp
+                commandLine("git", "apply", "--check", postGainPatch.asFile.absolutePath)
+            }.assertNormalExitValue()
+            project.exec {
+                workingDir = vendoredDsp
+                commandLine("git", "apply", postGainPatch.asFile.absolutePath)
+            }.assertNormalExitValue()
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(applyPostGainPatch) }
+tasks.configureEach {
+    if (name.startsWith("configureCMake") || name.startsWith("buildCMake") ||
+        name.startsWith("externalNativeBuild")) {
+        dependsOn(applyPostGainPatch)
+    }
 }

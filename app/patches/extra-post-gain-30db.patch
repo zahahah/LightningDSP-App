@@ -1,0 +1,49 @@
+diff --git a/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c b/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c
+index 67d7213..592af10 100644
+--- a/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c
++++ b/Main/libjamesdsp/jni/jamesdsp/jamesdsp.c
+@@ -616,11 +616,8 @@ int32_t EffectDSPMainCommand(EffectDSPMain *dspmain, uint32_t cmdCode, uint32_t
+ 					limThreshold = -0.09;
+ 				if (limRelease < 0.15)
+ 					limRelease = 0.15;
+-				if (postgain > 15.0)
+-					postgain = 15.0;
+-				if (postgain < -15.0)
+-					postgain = -15.0;
+ 				JLimiterSetCoefficients(&dspmain->jdsp, limThreshold, limRelease);
++				// The shared DSP setter owns finite validation and the +/-30 dB clamp.
+ 				JamesDSPSetPostGain(&dspmain->jdsp, postgain);
+ #ifdef DEBUG
+ 				LOGE("limThreshold: %f, limRelease: %f, postgain: %f", limThreshold, limRelease, postgain);
+diff --git a/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c b/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c
+index b840240..11c40b9 100644
+--- a/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c
++++ b/Main/libjamesdsp/jni/jamesdsp/jdsp/jdspController.c
+@@ -1148,10 +1148,16 @@ void JamesDSPInit(JamesDSPLib *jdsp, int n, float sample_rate)
+ }
+ void JamesDSPSetPostGain(JamesDSPLib *jdsp, double pGaindB)
+ {
+-	if (pGaindB < -15.0f)
+-		pGaindB = -15.0f;
+-	if (pGaindB > 15.0f)
+-		pGaindB = 15.0f;
++	// Keep non-finite values out of DSP state even in the -Ofast build.
++	uint64_t bits;
++	memcpy(&bits, &pGaindB, sizeof(bits));
++	const volatile uint64_t encoded = bits;
++	if ((encoded & UINT64_C(0x7ff0000000000000)) == UINT64_C(0x7ff0000000000000))
++		pGaindB = 0.0;
++	if (pGaindB < -30.0)
++		pGaindB = -30.0;
++	if (pGaindB > 30.0)
++		pGaindB = 30.0;
+ 	jdsp->postGain = db2magf(pGaindB);
+ }
+ int JamesDSPGetMutexStatus(JamesDSPLib *jdsp)
+@@ -1259,4 +1265,4 @@ void JamesDSPFree(JamesDSPLib *jdsp)
+ 		FreeIntegerASRCHandler(&jdsp->asrc[1]);
+ 	}
+ 	jdsp_unlock(jdsp);
+-}
+\ No newline at end of file
++}
