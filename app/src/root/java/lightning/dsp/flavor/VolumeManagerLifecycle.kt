@@ -5,6 +5,7 @@ import lightning.dsp.volumemanager.backend.LightningDspVolumeManager
 import lightning.dsp.volumemanager.backend.VolumeManagerStartupPolicy
 import lightning.dsp.volumemanager.focus.DisableAudioFocusOption
 import lightning.dsp.volumemanager.backend.SystemUiVolumePanelOption
+import lightning.dsp.volumemanager.media.BluetoothMediaKeyOption
 import timber.log.Timber
 
 /** Resume an enabled mixer on app entry or the authorized boot/late-load service path. */
@@ -21,6 +22,9 @@ object VolumeManagerLifecycle {
         }
         if (SystemUiVolumePanelOption.requested(appContext)) {
             Thread({ SystemUiVolumePanelOption.restore(appContext) }, "LDSP-systemui-panel-restore").start()
+        }
+        if (BluetoothMediaKeyOption.requested(appContext)) {
+            Thread({ BluetoothMediaKeyOption.restore(appContext) }, "LDSP-bt-media-toggle-restore").start()
         }
         val preferences = appContext
             .getSharedPreferences("lightningdsp_volume_manager", Context.MODE_PRIVATE)

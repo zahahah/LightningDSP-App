@@ -6,12 +6,14 @@ import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 import java.lang.reflect.Method;
 import lightning.dsp.interop.AudioCompatibilityHook;
+import lightning.dsp.volumemanager.media.BluetoothMediaKeyCompatibilityHook;
 import lightning.dsp.volumemanager.backend.SystemUiVolumePanelHook;
 import lightning.dsp.volumemanager.focus.DisableAudioFocusHook;
 
 public final class LegacyHookModule implements IXposedHookLoadPackage, HookBackend {
     @Override public void handleLoadPackage(XC_LoadPackage.LoadPackageParam info) {
         DisableAudioFocusHook.install(this, info.packageName, info.classLoader);
+        BluetoothMediaKeyCompatibilityHook.install(this, info.packageName, info.classLoader);
         AudioCompatibilityHook.install(this, info.packageName, info.processName, info.appInfo);
         SystemUiVolumePanelHook.install(this, info.packageName, info.processName);
     }

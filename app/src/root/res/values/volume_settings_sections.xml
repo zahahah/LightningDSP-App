@@ -11,6 +11,12 @@
     <string name="ldsp_vm_media_play_pause" tools:ignore="MissingTranslation">Show media play/pause buttons</string>
     <string name="ldsp_vm_media_play_pause_summary" tools:ignore="MissingTranslation">When enabled, root grants LightningDSP notification access for media controls. Supported players show a button; paused apps stay in the floating panel for 3 minutes.</string>
     <string name="ldsp_vm_media_play_pause_access_failed" tools:ignore="MissingTranslation">Could not enable media controls. Allow notification access for LightningDSP and try again.</string>
+    <string name="ldsp_vm_bluetooth_media_keys" tools:ignore="MissingTranslation">Bluetooth media buttons</string>
+    <string name="ldsp_vm_bluetooth_media_toggle" tools:ignore="MissingTranslation">Treat Bluetooth PAUSE as a play/pause toggle</string>
+    <string name="ldsp_vm_bluetooth_media_toggle_summary" tools:ignore="MissingTranslation">Only enable this for headsets that send PAUSE for both play/pause presses. Dedicated Bluetooth pause commands will also toggle playback. Requires LightningDSP enabled in Vector/LSPosed with System Framework scope.</string>
+    <string name="ldsp_vm_bluetooth_media_toggle_ready" tools:ignore="MissingTranslation">System Framework hook is live. The change applies immediately and only to Bluetooth PAUSE events.</string>
+    <string name="ldsp_vm_bluetooth_media_toggle_unavailable" tools:ignore="MissingTranslation">Unavailable: enable LightningDSP in Vector/LSPosed with System Framework scope, then restart Android.</string>
+    <string name="ldsp_vm_bluetooth_media_toggle_failed" tools:ignore="MissingTranslation">Could not update Bluetooth media-key compatibility.</string>
     <string name="ldsp_vm_app_dsp_power" tools:ignore="MissingTranslation">Show app DSP power buttons</string>
     <string name="ldsp_vm_app_dsp_power_summary" tools:ignore="MissingTranslation">Show buttons to turn LightningDSP effects on or off for each app.</string>
     <string name="ldsp_vm_app_dsp_power_global_summary" tools:ignore="MissingTranslation">Show buttons to turn LightningDSP effects on or off for each app. Unavailable in Global Mode, works only in Session Mode and Fusion Mode.</string>
