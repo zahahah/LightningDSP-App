@@ -43,7 +43,6 @@ import lightning.dsp.MainApplication
 import lightning.dsp.volumemanager.backend.SHOW_MEDIA_CONTROLS_KEY
 import lightning.dsp.volumemanager.backend.SystemUiVolumePanelOption
 import lightning.dsp.volumemanager.focus.DisableAudioFocusOption
-import lightning.dsp.volumemanager.media.BluetoothMediaKeyOption
 import me.timschneeberger.rootlessjamesdsp.service.NotificationListenerService
 
 /** Root-only, native LightningDSP entry point for the integrated per-app mixer. */
@@ -294,61 +293,6 @@ class LightningDspVolumeManagerActivity : BaseActivity() {
             setText(R.string.ldsp_vm_media_play_pause_summary)
             setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
         })
-        addSection(R.string.ldsp_vm_bluetooth_media_keys)
-        var revertingBluetoothMediaToggle = false
-        val bluetoothMediaToggleStatus = TextView(settingsContext).apply {
-            setText(R.string.ldsp_vm_bluetooth_media_toggle_unavailable)
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
-        }
-        val bluetoothMediaToggleSwitch = MaterialSwitch(settingsContext).apply {
-            setText(R.string.ldsp_vm_bluetooth_media_toggle)
-            isChecked = BluetoothMediaKeyOption.requested(applicationContext)
-            isEnabled = false
-            setOnCheckedChangeListener { _, checked ->
-                if (revertingBluetoothMediaToggle) return@setOnCheckedChangeListener
-                isEnabled = false
-                Thread({
-                    val success = BluetoothMediaKeyOption.set(applicationContext, checked)
-                    val available = BluetoothMediaKeyOption.available()
-                    runOnUiThread {
-                        if (!success) {
-                            revertingBluetoothMediaToggle = true
-                            isChecked = BluetoothMediaKeyOption.requested(applicationContext)
-                            revertingBluetoothMediaToggle = false
-                            Toast.makeText(this@LightningDspVolumeManagerActivity,
-                                R.string.ldsp_vm_bluetooth_media_toggle_failed, Toast.LENGTH_LONG).show()
-                        }
-                        isEnabled = BluetoothMediaKeyOption.canConfigure() &&
-                            (available || BluetoothMediaKeyOption.requested(applicationContext))
-                        bluetoothMediaToggleStatus.setText(if (available)
-                            R.string.ldsp_vm_bluetooth_media_toggle_ready
-                            else R.string.ldsp_vm_bluetooth_media_toggle_unavailable)
-                        bluetoothMediaToggleStatus.visibility = if (success && checked && available) View.GONE else View.VISIBLE
-                    }
-                }, "LDSP-bt-media-toggle").start()
-            }
-        }
-        controls.addView(bluetoothMediaToggleSwitch)
-        controls.addView(TextView(settingsContext).apply {
-            setText(R.string.ldsp_vm_bluetooth_media_toggle_summary)
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
-        })
-        controls.addView(bluetoothMediaToggleStatus)
-        Thread({
-            val available = BluetoothMediaKeyOption.available()
-            val active = available && BluetoothMediaKeyOption.active()
-            runOnUiThread {
-                revertingBluetoothMediaToggle = true
-                bluetoothMediaToggleSwitch.isChecked = BluetoothMediaKeyOption.requested(applicationContext)
-                revertingBluetoothMediaToggle = false
-                bluetoothMediaToggleSwitch.isEnabled = BluetoothMediaKeyOption.canConfigure() &&
-                    (available || BluetoothMediaKeyOption.requested(applicationContext))
-                bluetoothMediaToggleStatus.setText(if (available)
-                    R.string.ldsp_vm_bluetooth_media_toggle_ready
-                    else R.string.ldsp_vm_bluetooth_media_toggle_unavailable)
-                bluetoothMediaToggleStatus.visibility = if (active) View.GONE else View.VISIBLE
-            }
-        }, "LDSP-bt-media-toggle-check").start()
         val sessionMode = !(application as MainApplication).isGlobalMode
         val appDspSwitch = MaterialSwitch(settingsContext).apply {
             setText(R.string.ldsp_vm_app_dsp_power)

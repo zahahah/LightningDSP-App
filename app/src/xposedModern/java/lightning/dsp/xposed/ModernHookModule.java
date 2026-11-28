@@ -4,7 +4,6 @@ import android.os.Build;
 import io.github.libxposed.api.XposedModule;
 import java.lang.reflect.Method;
 import lightning.dsp.interop.AudioCompatibilityHook;
-import lightning.dsp.volumemanager.media.BluetoothMediaKeyCompatibilityHook;
 import lightning.dsp.volumemanager.backend.SystemUiVolumePanelHook;
 import lightning.dsp.volumemanager.focus.DisableAudioFocusHook;
 
@@ -17,7 +16,6 @@ public final class ModernHookModule extends XposedModule implements HookBackend 
 
     @Override public void onSystemServerStarting(SystemServerStartingParam param) {
         DisableAudioFocusHook.install(this, "android", param.getClassLoader());
-        BluetoothMediaKeyCompatibilityHook.install(this, "android", param.getClassLoader());
     }
 
     @Override public void onPackageLoaded(PackageLoadedParam param) {
