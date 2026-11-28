@@ -1,4 +1,4 @@
-# LightningDSP app 1.7.2-beta-5
+# LightningDSP app 1.7.2-beta-6
 
 This pre-release adds Android 14/15 processing-mode defaults and updates the Fusion Mode description. It also carries forward the work-profile, volume-panel and audio-recovery changes, plus an optional build for testing the modern libxposed API. The usual APK still uses the legacy Xposed entry point to preserve compatibility with existing setups.
 
@@ -23,6 +23,7 @@ This pre-release adds Android 14/15 processing-mode defaults and updates the Fus
 - Keep Fusion responsive without reducing its playback headroom; improve work-profile routing without disabling the relay when Android's package inventory is incomplete.
 - Make the opt-in Extra Post Gain range reach the DSP's full +/-30 dB limit. The normal range remains +/-15 dB, and disabling the expanded range clamps saved values back into that range.
 - Add a 0–100% Reverb intensity control to the DSP effect and Volume Manager. 100% preserves the existing preset sound, while 0% is dry input; changes are smoothed and do not reinitialize the preset tail.
+- Fix a crash when binding a slider whose unit contains a percent sign. Format the numeric value separately from the literal unit suffix.
 - Add repeatable OpenSL route checks for diagnosis. These checks do not change the APK's audio behavior.
 
 #### Processing-mode defaults
@@ -37,7 +38,7 @@ This pre-release adds Android 14/15 processing-mode defaults and updates the Fus
 
 ### Versions and compatibility
 
-Root app **1.7.2/code 155**, package `com.lightning.dsp`, signed with the existing owner certificate. The universal APK includes arm64-v8a, armeabi-v7a, x86 and x86_64 app libraries. This does not make the module's ARM64 audio driver universal.
+Root app **1.7.2/code 156**, package `com.lightning.dsp`, signed with the existing owner certificate. The universal APK includes arm64-v8a, armeabi-v7a, x86 and x86_64 app libraries. This does not make the module's ARM64 audio driver universal.
 
 Work-profile routing depends on Android exposing the profile and an eligible package inventory through the supported root path. The SystemUI replacement requires its app scope and hook enabled in a compatible Vector/LSPosed setup; stock controls remain the fallback when the replacement is unavailable. Global Mode still cannot exclude one app from a shared output mix.
 

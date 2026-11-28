@@ -23,6 +23,9 @@ import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 
+internal fun formatSeekBarValueLabel(value: Float, precision: Int, unit: String): String =
+    "%.${precision}f".format(Locale.ROOT, value) + unit
+
 // TODO stepValue is broken in recyclerview!!!
 open class MaterialSeekbarPreference : Preference {
     var mSeekBarValue/* synthetic access */ = 0f
@@ -442,7 +445,7 @@ open class MaterialSeekbarPreference : Preference {
 
             if(valueLabelOverride == null)
             {
-                mSeekBarValueTextView!!.text = "%.${mPrecision}f${mUnit}".format(Locale.ROOT, value)
+                mSeekBarValueTextView!!.text = formatSeekBarValueLabel(value, mPrecision, mUnit)
             }
             else
             {
@@ -450,6 +453,7 @@ open class MaterialSeekbarPreference : Preference {
             }
         }
     }
+
 
     private fun valueLandsOnTick(value: Float): Boolean {
         // Check that the value is a multiple of stepSize given the offset of valueFrom.
