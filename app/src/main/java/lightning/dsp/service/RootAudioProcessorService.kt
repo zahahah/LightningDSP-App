@@ -35,7 +35,7 @@ import lightning.dsp.interop.AAudioCompatibilityOption
 import lightning.dsp.interop.AAudioSessionReuseOption
 import lightning.dsp.interop.KeepEffectsReadyOption
 import lightning.dsp.interop.LightningDspControlClient
-import lightning.dsp.interop.appmixer.AppMixerModeController
+import lightning.dsp.interop.fusionmode.FusionModeModeController
 import lightning.dsp.model.IEffectSession
 import lightning.dsp.model.room.AppBlocklistDatabase
 import lightning.dsp.model.room.AppBlocklistRepository
@@ -75,8 +75,8 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
     // Enhanced processing
     private var sessionDumpManager: RootSessionDumpManager? = null
     private var mixerFallback: GlobalMixerFallbackController? = null
-    private var appMixer: AppMixerModeController? = null
-    private var appMixerStatus = "Starting; route coverage is unverified."
+    private var fusionMode: FusionModeModeController? = null
+    private var fusionModeStatus = "Starting; route coverage is unverified."
     // A retirement timeout must keep this lease fenced, not restore other engines.
     private var uncertainMixerLease: AutoCloseable? = null
 
@@ -141,10 +141,10 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
         notificationManager = getSystemService<NotificationManager>()!!
         if (isRoot()) {
             ensureMixerFallback()
-            appMixer = AppMixerModeController(this, ::acquireMixerExclusive) { message ->
+            fusionMode = FusionModeModeController(this, ::acquireMixerExclusive) { message ->
                 backgroundScope.launch {
-                    appMixerStatus = message
-                    if (app.isAppMixerMode) {
+                    fusionModeStatus = message
+                    if (app.isFusionMode) {
                         updateServiceNotification()
                         android.widget.Toast.makeText(applicationContext, message, android.widget.Toast.LENGTH_LONG).show()
                     }
@@ -156,10 +156,10 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
         blockedApps.observeForever(blockedAppObserver)
 
         // Launch foreground service
-        val notification = if (app.isAppMixerMode)
-            ServiceNotificationHelper.createServiceNotificationAppMixer(this, appMixerStatus)
+        val notification = if (app.isFusionMode)
+            ServiceNotificationHelper.createServiceNotificationFusionMode(this, fusionModeStatus)
         else if (app.rootSessionDatabase.isMixerSessionLeaseHeld())
-            ServiceNotificationHelper.createServiceNotificationAppMixer(this, MIXER_CLEANUP_PENDING)
+            ServiceNotificationHelper.createServiceNotificationFusionMode(this, MIXER_CLEANUP_PENDING)
         else if (app.isGlobalMode)
             ServiceNotificationHelper.createServiceNotificationGlobal(this)
         else
@@ -223,7 +223,7 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
                 Timber.wtf("onStartCommand: intent.action is null")
             }
             ACTION_START_ENHANCED_PROCESSING -> {
-                if(!app.isEnhancedProcessing && !app.isAppMixerMode) {
+                if(!app.isEnhancedProcessing && !app.isFusionMode) {
                     Timber.e("onStartCommand: ACTION_START_ENHANCED_PROCESSING received, but isEnhancedProcessing is false")
                 }
                 sendLocalBroadcast(Intent(Constants.ACTION_SERVICE_STARTED))
@@ -263,8 +263,8 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
         val oldSessionDumpManager = sessionDumpManager
         sessionDumpManager = null
         oldSessionDumpManager?.destroy()
-        appMixer?.close()
-        appMixer = null
+        fusionMode?.close()
+        fusionMode = null
         mixerFallback?.close()
         mixerFallback = null
         backgroundStartup?.cancel()
@@ -316,7 +316,7 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
 
     private fun removeClosedSession(intent: Intent) {
         app.rootSessionDatabase.removeSessionByIntent(intent)
-        if (!app.isAppMixerMode && app.rootSessionDatabase.sessionList.isEmpty() && mixerFallback?.hasOwnedSessions() != true) {
+        if (!app.isFusionMode && app.rootSessionDatabase.sessionList.isEmpty() && mixerFallback?.hasOwnedSessions() != true) {
             stopSelf()
         }
     }
@@ -325,8 +325,8 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
         when (key) {
             getString(R.string.key_audioformat_processing),
             getString(R.string.key_audioformat_processing_app_mixer) -> {
-                appMixer?.request(app.isAppMixerMode && app.rootSessionDatabase.enabled)
-                if (app.isAppMixerMode) {
+                fusionMode?.request(app.isFusionMode && app.rootSessionDatabase.enabled)
+                if (app.isFusionMode) {
                     // Disable previously retained engines immediately while the relay handoff drains.
                     app.rootSessionDatabase.enabled = app.rootSessionDatabase.enabled
                     sessionDumpManager?.destroy()
@@ -362,7 +362,7 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
                 updateServiceNotification()
             }
             getString(R.string.key_audioformat_include_system_sounds) -> {
-                if (app.isAppMixerMode) appMixer?.request(true)
+                if (app.isFusionMode) fusionMode?.request(true)
                 else if (!app.isGlobalMode) sessionDumpManager?.pollOnce(true)
             }
             getString(R.string.key_audioformat_keep_effects_ready) -> {
@@ -383,7 +383,7 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
             }
             getString(R.string.key_powered_on) -> {
                 app.rootSessionDatabase.enabled = sharedPreferences?.getBoolean(key, true) ?: true
-                appMixer?.request(app.isAppMixerMode && app.rootSessionDatabase.enabled)
+                fusionMode?.request(app.isFusionMode && app.rootSessionDatabase.enabled)
                 mixerFallback?.requestCheck()
                 updateServiceNotification()
             }
@@ -436,11 +436,11 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
     }
 
     private fun initializeProcessingIfNeeded() {
-        if (!app.isGlobalMode && !app.isAppMixerMode && sessionDumpManager == null) setupEnhancedProcessing()
+        if (!app.isGlobalMode && !app.isFusionMode && sessionDumpManager == null) setupEnhancedProcessing()
     }
 
     private fun setupEnhancedProcessing() {
-        if (isServiceDisposing || sessionDumpManager != null || app.isGlobalMode || app.isAppMixerMode) return
+        if (isServiceDisposing || sessionDumpManager != null || app.isGlobalMode || app.isFusionMode) return
         val manager = RootSessionDumpManager(this)
         sessionDumpManager = manager
         manager.setOnSessionDump { dump ->
@@ -469,10 +469,10 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
     }
 
     private fun ensureMixerFallback() {
-        if (!isRoot() || isServiceDisposing || mixerFallback != null || app.isAppMixerMode ||
+        if (!isRoot() || isServiceDisposing || mixerFallback != null || app.isFusionMode ||
             app.rootSessionDatabase.isMixerSessionLeaseHeld()) return
         mixerFallback = GlobalMixerFallbackController(this) {
-            !isServiceDisposing && !app.isAppMixerMode && !app.rootSessionDatabase.isMixerSessionLeaseHeld() &&
+            !isServiceDisposing && !app.isFusionMode && !app.rootSessionDatabase.isMixerSessionLeaseHeld() &&
                 app.rootSessionDatabase.enabled && preferences.get<Boolean>(R.string.key_audioformat_all_mixers) &&
                 (!app.isGlobalMode || app.rootSessionDatabase.hasUsableGlobalSession())
         }
@@ -481,9 +481,9 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
     /** Called by the relay worker, never the service main thread. */
     private fun acquireMixerExclusive(): AutoCloseable? = runBlocking {
         val owners = withContext(Dispatchers.Main) {
-            if (isServiceDisposing || !app.isAppMixerMode || !app.rootSessionDatabase.enabled) {
+            if (isServiceDisposing || !app.isFusionMode || !app.rootSessionDatabase.enabled) {
                 Timber.w("Fusion Mode handoff refused before retirement: disposing=%s mode=%s processing=%s",
-                    isServiceDisposing, app.isAppMixerMode, app.rootSessionDatabase.enabled)
+                    isServiceDisposing, app.isFusionMode, app.rootSessionDatabase.enabled)
                 return@withContext null
             }
             sessionDumpManager?.destroy()
@@ -508,14 +508,14 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
             Timber.e("Fusion Mode refused: %d previous session effect(s) did not close; admission remains fenced", retired.count { !it.isClosed() })
             return@runBlocking null
         }
-        if (isServiceDisposing || !app.isAppMixerMode || !app.rootSessionDatabase.enabled) {
+        if (isServiceDisposing || !app.isFusionMode || !app.rootSessionDatabase.enabled) {
             lease.close()
             return@runBlocking null
         }
         AutoCloseable {
             lease.close()
             backgroundScope.launch {
-                if (!isServiceDisposing && !app.isAppMixerMode) {
+                if (!isServiceDisposing && !app.isFusionMode) {
                     ensureMixerFallback()
                     initializeProcessingIfNeeded()
                     sessionDumpManager?.pollOnce(true)
@@ -529,10 +529,10 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
     }
 
     private fun updateServiceNotification() {
-        if (app.isAppMixerMode)
-            ServiceNotificationHelper.pushServiceNotificationAppMixer(this, appMixerStatus)
+        if (app.isFusionMode)
+            ServiceNotificationHelper.pushServiceNotificationFusionMode(this, fusionModeStatus)
         else if (app.rootSessionDatabase.isMixerSessionLeaseHeld())
-            ServiceNotificationHelper.pushServiceNotificationAppMixer(this, MIXER_CLEANUP_PENDING)
+            ServiceNotificationHelper.pushServiceNotificationFusionMode(this, MIXER_CLEANUP_PENDING)
         else if(preferences.get<Boolean>(R.string.key_audioformat_processing))
             ServiceNotificationHelper.pushServiceNotificationGlobal(this)
         else

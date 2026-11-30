@@ -20,7 +20,7 @@ internal object NotificationListenerComponentLifecycle {
         val app = context.applicationContext as? MainApplication ?: return
         val isRootBuild = isRoot()
         if (!isRootBuild) return
-        val isFusion = app.isAppMixerMode
+        val isFusion = app.isFusionMode
         val isGlobal = app.isGlobalMode
         val showMediaControls = context.getSharedPreferences(PANEL_PREFERENCES, Context.MODE_PRIVATE)
             .getBoolean(SHOW_MEDIA_CONTROLS, false)

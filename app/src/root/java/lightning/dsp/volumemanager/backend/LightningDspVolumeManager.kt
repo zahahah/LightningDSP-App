@@ -179,7 +179,7 @@ object LightningDspVolumeManager {
         panelPreferences.edit().putBoolean("process_work_profile_audio", enabled).apply()
         runCatching {
             val app = context.applicationContext as MainApplication
-            if (!app.isGlobalMode && !app.isAppMixerMode) app.rootSessionDatabase.syncWithPreferences()
+            if (!app.isGlobalMode && !app.isFusionMode) app.rootSessionDatabase.syncWithPreferences()
         }
         context.sendLocalBroadcast(Intent(Constants.ACTION_PREFERENCES_UPDATED))
         worker.execute { publish(force = true) }
@@ -421,7 +421,7 @@ object LightningDspVolumeManager {
                 setEnabled(isEnabled)
                 runCatching {
                     val app = context.applicationContext as MainApplication
-                    if (!app.isGlobalMode && !app.isAppMixerMode) app.rootSessionDatabase.syncWithPreferences()
+                    if (!app.isGlobalMode && !app.isFusionMode) app.rootSessionDatabase.syncWithPreferences()
                 }
             }
         }

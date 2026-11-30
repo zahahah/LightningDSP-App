@@ -28,7 +28,7 @@ class ProcessingNotificationTextContractTest {
     }
 
     @Test fun fusionWorkingTextIsUsedOnlyAfterSuccessfulStartOrRuleUpdate() {
-        val controller = source("src/root/java/lightning/dsp/interop/appmixer/AppMixerModeController.kt")
+        val controller = source("src/root/java/lightning/dsp/interop/fusionmode/FusionModeModeController.kt")
         assertEquals(1, Regex("R.string.notification_fusion_relay_working").findAll(controller).count())
         assertTrue(controller.contains("running = supervisor.start()"))
         assertTrue(controller.contains("if (supervisor.updateRules(next, nextSystemSounds, nextUsers))"))

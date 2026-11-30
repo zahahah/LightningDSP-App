@@ -67,13 +67,13 @@ object ServiceNotificationHelper: KoinComponent {
         StatusNotificationGroup.refresh(context)
     }
 
-    fun pushServiceNotificationAppMixer(context: Context, status: String) {
+    fun pushServiceNotificationFusionMode(context: Context, status: String) {
         context.getSystemService<NotificationManager>()
-            ?.notify(Notifications.ID_SERVICE_STATUS, createServiceNotificationAppMixer(context, status))
+            ?.notify(Notifications.ID_SERVICE_STATUS, createServiceNotificationFusionMode(context, status))
         StatusNotificationGroup.refresh(context)
     }
 
-    fun createServiceNotificationAppMixer(context: Context, status: String): Notification =
+    fun createServiceNotificationFusionMode(context: Context, status: String): Notification =
         createServiceNotification(context, status,
             enabled = preferences.get<Boolean>(R.string.key_powered_on))
 

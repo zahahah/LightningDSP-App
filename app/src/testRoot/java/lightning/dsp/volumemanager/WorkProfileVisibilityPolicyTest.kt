@@ -53,7 +53,7 @@ class WorkProfileVisibilityPolicyTest {
         assertTrue(sessionDatabase.contains("getBoolean(\"process_work_profile_audio\", true)"))
         assertTrue(sessionDatabase.contains("isPackageDspEnabled(packageName, session.uid) && enabled"))
         assertTrue(sessionDatabase.contains("if (app.isGlobalMode) return true"))
-        assertTrue(sessionDatabase.contains("if (app.isAppMixerMode) return false"))
+        assertTrue(sessionDatabase.contains("if (app.isFusionMode) return false"))
         assertTrue(compose.contains("val sessionMode = !processingModes.first && !processingModes.second"))
     }
 }

@@ -367,7 +367,7 @@ class MainActivity : BaseActivity() {
 
         val shouldStartRootProcessor = isRoot() && (
             app.isEnhancedProcessing ||
-                (app.isAppMixerMode && prefsApp.get(R.string.key_powered_on))
+                (app.isFusionMode && prefsApp.get(R.string.key_powered_on))
             )
         if (shouldStartRootProcessor) {
             if (app.isEnhancedProcessing && !hasDumpPermission()) {

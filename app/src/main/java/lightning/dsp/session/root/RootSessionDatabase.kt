@@ -278,7 +278,7 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
 
     fun isPackageDspEnabled(packageName: String, uid: Int = android.os.Process.myUid()): Boolean {
         if (app.isGlobalMode) return true
-        if (app.isAppMixerMode) return false
+        if (app.isFusionMode) return false
         val currentUserId = SessionDspControlPreferences.userIdForUid(android.os.Process.myUid())
         val userId = SessionDspControlPreferences.userIdForUid(uid)
         val preferences = context.getSharedPreferences("lightningdsp_volume_panel", Context.MODE_PRIVATE)
@@ -382,7 +382,7 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
             shouldKeepEffectsReady(id, session.packageName)
 
     private fun shouldProcess(id: Int, uid: Int, packageName: String): Boolean =
-        !app.isAppMixerMode && (id <= 0 || isSessionPreparationLeaseCurrent(id, uid, packageName) ||
+        !app.isFusionMode && (id <= 0 || isSessionPreparationLeaseCurrent(id, uid, packageName) ||
             shouldKeepUnified(id, uid, packageName) ||
             playbackActivity.shouldProcess(id, uid, packageName))
 
@@ -469,7 +469,7 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
     }
     override fun shouldAddSession(id: Int, uid: Int, packageName: String) =
         synchronized(this) {
-            !app.isAppMixerMode && id !in supplementalSessionReservations && shouldProcess(id, uid, packageName)
+            !app.isFusionMode && id !in supplementalSessionReservations && shouldProcess(id, uid, packageName)
         }
 
     override fun onSessionRemoved(item: IEffectSession) {

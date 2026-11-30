@@ -60,7 +60,7 @@ class DiagnosticModeContractTest {
     }
 
     @Test fun relayProtocolAndPlaybackTuningRemainIndependentFromOptionalLogs() {
-        val relay = read("src/root/java/lightning/dsp/interop/appmixer/AppMixerRoutingExperiment.kt")
+        val relay = read("src/root/java/lightning/dsp/interop/fusionmode/FusionModeRoutingExperiment.kt")
         val progress = relay.substringAfter("onProgress = { now, progress, readGap ->")
         val diagnosticGate = "if (diagnosticEnabled && now - lastDiagnostic >= 5_000_000_000L)"
         assertTrue(progress.contains(diagnosticGate))
@@ -70,7 +70,7 @@ class DiagnosticModeContractTest {
         for (token in listOf("APP_MIXER:SESSION", "APP_MIXER:ROUTING", "APP_MIXER:RUNNING", "APP_MIXER:RELEASED")) {
             assertTrue(relay.contains(token))
         }
-        val supervisor = read("src/root/java/lightning/dsp/interop/appmixer/AppMixerSupervisor.kt")
+        val supervisor = read("src/root/java/lightning/dsp/interop/fusionmode/FusionModeSupervisor.kt")
         assertTrue(supervisor.contains("DiagnosticMode.isEnabled()"))
         val timingBranch = supervisor.substringAfter("if (fusionTimingDiagnostic.matches(diagnostic))")
             .substringBefore("else if (diagnostic.startsWith")

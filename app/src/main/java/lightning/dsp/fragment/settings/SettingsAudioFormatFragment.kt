@@ -44,7 +44,7 @@ class SettingsAudioFormatFragment : SettingsBaseFragment() {
     private val sessionMode by lazy {
         findPreference<MaterialSwitchPreference>(getString(R.string.key_audioformat_processing_session_option))
     }
-    private val appMixerMode by lazy {
+    private val fusionModeMode by lazy {
         findPreference<MaterialSwitchPreference>(getString(R.string.key_audioformat_processing_app_mixer_option))
     }
     private val includeSystemSounds by lazy {
@@ -219,7 +219,7 @@ class SettingsAudioFormatFragment : SettingsBaseFragment() {
             setProcessingMode(!(newValue as Boolean))
             false
         }
-        appMixerMode?.setOnPreferenceChangeListener { _, newValue ->
+        fusionModeMode?.setOnPreferenceChangeListener { _, newValue ->
             setProcessingMode(globalEnabled = false, mixerEnabled = newValue as Boolean)
             false
         }
@@ -306,7 +306,7 @@ class SettingsAudioFormatFragment : SettingsBaseFragment() {
         val mixerEnabled = preferences.preferences.getBoolean(getString(R.string.key_audioformat_processing_app_mixer), false)
         globalMode?.isChecked = globalEnabled && !mixerEnabled
         sessionMode?.isChecked = !globalEnabled && !mixerEnabled
-        appMixerMode?.isChecked = mixerEnabled
+        fusionModeMode?.isChecked = mixerEnabled
         fusionOptions?.isVisible = isRoot() && mixerEnabled
         fusionStabilityMode?.isVisible = isRoot() && mixerEnabled
         fusionStabilityMode?.isEnabled = isRoot() && mixerEnabled
