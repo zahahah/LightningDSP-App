@@ -24,6 +24,14 @@ class XposedTransportContractTest {
         assertFalse(app.resolve("src/root/assets/native_init").exists())
     }
 
+    @Test fun defaultRootBuildSelectsLibxposedApi102() {
+        val build = app.resolve("build.gradle.kts").readText()
+        assertTrue(build.contains("orElse(true).get()"))
+        assertTrue(build.contains("if (modernXposed) \"io.github.libxposed:api:102.0.0\""))
+        val moduleProperties = app.resolve("src/xposedModern/resources/META-INF/xposed/module.prop").readLines()
+        assertTrue(moduleProperties.containsAll(listOf("minApiVersion=101", "targetApiVersion=102")))
+    }
+
     @Test fun shortCircuitDistinguishesNullResultFromProceed() {
         val receiver = Any()
         val arguments = arrayOf<Any>("original")
