@@ -1,12 +1,13 @@
 # Test the modern Xposed API
 
-The normal root build still uses the legacy Xposed API. To build the same
-root app with libxposed API 102, use:
+The default root build uses libxposed API 102 (minimum API 101). To build it, use:
 
 ```sh
-./gradlew -Plightningdsp.modernXposed=true \
-  :app:testRootFullReleaseUnitTest :app:assembleRootFullRelease
+./gradlew :app:testRootFullReleaseUnitTest :app:assembleRootFullRelease
 ```
+
+For an intentional legacy compatibility build, set `-Plightningdsp.modernXposed=false`;
+that variant is not the ordinary distributed APK.
 
 Use a framework that implements API 102, such as Vector 2.2. Keep the legacy
 build on Android 8.x, where Vector does not dispatch the modern app callbacks.
