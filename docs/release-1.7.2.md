@@ -1,6 +1,6 @@
 # LightningDSP app 1.7.2-beta-10
 
-This pre-release adds Android 14/15 processing-mode defaults and updates the Fusion Mode description. It also carries forward the work-profile, volume-panel and audio-recovery changes, plus an optional build for testing the modern libxposed API. The usual APK still uses the legacy Xposed entry point to preserve compatibility with existing setups.
+This pre-release adds Android 14/15 processing-mode defaults and updates the Fusion Mode description. It also carries forward the work-profile, volume-panel and audio-recovery changes, plus a modern libxposed API 102 root build (minimum API 101). The legacy Xposed entry point remains available only as an explicitly selected compatibility build.
 
 ### Changes
 
@@ -33,9 +33,9 @@ This pre-release adds Android 14/15 processing-mode defaults and updates the Fus
 - Saved processing choices are preserved on updates, and users can still choose Fusion Mode on Android 14/15.
 - Describe Fusion as offering per-app effect control and potentially better playback stability, while warning that its extra audio path can add delay.
 
-#### Optional libxposed API 102 candidate
-- The release also provides a separately named root universal APK built against libxposed API 102 for testing with a compatible modern hook framework.
-- The normal APK remains on the legacy Xposed API path. The two APKs are alternatives with the same package and signing certificate; do not install or distribute them as separate apps.
+#### libxposed API 102 root APK
+- The ordinary distributed root universal APK is built against libxposed API 102 for compatible modern hook frameworks.
+- A separately selected legacy build remains available for compatibility. The two builds are alternatives with the same package and signing certificate; do not install or distribute them as separate apps.
 - The API 102 candidate has not been validated across Vector/LSPosed versions or on a full device matrix. Use the legacy APK if the modern framework does not expose the module or its hooks.
 
 ### Versions and compatibility

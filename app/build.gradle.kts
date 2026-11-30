@@ -10,9 +10,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization") version "2.1.0"
 }
 
-// Select exactly one hook transport per root APK; keep older frameworks working
-// unless explicitly assembling a modern API test build.
-val modernXposed = providers.gradleProperty("lightningdsp.modernXposed").map { it.toBooleanStrict() }.orElse(false).get()
+// Select exactly one hook transport per root APK. Modern libxposed is the distributed default;
+// set -Plightningdsp.modernXposed=false only for an intentional legacy compatibility build.
+val modernXposed = providers.gradleProperty("lightningdsp.modernXposed").map { it.toBooleanStrict() }.orElse(true).get()
 val xposedSources = if (modernXposed) "src/xposedModern" else "src/xposedLegacy"
 
 android {
