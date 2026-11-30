@@ -205,7 +205,7 @@ object LightningDspVolumeRoot {
                 }
                 remotePanelAllowed.set(VolumePanelSuppressionLease.shouldSuppressController(
                     panelActive.get(), panelEnabled.get(), panelOverlayReady.get(),
-                    panelControllerReady.get() && panelEventChannelReady.get(), panelOptedIn.get(), panelBypass.get()
+                    panelControllerReady.get() && panelEventChannelReady.get(), panelBypass.get()
                 ))
                 // The SystemUI hook owns a bounded pending-show path while its embedded
                 // surface is rebuilt (for example across keyguard transitions). If attach
@@ -333,7 +333,7 @@ object LightningDspVolumeRoot {
                                 VolumePanelSuppressionLease.shouldSuppressController(
                                     panelActive.get(), panelEnabled.get(), panelOverlayReady.get(),
                                     panelControllerReady.get() && panelEventChannelReady.get(),
-                                    panelOptedIn.get(), panelBypass.get()
+                                    panelBypass.get()
                                 )
                             }, onShowPanel = {
                                 panelEventChannelReady.get() && panelOverlayReady.get() &&

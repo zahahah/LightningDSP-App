@@ -1,6 +1,7 @@
 package lightning.dsp.volumemanager
 
 import lightning.dsp.volumemanager.backend.VolumePanelSuppressionLease
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,27 +39,32 @@ class VolumePanelSuppressionLeaseTest {
         ))
     }
 
-    @Test fun genericControllerKeepsStockPanelUnlessOptInAndOverlayAreLive() {
-        assertFalse(VolumePanelSuppressionLease.shouldSuppressController(
-            active = true, panelEnabled = true, overlayReady = true, controllerReady = true,
-            optedIn = false, bypass = false
-        ))
+    @Test fun genericControllerReplacesStockPanelForEitherReadyRootSurfaceWithoutHookOptIn() {
         assertTrue(VolumePanelSuppressionLease.shouldSuppressController(
             active = true, panelEnabled = true, overlayReady = true, controllerReady = true,
-            optedIn = true, bypass = false
+            bypass = false
         ))
+        // The readiness input is supplied by either the live SystemUI surface or overlay permission.
         assertFalse(VolumePanelSuppressionLease.shouldSuppressController(
             active = true, panelEnabled = true, overlayReady = false, controllerReady = true,
-            optedIn = true, bypass = false
+            bypass = false
         ))
         assertFalse(VolumePanelSuppressionLease.shouldSuppressController(
             active = true, panelEnabled = true, overlayReady = true, controllerReady = false,
-            optedIn = true, bypass = false
+            bypass = false
         ))
         assertFalse(VolumePanelSuppressionLease.shouldSuppressController(
             active = true, panelEnabled = true, overlayReady = true, controllerReady = true,
-            optedIn = true, bypass = true
+            bypass = true
         ))
+    }
+
+    @Test fun rootManagerTreatsOverlayPermissionAsTheNoHookSurface() {
+        val manager = sequenceOf(File("."), File("app"))
+            .first { File(it, "src/root/java/lightning/dsp/volumemanager/backend/LightningDspVolumeManager.kt").isFile }
+            .resolve("src/root/java/lightning/dsp/volumemanager/backend/LightningDspVolumeManager.kt")
+            .readText()
+        assertTrue(manager.contains("if (systemUiPanelOptedIn)\n                surfaceReadyUntil > 0 else Settings.canDrawOverlays(context)"))
     }
 
     @Test fun enabledLeaseUsesMonotonicRefreshTimestamp() {

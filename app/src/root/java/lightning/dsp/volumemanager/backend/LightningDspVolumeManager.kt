@@ -921,7 +921,8 @@ object LightningDspVolumeManager {
         val surfaceReadyUntil = VolumePanelSurfaceClient.readyUntil(context)
         val rules = JSONObject().put("activate", output.sideEffectsAuthorized).put("foreground_known", foregroundPackage != null).put("ignored_packages", ignored).put("panel_enabled", isEnabled && (systemUiPanelOptedIn || Settings.canDrawOverlays(context)))
             .put("systemui_panel_opted_in", systemUiPanelOptedIn)
-            .put("panel_overlay_ready", isEnabled && systemUiPanelOptedIn && surfaceReadyUntil > 0)
+            .put("panel_overlay_ready", isEnabled && if (systemUiPanelOptedIn)
+                surfaceReadyUntil > 0 else Settings.canDrawOverlays(context))
             .put("panel_surface_ready_until", surfaceReadyUntil)
             .put("panel_bypass", foregroundPackage?.let { preferences.getBoolean("ignore_buttons:$it", false) } ?: false)
         applications.filter { application -> isEnabled && perAppEnabled && PlaybackVolumePolicy.canControl(uidCounts[application.uid] ?: 0) }.forEach { application ->

@@ -81,7 +81,7 @@ class VolumeManagerEntryPointTest {
             .substringBefore("private fun publish(")
         assertTrue(settings.contains("systemUiPanelOptedIn || Settings.canDrawOverlays(context)"))
         assertTrue(settings.contains("VolumePanelSurfaceClient.readyUntil(context)"))
-        assertTrue(settings.contains("isEnabled && systemUiPanelOptedIn && surfaceReadyUntil > 0"))
+        assertTrue(settings.contains("if (systemUiPanelOptedIn)\n                surfaceReadyUntil > 0 else Settings.canDrawOverlays(context)"))
         assertFalse(settings.contains("isEnabled && overlayReady"))
 
         val showReply = manager.substringAfter("if (response.optBoolean(\"show_panel\"))")

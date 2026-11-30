@@ -1,6 +1,6 @@
 package lightning.dsp.volumemanager.backend
 
-/** Short-lived SystemUI opt-in; expires automatically if the root volume bridge disappears. */
+/** Keeps replacement surfaces bounded and fails back to stock controls when readiness is lost. */
 internal object VolumePanelSuppressionLease {
     const val PROPERTY = "debug.lightningdsp.volume_panel_lease_ms"
     const val REFRESH_INTERVAL_MS = 2_000L
@@ -15,8 +15,8 @@ internal object VolumePanelSuppressionLease {
         root && active && panelEnabled && optedIn && hookReady && !bypass
 
     fun shouldSuppressController(active: Boolean, panelEnabled: Boolean, overlayReady: Boolean,
-                                 controllerReady: Boolean, optedIn: Boolean, bypass: Boolean): Boolean =
-        active && panelEnabled && overlayReady && controllerReady && optedIn && !bypass
+                                 controllerReady: Boolean, bypass: Boolean): Boolean =
+        active && panelEnabled && overlayReady && controllerReady && !bypass
 
     fun propertyValue(enabled: Boolean, uptimeMillis: Long): String =
         if (enabled && uptimeMillis > 0L) uptimeMillis.toString() else "0"
