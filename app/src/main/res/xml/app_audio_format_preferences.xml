@@ -61,6 +61,13 @@
             android:title="@string/audio_format_fusion_stability_mode"
             android:summary="@string/audio_format_fusion_stability_mode_summary"
             app:iconSpaceReserved="false" />
+
+        <lightning.dsp.preference.MaterialSwitchPreference
+            android:key="@string/key_audioformat_fusion_media_key_toggle"
+            android:defaultValue="@bool/default_audioformat_fusion_media_key_toggle"
+            android:title="@string/audio_format_fusion_media_key_toggle"
+            android:summary="@string/audio_format_fusion_media_key_toggle_summary"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory

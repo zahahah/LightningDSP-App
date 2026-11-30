@@ -13,6 +13,7 @@ internal data class AppMixerExperimentConfig(
     val ownerExternalFiles: String = "",
     val userIds: Set<Int> = setOf(userId),
     val directPolicyUpdates: Boolean = false,
+    val fusionMediaKeyToggle: Boolean = false,
 ) {
     companion object {
         const val MAX_SUPERVISED_UIDS = 1024
@@ -68,8 +69,10 @@ internal data class AppMixerExperimentConfig(
 
 /** One fixed-size buffer; partial writes are drained before reading the next block. */
 internal object AppMixerPcmRelay {
+    // A few PCM16 counts are below -78 dBFS and can come from DSP quantization noise.
+    const val SILENCE_SAMPLE_FLOOR = 4
     /** Non-blocking capture/playback pump. Spare capacity is not a prefill target.
-     * Backpressure may occupy at most four quanta; never grow or discard PCM silently. */
+     * Backpressure is capped at four quanta. An explicit pause may drain without feeding more DSP-only tail. */
     fun runBuffered(
         buffer: ShortArray,
         shouldContinue: () -> Boolean,
@@ -81,18 +84,31 @@ internal object AppMixerPcmRelay {
         onProgress: (Long, Counts, Long) -> Unit = { _, _, _ -> },
         progressIntervalNanos: Long = 5_000_000_000L,
         beforePump: () -> Unit = {},
+        idlePlaybackTimeoutNanos: Long = Long.MAX_VALUE,
+        hasActivePcm: (ShortArray, Int) -> Boolean = { _, _ -> true },
+        hasActiveSourcePlayback: () -> Boolean? = { null },
+        onPlaybackIdle: () -> Unit = {},
+        onPlaybackResume: () -> Unit = {},
+        startPlaybackIdle: Boolean = false,
+        hasPlaybackTail: (ShortArray, Int) -> Boolean = { _, _ -> false },
+        shouldDrainAfterPause: () -> Boolean = { false },
     ): Counts {
         require(buffer.isNotEmpty() && buffer.size <= 65536)
-        require(maxWriteStallNanos > 0 && progressIntervalNanos > 0)
+        require(maxWriteStallNanos > 0 && progressIntervalNanos > 0 && idlePlaybackTimeoutNanos > 0)
         val queue = ShortArray(buffer.size * 4)
         var head = 0
         var queued = 0
         var readSamples = 0L
         var writtenSamples = 0L
+        var discardedSilentSamples = 0L
+        var discardedPostPauseSamples = 0L
         // Allocate the ring before the caller starts capture. Otherwise the
         // first PCM can queue up while the relay is still being prepared.
         beforePump()
         var lastReport = nowNanos()
+        var lastActivity = lastReport
+        var playbackIdle = startPlaybackIdle
+        var drainingAfterPause = false
         var lastRead = lastReport
         var lastWriteProgress = lastReport
         var maxReadGap = 0L
@@ -107,14 +123,37 @@ internal object AppMixerPcmRelay {
                 val count = read(buffer)
                 check(count in 0..buffer.size) { "Mixer capture failed: $count" }
                 if (count > 0) {
-                    if (queued == 0) lastWriteProgress = now
-                    val tail = (head + queued) % queue.size
-                    val first = minOf(count, queue.size - tail)
-                    buffer.copyInto(queue, tail, 0, first)
-                    buffer.copyInto(queue, 0, first, count)
-                    queued += count
                     readSamples += count
-                    progressed = true
+                    // Capture can lead the asynchronous player observer. In particular, do
+                    // not drop the first block from a short sound just because it says idle.
+                    val platformActive = hasActiveSourcePlayback()
+                    val sourceActive = platformActive == true || hasActivePcm(buffer, count)
+                    drainingAfterPause = !playbackIdle && platformActive == false &&
+                        !sourceActive && shouldDrainAfterPause()
+                    val tailActive = !drainingAfterPause && !playbackIdle && !sourceActive &&
+                        hasPlaybackTail(buffer, count)
+                    if (sourceActive || tailActive) lastActivity = now
+                    if (drainingAfterPause) {
+                        // The entire dry block is silent. Keep already queued PCM in order,
+                        // but don't let a new DSP-only tail keep transport marked as playing.
+                        discardedPostPauseSamples += count
+                    } else if (sourceActive || (!playbackIdle && now - lastActivity < idlePlaybackTimeoutNanos)) {
+                        if (playbackIdle) {
+                            onPlaybackResume()
+                            playbackIdle = false
+                        }
+                        if (queued == 0) lastWriteProgress = now
+                        val tail = (head + queued) % queue.size
+                        val first = minOf(count, queue.size - tail)
+                        buffer.copyInto(queue, tail, 0, first)
+                        buffer.copyInto(queue, 0, first, count)
+                        queued += count
+                        progressed = true
+                    } else {
+                        // Stop feeding silence before waiting for the queue to empty.
+                        // The capture clock can otherwise refill every slot we drain.
+                        discardedSilentSamples += count
+                    }
                 }
             }
             if (!shouldContinue()) break
@@ -133,16 +172,42 @@ internal object AppMixerPcmRelay {
                 }
             }
             val now = nowNanos()
+            val platformActive = hasActiveSourcePlayback()
+            if (platformActive == true) lastActivity = now
+            if (drainingAfterPause && (platformActive != false || !shouldDrainAfterPause())) {
+                drainingAfterPause = false
+            }
+            if (!playbackIdle && queued == 0 &&
+                (drainingAfterPause || now - lastActivity >= idlePlaybackTimeoutNanos)) {
+                onPlaybackIdle()
+                playbackIdle = true
+                drainingAfterPause = false
+            }
             if (now - lastReport >= progressIntervalNanos) {
-                onProgress(now, Counts(readSamples, writtenSamples), maxOf(maxReadGap, now - lastRead))
+                onProgress(now, Counts(readSamples, writtenSamples, discardedSilentSamples, discardedPostPauseSamples),
+                    maxOf(maxReadGap, now - lastRead))
                 lastReport = now
                 maxReadGap = 0L
             }
             if (!progressed) idle()
         }
-        return Counts(readSamples, writtenSamples)
+        return Counts(readSamples, writtenSamples, discardedSilentSamples, discardedPostPauseSamples)
     }
-    data class Counts(val readSamples: Long, val writtenSamples: Long)
+    /** Ignore only PCM16 quantization-level noise; quiet audio and DSP tails remain active. */
+    fun hasSignalAboveSilenceFloor(buffer: ShortArray, count: Int): Boolean {
+        require(count in 0..buffer.size)
+        for (index in 0 until count) {
+            val sample = buffer[index].toInt()
+            if (sample > SILENCE_SAMPLE_FLOOR || sample < -SILENCE_SAMPLE_FLOOR) return true
+        }
+        return false
+    }
+    data class Counts(
+        val readSamples: Long,
+        val writtenSamples: Long,
+        val discardedSilentSamples: Long = 0,
+        val discardedPostPauseSamples: Long = 0,
+    )
     fun run(
         buffer: ShortArray,
         shouldContinue: () -> Boolean,
@@ -214,6 +279,7 @@ internal object AppMixerLatencyPolicy {
     const val MAX_EFFECTIVE_PLAYBACK_BUFFER_FRAMES = 1440 // 30 ms target ceiling for normal Fusion
     const val MAX_STABILITY_PLAYBACK_BUFFER_FRAMES = 3840 // 80 ms target ceiling for Stability Mode
     const val PLAYBACK_BUFFER_CAPACITY_FRAMES = 3840 // 80 ms reserved capacity, not queued audio
+    const val PLAYBACK_TRACK_IDLE_TIMEOUT_NANOS = 500_000_000L
 
     fun maxEffectivePlaybackBufferFrames(stabilityMode: Boolean): Int =
         if (stabilityMode) MAX_STABILITY_PLAYBACK_BUFFER_FRAMES else MAX_EFFECTIVE_PLAYBACK_BUFFER_FRAMES

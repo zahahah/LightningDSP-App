@@ -1039,8 +1039,11 @@ object LightningDspVolumeManager {
 
     private fun updateMediaControllers(controllers: List<MediaController>) {
         if (!showMediaControls) return
-        val incoming = controllers.groupBy { it.packageName }
-        currentMediaTokens = controllers.map { it.sessionToken }.toSet()
+        // Fusion publishes an internal transport session under the app package. It is a bridge
+        // for headset buttons, not a media player row in the app volume manager.
+        val visibleControllers = controllers.filterNot { it.packageName == context.packageName }
+        val incoming = visibleControllers.groupBy { it.packageName }
+        currentMediaTokens = visibleControllers.map { it.sessionToken }.toSet()
         val now = SystemClock.elapsedRealtime()
         val packages = (mediaControllers.keys + incoming.keys).toSet()
         packages.forEach { packageName ->

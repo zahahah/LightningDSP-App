@@ -30,6 +30,7 @@ internal class AppMixerModeController(
     private var selected = emptySet<Int>()
     private var selectedSystemSounds = true
     private var selectedStabilityMode = false
+    private var selectedMediaKeyToggle = true
     private var selectedUsers = setOf(android.os.Process.myUid() / 100000)
     private var selectedWorkProfileIncluded = false
     private var disposed = false
@@ -39,9 +40,11 @@ internal class AppMixerModeController(
         if (value != lastStatus) { lastStatus = value; onStatus(value) }
     }
     private val stabilityModeKey = app.getString(R.string.key_audioformat_fusion_stability_mode)
+    private val mediaKeyToggleKey = app.getString(R.string.key_audioformat_fusion_media_key_toggle)
     private val supervisor: AppMixerSupervisor = AppMixerSupervisor({
         launcher.launch(selected, selectedSystemSounds, selectedUsers,
-            appPrefs.getBoolean(stabilityModeKey, false))
+            appPrefs.getBoolean(stabilityModeKey, false),
+            appPrefs.getBoolean(mediaKeyToggleKey, true))
     }, acquireExclusive, effect::prepare,
         { modeAndPowerWanted() && inventory.readRoute(selectedSystemSounds)?.let {
             it.userIds == selectedUsers && it.excludedUids == selected &&
@@ -64,6 +67,7 @@ internal class AppMixerModeController(
         when (key) {
             app.getString(R.string.key_audioformat_include_system_sounds) ->
                 runCatching { executor.execute { reconcile(false) } }
+            mediaKeyToggleKey -> runCatching { executor.execute { if (requested) reconcile(renew = true) } }
             stabilityModeKey -> runCatching { executor.execute { if (requested) reconcile(renew = true) } }
         }
     }
@@ -82,6 +86,7 @@ internal class AppMixerModeController(
         if (disposed) return
         val requestedSystemSounds = appPrefs.getBoolean(app.getString(R.string.key_audioformat_include_system_sounds), true)
         val requestedStabilityMode = appPrefs.getBoolean(stabilityModeKey, false)
+        val requestedMediaKeyToggle = appPrefs.getBoolean(mediaKeyToggleKey, true)
         val route = if (requested) inventory.readRoute(requestedSystemSounds) else null
         val next = if (requested) route?.excludedUids else emptySet()
         val nextUsers = route?.userIds ?: setOf(android.os.Process.myUid() / 100000)
@@ -108,7 +113,7 @@ internal class AppMixerModeController(
         }
         if (running && !renew && selected == next && selectedSystemSounds == nextSystemSounds &&
             selectedUsers == nextUsers && selectedWorkProfileIncluded == nextWorkProfileIncluded &&
-            selectedStabilityMode == requestedStabilityMode) {
+            selectedStabilityMode == requestedStabilityMode && selectedMediaKeyToggle == requestedMediaKeyToggle) {
             status(activeStatus(systemSoundFallback, requested && panel.getBoolean("process_work_profile_audio", true) && !nextWorkProfileIncluded))
             return
         }
@@ -134,6 +139,7 @@ internal class AppMixerModeController(
         selected = next
         selectedSystemSounds = nextSystemSounds
         selectedStabilityMode = requestedStabilityMode
+        selectedMediaKeyToggle = requestedMediaKeyToggle
         selectedUsers = nextUsers
         selectedWorkProfileIncluded = nextWorkProfileIncluded
         if (requested) {

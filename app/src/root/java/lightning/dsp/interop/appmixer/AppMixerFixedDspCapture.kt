@@ -6,10 +6,20 @@ internal class AppMixerFixedDspCapture(
     private val samples: Int,
     private val process: (ShortArray, ShortArray, Int) -> Unit,
 ) {
+    companion object {
+        // Ignore only PCM16 quantization-level noise (-78 dBFS); this is measured
+        // before DSP so a processor's own noise floor cannot masquerade as playback.
+        const val SOURCE_ACTIVITY_SAMPLE_FLOOR = 4
+    }
+
     init { require(samples in 2..65536 && samples % 2 == 0) }
     private val input = ShortArray(samples)
     private var pending = 0
     val pendingSamples: Int get() = pending
+    var lastInputHadSignal: Boolean = false
+        private set
+    var lastInputWasDigitalSilence: Boolean = false
+        private set
 
     fun read(output: ShortArray, timing: AppMixerDspTiming? = null,
              capture: (ShortArray, Int, Int) -> Int): Int {
@@ -21,11 +31,25 @@ internal class AppMixerFixedDspCapture(
         if (timing != null && count > 0 && pending == 0) timing.firstFragment()
         pending += count
         if (pending != samples) return 0
+        updateSourceActivity()
         timing?.beforeDsp()
         process(input, output, samples)
         timing?.afterDsp()
         pending = 0
         return samples
+    }
+
+    private fun updateSourceActivity() {
+        lastInputWasDigitalSilence = true
+        lastInputHadSignal = false
+        for (value in input) {
+            val sample = value.toInt()
+            if (sample != 0) lastInputWasDigitalSilence = false
+            if (sample > SOURCE_ACTIVITY_SAMPLE_FLOOR || sample < -SOURCE_ACTIVITY_SAMPLE_FLOOR) {
+                lastInputHadSignal = true
+                return
+            }
+        }
     }
 }
 

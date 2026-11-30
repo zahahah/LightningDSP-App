@@ -46,6 +46,7 @@
     <string name="key_audioformat_process_work_profile_audio" translatable="false">audioformat_process_work_profile_audio</string>
     <string name="key_audioformat_fusion_options" translatable="false">audioformat_fusion_options</string>
     <string name="key_audioformat_fusion_stability_mode" translatable="false">audioformat_fusion_stability_mode</string>
+    <string name="key_audioformat_fusion_media_key_toggle" translatable="false">audioformat_fusion_media_key_toggle</string>
     <string name="key_audioformat_processing_global_option" translatable="false">audioformat_processing_global_option</string>
     <string name="key_audioformat_processing_session_option" translatable="false">audioformat_processing_session_option</string>
     <string name="key_audioformat_all_mixers" translatable="false">audioformat_all_mixers</string>

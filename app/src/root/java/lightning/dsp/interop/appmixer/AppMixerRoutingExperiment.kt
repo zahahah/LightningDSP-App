@@ -59,8 +59,14 @@ object AppMixerRoutingExperiment {
             println("APP_MIXER:FILES_OK (read-only; no DSP instance or route created)")
             return
         }
-        val directPolicyUpdates = args.size == 11 && args.last() == "--direct-policy-updates"
-        val supervised = (args.size == 10 || directPolicyUpdates) && args[7].matches(Regex("--stability-mode=[01]")) && args[8] == "--local-dsp" && args[9].startsWith("--owner-external-b64=") && args[0] == "--supervised" && args[1].startsWith("--exclude-uids=") && args[2].startsWith("--user=") && args[3].startsWith("--owner=") && args[4].startsWith("--owner-pid=") && args[5].startsWith("--owner-start=") && args[6].matches(Regex("--include-system-sounds=[01]"))
+        val directPolicyUpdates = args.size == 12 && args.last() == "--direct-policy-updates"
+        val supervised = (args.size == 11 || directPolicyUpdates) &&
+            args[7].matches(Regex("--stability-mode=[01]")) &&
+            args[8].matches(Regex("--fusion-media-key-toggle=[01]")) && args[9] == "--local-dsp" &&
+            args[10].startsWith("--owner-external-b64=") && args[0] == "--supervised" &&
+            args[1].startsWith("--exclude-uids=") && args[2].startsWith("--user=") &&
+            args[3].startsWith("--owner=") && args[4].startsWith("--owner-pid=") &&
+            args[5].startsWith("--owner-start=") && args[6].matches(Regex("--include-system-sounds=[01]"))
         val config = if (supervised) AppMixerExperimentConfig(
             AppMixerExperimentConfig.parseExcludedUids(args[1], args[6].endsWith("=1"),
                 AppMixerExperimentConfig.parseUserIds(args[2].removePrefix("--user=")).size, directPolicyUpdates), 90, excludeUids = true,
@@ -70,7 +76,8 @@ object AppMixerRoutingExperiment {
             ownerUid = args[3].removePrefix("--owner=").toInt(),
             includeSystemSounds = args[6].endsWith("=1"), localDsp = true,
             stabilityMode = args[7].endsWith("=1"),
-            ownerExternalFiles = String(Base64.decode(args[9].removePrefix("--owner-external-b64="), Base64.URL_SAFE), Charsets.UTF_8))
+            fusionMediaKeyToggle = args[8].endsWith("=1"),
+            ownerExternalFiles = String(Base64.decode(args[10].removePrefix("--owner-external-b64="), Base64.URL_SAFE), Charsets.UTF_8))
         else AppMixerExperimentConfig.parse(args)
         if (supervised) require(config.ownerUid in config.uids && config.ownerUid / 100000 in config.userIds && config.ownerUid % 100000 in 10000..19999)
         check(Process.myUid() == 0) { "A separately authorized root app_process is required" }
@@ -139,6 +146,7 @@ object AppMixerRoutingExperiment {
                     updater: AtomicReference<((Set<Int>, Boolean, Set<Int>) -> Boolean)?>,
                     prepareExternalEffect: ((Int) -> Unit)?) {
         val audio = context.getSystemService(AudioManager::class.java)
+        val sourcePlaybackObserver = AppMixerSourcePlaybackObserver(audio, config)
         val policyType = Class.forName("android.media.audiopolicy.AudioPolicy")
         val mixType = Class.forName("android.media.audiopolicy.AudioMix")
         val ruleType = Class.forName("android.media.audiopolicy.AudioMixingRule")
@@ -156,17 +164,7 @@ object AppMixerRoutingExperiment {
         val ruleBuilder = ruleBuilderType.getConstructor().newInstance()
         // Some apps report PCM as UNKNOWN. Optional notification/sonification usage
         // matching covers notification tones and keyboard/system clicks, not calls or alarms.
-        val usages = buildList {
-            add(AudioAttributes.USAGE_MEDIA)
-            add(AudioAttributes.USAGE_GAME)
-            add(AudioAttributes.USAGE_UNKNOWN)
-            if (includeSystemSounds) {
-                add(AudioAttributes.USAGE_NOTIFICATION)
-                add(AudioAttributes.USAGE_NOTIFICATION_EVENT)
-                add(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-            }
-        }
-        for (usage in usages) {
+        for (usage in AppMixerSourceUsages.matching(includeSystemSounds)) {
             ruleBuilderType.getMethod("addRule", AudioAttributes::class.java, Int::class.javaPrimitiveType)
                 .invoke(ruleBuilder, AudioAttributes.Builder().setUsage(usage).build(),
                     ruleType.getField("RULE_MATCH_ATTRIBUTE_USAGE").getInt(null))
@@ -206,6 +204,7 @@ object AppMixerRoutingExperiment {
         var player: AudioTrack? = null
         var effect: AudioEffect? = null
         var localDsp: AppMixerLocalDsp? = null
+        var mediaKeyBridge: FusionMediaKeySessionBridge? = null
         val routeLock = Any()
         try {
             check(!stop.get()) { "Owner pipe closed before routing" }
@@ -294,20 +293,42 @@ object AppMixerRoutingExperiment {
                         source.startRecording()
                         check(source.recordingState == AudioRecord.RECORDSTATE_RECORDING)
                     }
-                    // Keep the legacy ordering for a framework insert. Local DSP
-                    // can start the ready return track before starting capture.
+                    // Keep the legacy ordering for the manual framework insert.
+                    // Local Fusion only starts the return track when there's PCM to write.
                     if (!config.localDsp) startCapture()
                     effect?.let { check(it.setEnabled(true) == AudioEffect.SUCCESS && it.enabled && it.hasControl()) }
-                    target.play()
-                    if (config.localDsp) startCapture()
+                    if (config.localDsp) {
+                        sourcePlaybackObserver.start()
+                        if (config.fusionMediaKeyToggle) {
+                            mediaKeyBridge = runCatching {
+                                FusionMediaKeySessionBridge(
+                                    context,
+                                    AppMixerSourcePlaybackRouting(
+                                        config.ownerUid, config.userIds, config.uids, config.excludeUids,
+                                        config.includeSystemSounds,
+                                    ),
+                                ).also { it.start() }
+                            }.onFailure {
+                                android.util.Log.w("LightningDSP_FusionKeys",
+                                    "Could not initialize Fusion media-key bridge; relay continues without it", it)
+                            }.getOrNull()
+                        }
+                        startCapture()
+                    } else target.play()
                     if (config.directPolicyUpdates) {
                         val address = mixType.getMethod("getRegistration").invoke(mix) as String
                         check(address.isNotBlank()) { "Owned mix registration is unavailable" }
-                        fun replace(excluded: Set<Int>, systemSounds: Boolean, users: Set<Int>): Boolean =
-                            synchronized(routeLock) {
+                        fun replace(excluded: Set<Int>, systemSounds: Boolean, users: Set<Int>): Boolean {
+                            val accepted = synchronized(routeLock) {
                                 !stop.get() && AppMixerPolicyMixAidl.replace(mix, address, config.ownerUid,
                                     excluded.sorted().toIntArray(), systemSounds, users.sorted().toIntArray())
                             }
+                            if (accepted) {
+                                sourcePlaybackObserver.update(excluded, systemSounds, users)
+                                mediaKeyBridge?.updateRouting(excluded, systemSounds, users)
+                            }
+                            return accepted
+                        }
                         check(replace(config.uids, config.includeSystemSounds, config.userIds)) {
                             "Fusion policy rules were not accepted by AudioPolicyService"
                         }
@@ -315,7 +336,12 @@ object AppMixerRoutingExperiment {
                     } else if (config.excludeUids) updater.set { excluded, includeSystemSounds, users ->
                         val update = policyType.getMethod("updateMixingRules", List::class.java)
                         val updates = listOf(android.util.Pair(mix, buildRule(excluded, includeSystemSounds, users)))
-                        (update.invoke(policy, updates) as Int) == 0
+                        val accepted = (update.invoke(policy, updates) as Int) == 0
+                        if (accepted) {
+                            sourcePlaybackObserver.update(excluded, includeSystemSounds, users)
+                            mediaKeyBridge?.updateRouting(excluded, includeSystemSounds, users)
+                        }
+                        accepted
                     }
                     println("APP_MIXER:RUNNING session=${target.audioSessionId} uidCount=${config.uids.size} effect=${if (config.localDsp) "local" else if (prepareExternalEffect == null) "diagnostic" else "external"}; coverage NOT verified")
                     System.out.flush()
@@ -336,7 +362,9 @@ object AppMixerRoutingExperiment {
                     }
                     diagnosticReadGap = maxOf(diagnosticReadGap, readGap)
                     if (diagnosticEnabled && now - lastDiagnostic >= 5_000_000_000L) {
-                        System.err.println("Fusion Mode relay: read=${progress.readSamples} written=${progress.writtenSamples} queuedFrames=${(progress.readSamples - progress.writtenSamples) / 2} maxReadGapMs=${diagnosticReadGap / 1_000_000} underruns=${target.underrunCount} buffer=${target.bufferSizeInFrames} capacity=${target.bufferCapacityInFrames}")
+                        val queuedSamples = progress.readSamples - progress.writtenSamples -
+                            progress.discardedSilentSamples - progress.discardedPostPauseSamples
+                        System.err.println("Fusion Mode relay: read=${progress.readSamples} written=${progress.writtenSamples} sourcePlaybackActive=${sourcePlaybackObserver.hasActiveSource()?.toString() ?: "unknown"} sourcePcmActive=${fixedDspCapture?.lastInputHadSignal ?: "unknown"} outputPlaying=${target.playState == AudioTrack.PLAYSTATE_PLAYING} silentSkipped=${progress.discardedSilentSamples} postPauseSkipped=${progress.discardedPostPauseSamples} queuedFrames=${queuedSamples / 2} maxReadGapMs=${diagnosticReadGap / 1_000_000} underruns=${target.underrunCount} buffer=${target.bufferSizeInFrames} capacity=${target.bufferCapacityInFrames}")
                         // Poll once per diagnostic window, never inside capture or DSP.
                         val consumedFrames = (progress.readSamples + (fixedDspCapture?.pendingSamples ?: 0)) / 2
                         val captureAgeUs = runCatching {
@@ -344,14 +372,34 @@ object AppMixerRoutingExperiment {
                             else AppMixerCaptureAge.estimateUs(consumedFrames, captureTimestamp.framePosition,
                                 captureTimestamp.nanoTime, System.nanoTime(), source.sampleRate)
                         }.getOrNull()
-                        val queuedUs = (progress.readSamples - progress.writtenSamples) / 2 * 1_000_000L / target.sampleRate
+                        val queuedUs = queuedSamples / 2 * 1_000_000L / target.sampleRate
                         System.err.println("Fusion Mode timing: captureEstimateUs=${captureAgeUs ?: "unavailable"} maxAssemblyUs=${timing.maxAssemblyNanos / 1000} maxDspUs=${timing.maxDspNanos / 1000} dspBlocks=${timing.blocks} queuedAudioUs=$queuedUs")
                         timing.resetWindow()
                         lastDiagnostic = now
                         diagnosticReadGap = 0L
                     }
+                },
+                idlePlaybackTimeoutNanos = AppMixerLatencyPolicy.PLAYBACK_TRACK_IDLE_TIMEOUT_NANOS,
+                hasActivePcm = { _, _ -> fixedDspCapture?.lastInputHadSignal ?: true },
+                hasPlaybackTail = AppMixerPcmRelay::hasSignalAboveSilenceFloor,
+                hasActiveSourcePlayback = sourcePlaybackObserver::hasActiveSource,
+                shouldDrainAfterPause = {
+                    fixedDspCapture?.lastInputWasDigitalSilence == true &&
+                        mediaKeyBridge?.hasRecentPauseRequest() == true
+                },
+                startPlaybackIdle = config.localDsp,
+                onPlaybackIdle = {
+                    // The app-side queue is already drained. MODE_STREAM stop lets
+                    // Android finish PCM already accepted by AudioTrack instead of
+                    // freezing it for replay on the next start.
+                    if (target.playState == AudioTrack.PLAYSTATE_PLAYING) target.stop()
+                    if (diagnosticEnabled) System.err.println("Fusion Mode relay: stopped output track after draining queued PCM")
+                },
+                onPlaybackResume = {
+                    if (target.playState != AudioTrack.PLAYSTATE_PLAYING) target.play()
+                    if (diagnosticEnabled) System.err.println("Fusion Mode relay: resumed output track for active routed source playback")
                 })
-            println("APP_MIXER:STOP samplesRead=${counts.readSamples} samplesWritten=${counts.writtenSamples}; counters are NOT coverage proof")
+            println("APP_MIXER:STOP samplesRead=${counts.readSamples} samplesWritten=${counts.writtenSamples} silentSamplesSkipped=${counts.discardedSilentSamples} postPauseSamplesSkipped=${counts.discardedPostPauseSamples}; counters are NOT coverage proof")
         } finally {
             stop.set(true)
             updater.set(null)
@@ -360,6 +408,8 @@ object AppMixerRoutingExperiment {
             fun cleanup(action: () -> Unit) { try { action() } catch (e: Throwable) {
                 if (cleanupFailure == null) cleanupFailure = e else cleanupFailure?.addSuppressed(e)
             } }
+            cleanup { mediaKeyBridge?.close() }
+            cleanup { sourcePlaybackObserver.close() }
             cleanup { player?.let { if (it.playState == AudioTrack.PLAYSTATE_PLAYING) it.pause() } }
             cleanup { recorder?.let { if (it.recordingState == AudioRecord.RECORDSTATE_RECORDING) it.stop() } }
             cleanup { effect?.let { check(it.setEnabled(false) == AudioEffect.SUCCESS) { "Effect disable failed" } } }

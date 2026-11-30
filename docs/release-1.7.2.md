@@ -1,4 +1,4 @@
-# LightningDSP app 1.7.2-beta-8
+# LightningDSP app 1.7.2-beta-10
 
 This pre-release adds Android 14/15 processing-mode defaults and updates the Fusion Mode description. It also carries forward the work-profile, volume-panel and audio-recovery changes, plus an optional build for testing the modern libxposed API. The usual APK still uses the legacy Xposed entry point to preserve compatibility with existing setups.
 
@@ -22,6 +22,7 @@ This pre-release adds Android 14/15 processing-mode defaults and updates the Fus
 - Recover Session Mode when AudioFlinger rejects the first effect attachment, without accepting stale work.
 - Keep app-compatibility hooks away from SystemUI and the system framework, where app-specific audio hooks do not belong.
 - Keep Fusion responsive without reducing its playback headroom; improve work-profile routing without disabling the relay when Android's package inventory is incomplete.
+- Keep Fusion's output playback state tied to included source players, so its root-owned return track does not make Android treat a paused app as still playing. Source-player inspection is handled inside the relay; no System Framework media-key hook is used.
 - Make the opt-in Extra Post Gain range reach the DSP's full +/-30 dB limit. The normal range remains +/-15 dB, and disabling the expanded range clamps saved values back into that range.
 - Add a 0–100% Reverb intensity control to the DSP effect and Volume Manager. 100% preserves the existing preset sound, while 0% is dry input; changes are smoothed and do not reinitialize the preset tail.
 - Fix a crash when binding a slider whose unit contains a percent sign. Format the numeric value separately from the literal unit suffix.
@@ -39,7 +40,7 @@ This pre-release adds Android 14/15 processing-mode defaults and updates the Fus
 
 ### Versions and compatibility
 
-Root app **1.7.2/code 158**, package `com.lightning.dsp`, signed with the existing owner certificate. The universal APK includes arm64-v8a, armeabi-v7a, x86 and x86_64 app libraries. This does not make the module's ARM64 audio driver universal.
+Root app **1.7.2/code 162**, package `com.lightning.dsp`, signed with the existing owner certificate. The universal APK includes arm64-v8a, armeabi-v7a, x86 and x86_64 app libraries. This does not make the module's ARM64 audio driver universal.
 
 Work-profile routing depends on Android exposing the profile and an eligible package inventory through the supported root path. The SystemUI replacement requires its app scope and hook enabled in a compatible Vector/LSPosed setup; stock controls remain the fallback when the replacement is unavailable. Global Mode still cannot exclude one app from a shared output mix.
 
@@ -49,4 +50,4 @@ Work-profile routing depends on Android exposing the profile and an eligible pac
 - We are continuing work on the hooked SystemUI volume panel for Samsung One UI, where it can remain unreliable. It has been stable in testing on the project's Pixel 10 Pro XL, but that does not establish Samsung or device-wide compatibility.
 - We are investigating late-mounted audio APEX availability in temp-root environments. The guarded Exynos late-load path in this beta does not yet establish that this separate timing case is fixed.
 
-Unit tests and both Xposed build variants are checked in CI. The extended post-gain and Reverb intensity paths have source/native regression coverage; audible behavior and Volume Panel interaction still need device confirmation. The modern API candidate still needs real-device testing; framework and firmware behavior can vary.
+Unit tests cover Fusion source-player activity and both Xposed build variants are checked in CI. Bluetooth headset behavior still needs physical device confirmation. The extended post-gain and Reverb intensity paths have source/native regression coverage; audible behavior and Volume Panel interaction still need device confirmation. The modern API candidate still needs real-device testing; framework and firmware behavior can vary.

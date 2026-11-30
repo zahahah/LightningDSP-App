@@ -59,6 +59,9 @@ class SettingsAudioFormatFragment : SettingsBaseFragment() {
     private val fusionStabilityMode by lazy {
         findPreference<MaterialSwitchPreference>(getString(R.string.key_audioformat_fusion_stability_mode))
     }
+    private val fusionMediaKeyToggle by lazy {
+        findPreference<MaterialSwitchPreference>(getString(R.string.key_audioformat_fusion_media_key_toggle))
+    }
     private val allMixers by lazy { findPreference<MaterialSwitchPreference>(getString(R.string.key_audioformat_all_mixers)) }
     private val enhancedMode by lazy { findPreference<MaterialSwitchPreference>(getString(R.string.key_audioformat_enhanced_processing)) }
     private val audioCompat by lazy { findPreference<MaterialSwitchPreference>(getString(R.string.key_audioformat_aaudio_compat)) }
@@ -307,6 +310,8 @@ class SettingsAudioFormatFragment : SettingsBaseFragment() {
         fusionOptions?.isVisible = isRoot() && mixerEnabled
         fusionStabilityMode?.isVisible = isRoot() && mixerEnabled
         fusionStabilityMode?.isEnabled = isRoot() && mixerEnabled
+        fusionMediaKeyToggle?.isVisible = isRoot() && mixerEnabled
+        fusionMediaKeyToggle?.isEnabled = isRoot() && mixerEnabled
         includeSystemSounds?.apply {
             isVisible = isRoot() && (!globalEnabled || mixerEnabled)
             isEnabled = isRoot() && (!globalEnabled || mixerEnabled)

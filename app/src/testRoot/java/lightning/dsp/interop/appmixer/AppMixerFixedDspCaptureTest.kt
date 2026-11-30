@@ -64,6 +64,35 @@ class AppMixerFixedDspCaptureTest {
         assertEquals(2, calls)
     }
 
+    @Test fun sourceActivityUsesAggregateInputBeforeDspNoise() {
+        val capture = AppMixerFixedDspCapture(4) { _, output, count -> output.fill(100, 0, count) }
+        val output = ShortArray(4)
+
+        assertEquals(4, capture.read(output) { input, offset, requested ->
+            input.fill(0, offset, offset + requested)
+            requested
+        })
+        assertFalse(capture.lastInputHadSignal)
+        assertTrue(capture.lastInputWasDigitalSilence)
+        assertArrayEquals(shortArrayOf(100, 100, 100, 100), output)
+
+        assertEquals(4, capture.read(output) { input, offset, requested ->
+            input.fill(0, offset, offset + requested)
+            input[offset + 2] = 1 // Below the idle floor, but not digital silence.
+            requested
+        })
+        assertFalse(capture.lastInputHadSignal)
+        assertFalse(capture.lastInputWasDigitalSilence)
+
+        assertEquals(4, capture.read(output) { input, offset, requested ->
+            input.fill(0, offset, offset + requested)
+            input[offset + 2] = 5 // One routed app contributes audio to the shared mix.
+            requested
+        })
+        assertTrue(capture.lastInputHadSignal)
+        assertFalse(capture.lastInputWasDigitalSilence)
+    }
+
     @Test fun errorDoesNotProcessPartialOrStalePcm() {
         val capture = AppMixerFixedDspCapture(4) { _, _, _ -> fail("Incomplete quantum") }
         val output = ShortArray(4)

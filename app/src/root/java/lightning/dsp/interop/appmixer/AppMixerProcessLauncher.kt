@@ -12,6 +12,7 @@ internal class AppMixerProcessLauncher(private val context: Context, private val
         includeSystemSounds: Boolean,
         userIds: Set<Int> = setOf(AndroidProcess.myUid() / 100000),
         stabilityMode: Boolean = false,
+        fusionMediaKeyToggle: Boolean = false,
     ): Process {
         val values = uids.sorted().joinToString(",")
         // Reject exclusions that cannot fit alongside the selected usage and user rules.
@@ -33,6 +34,6 @@ internal class AppMixerProcessLauncher(private val context: Context, private val
         check(owner.uid == android.os.Process.myUid())
         val nativeArg = if (directPolicyUpdates) " --direct-policy-updates" else ""
         return ProcessBuilder("su", "-c", "CLASSPATH=$apk LD_LIBRARY_PATH=$nativeDir exec $runtime -Djava.library.path=$nativeDir /system/bin " +
-            "lightning.dsp.interop.appmixer.AppMixerRoutingExperiment --supervised --exclude-uids=$values --user=${userIds.sorted().joinToString(",")} --owner=${owner.uid} --owner-pid=${owner.pid} --owner-start=${owner.startTicks} --include-system-sounds=${if (includeSystemSounds) 1 else 0} --stability-mode=${if (stabilityMode) 1 else 0} --local-dsp --owner-external-b64=$encodedExternal$nativeArg").start()
+            "lightning.dsp.interop.appmixer.AppMixerRoutingExperiment --supervised --exclude-uids=$values --user=${userIds.sorted().joinToString(",")} --owner=${owner.uid} --owner-pid=${owner.pid} --owner-start=${owner.startTicks} --include-system-sounds=${if (includeSystemSounds) 1 else 0} --stability-mode=${if (stabilityMode) 1 else 0} --fusion-media-key-toggle=${if (fusionMediaKeyToggle) 1 else 0} --local-dsp --owner-external-b64=$encodedExternal$nativeArg").start()
     }
 }

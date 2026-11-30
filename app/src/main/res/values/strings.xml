@@ -315,6 +315,8 @@
     <string name="audio_format_fusion_options_header">Fusion Mode options</string>
     <string name="audio_format_fusion_stability_mode">Fusion Stability Mode</string>
     <string name="audio_format_fusion_stability_mode_summary">Uses a larger output buffer to reduce dropouts, but increases audio delay. The buffer can grow from 20 ms to 80 ms. Changing this setting restarts Fusion Mode.</string>
+    <string name="audio_format_fusion_media_key_toggle" tools:ignore="MissingTranslation">Fusion media key toggle</string>
+    <string name="audio_format_fusion_media_key_toggle_summary" tools:ignore="MissingTranslation">Use headset controls with supported media apps in Fusion Mode. Play/Pause pauses one player at a time, then resumes the last one paused. Does not use Vector or LSPosed. Changing this setting restarts Fusion Mode.</string>
     <string name="audio_format_include_system_sounds">Include system sounds</string>
     <string name="audio_format_include_system_sounds_summary">Applies effects to notification tones, keyboard clicks, and other system sounds.</string>
     <string name="audio_format_process_work_profile_audio">Process work profile audio</string>
