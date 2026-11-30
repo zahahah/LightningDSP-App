@@ -80,7 +80,7 @@ class GlobalMixerControllerContractTest {
     @Test fun featureIsServiceOwnedRootOnlyAndIndependentOfVolumeManager() {
         val service = source("main/java/lightning/dsp/service/RootAudioProcessorService.kt")
         val database = source("main/java/lightning/dsp/session/root/RootSessionDatabase.kt")
-        assertTrue(service.contains("if (!isRoot() || isServiceDisposing || mixerFallback != null || app.isAppMixerMode ||"))
+        assertTrue(service.contains("if (!isRoot() || isServiceDisposing || mixerFallback != null || app.isFusionMode ||"))
         assertTrue(service.contains("mixerFallback = GlobalMixerFallbackController(this)"))
         assertTrue(service.contains("mixerFallback?.close()"))
         assertTrue(service.contains("onRetentionPolicyChanged = { mixerFallback?.requestCheck() }"))

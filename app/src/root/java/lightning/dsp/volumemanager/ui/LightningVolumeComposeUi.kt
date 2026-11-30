@@ -235,7 +235,7 @@ internal fun LightningVolumeManagerScreen(
     var appDspButtonsRevealed by rememberSaveable { mutableStateOf(false) }
     var processingModes by remember {
         val app = context.applicationContext as MainApplication
-        mutableStateOf(app.isGlobalMode to app.isAppMixerMode)
+        mutableStateOf(app.isGlobalMode to app.isFusionMode)
     }
     val sessionMode = !processingModes.first && !processingModes.second
     val perAppDspMode = SessionDspButtonVisibilityPolicy.modeEligible(processingModes.first)
@@ -254,12 +254,12 @@ internal fun LightningVolumeManagerScreen(
                 "show_work_profile_apps", WorkProfileVisibilityPolicy.DEFAULT_SHOW_WORK_APPS)
             if (key == "show_session_dsp_controls") showSessionDspControls = panelPrefs.getBoolean("show_session_dsp_controls", false)
             if (key == "always_show_session_dsp_controls") alwaysShowSessionDspControls = panelPrefs.getBoolean("always_show_session_dsp_controls", true)
-            processingModes = (context.applicationContext as MainApplication).let { it.isGlobalMode to it.isAppMixerMode }
+            processingModes = (context.applicationContext as MainApplication).let { it.isGlobalMode to it.isFusionMode }
         }
         val audioModeListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == null || key == context.getString(R.string.key_audioformat_processing) ||
                 key == context.getString(R.string.key_audioformat_processing_app_mixer))
-                processingModes = (context.applicationContext as MainApplication).let { it.isGlobalMode to it.isAppMixerMode }
+                processingModes = (context.applicationContext as MainApplication).let { it.isGlobalMode to it.isFusionMode }
         }
         panelPrefs.registerOnSharedPreferenceChangeListener(listener)
         audioPrefs.registerOnSharedPreferenceChangeListener(audioModeListener)
@@ -726,7 +726,7 @@ internal fun LightningVolumeFloatingPanel(
     var appDspButtonsRevealed by rememberSaveable { mutableStateOf(false) }
     var processingModes by remember {
         val app = context.applicationContext as MainApplication
-        mutableStateOf(app.isGlobalMode to app.isAppMixerMode)
+        mutableStateOf(app.isGlobalMode to app.isFusionMode)
     }
     val sessionMode = !processingModes.first && !processingModes.second
     val perAppDspMode = SessionDspButtonVisibilityPolicy.modeEligible(processingModes.first)
@@ -752,7 +752,7 @@ internal fun LightningVolumeFloatingPanel(
         val audioModeListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == null || key == context.getString(R.string.key_audioformat_processing) ||
                 key == context.getString(R.string.key_audioformat_processing_app_mixer))
-                processingModes = (context.applicationContext as MainApplication).let { it.isGlobalMode to it.isAppMixerMode }
+                processingModes = (context.applicationContext as MainApplication).let { it.isGlobalMode to it.isFusionMode }
         }
         panelPrefs.registerOnSharedPreferenceChangeListener(listener)
         audioPrefs.registerOnSharedPreferenceChangeListener(audioModeListener)
