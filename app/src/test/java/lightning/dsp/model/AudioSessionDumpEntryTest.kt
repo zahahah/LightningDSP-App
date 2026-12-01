@@ -15,6 +15,16 @@ class AudioSessionDumpEntryTest {
         assertTrue(AudioSessionDumpEntry.isUsageRecordable("AUDIO_USAGE_ASSISTANCE_SONIFICATION", true))
     }
 
+    @Test fun systemSoundClassifierDoesNotTreatRegularOrProtectedUsagesAsSystemSounds() {
+        assertTrue(AudioSessionDumpEntry.isSystemSoundUsage("AUDIO_USAGE_NOTIFICATION"))
+        assertTrue(AudioSessionDumpEntry.isSystemSoundUsage("AUDIO_USAGE_NOTIFICATION_EVENT"))
+        assertTrue(AudioSessionDumpEntry.isSystemSoundUsage("AUDIO_USAGE_ASSISTANCE_SONIFICATION"))
+        assertFalse(AudioSessionDumpEntry.isSystemSoundUsage("AUDIO_USAGE_MEDIA"))
+        assertFalse(AudioSessionDumpEntry.isSystemSoundUsage("AUDIO_USAGE_UNKNOWN"))
+        assertFalse(AudioSessionDumpEntry.isSystemSoundUsage("AUDIO_USAGE_ALARM"))
+        assertFalse(AudioSessionDumpEntry.isSystemSoundUsage("AUDIO_USAGE_VOICE_COMMUNICATION"))
+    }
+
     @Test fun enablingSystemSoundsStillExcludesCallsAndAlarms() {
         assertFalse(AudioSessionDumpEntry.isUsageRecordable("AUDIO_USAGE_VOICE_COMMUNICATION", true))
         assertFalse(AudioSessionDumpEntry.isUsageRecordable("AUDIO_USAGE_ALARM", true))

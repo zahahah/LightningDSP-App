@@ -3,10 +3,8 @@ package lightning.dsp.session.root
 import lightning.dsp.model.AudioSessionDumpEntry
 
 /**
- * Bypass processing as soon as playback is explicitly inactive. Retain ownership for a grace
- * period before cleanup, but never report retained idle engines as active playback. Some apps (notably soundbank players and emulators) produce short bursts separated by
- * brief inactive gaps while rotating audio sessions; tearing down immediately makes the next
- * burst start dry while its session effect is recreated.
+ * Keep session processing through brief inactive gaps, then reclaim genuinely stale sessions
+ * after a bounded grace period. Retained idle engines are never reported as active playback.
  */
 internal class SessionPlaybackActivity(
     private val graceMillis: Long = INACTIVE_SESSION_GRACE_MILLIS,
@@ -39,7 +37,10 @@ internal class SessionPlaybackActivity(
                 next.remove(id)
             if (entry.playbackActive == null) {
                 inactive[id]?.takeIf { it.uid == entry.uid && it.packageName == entry.packageName }
-                    ?.let { next[id] = it }
+                    ?.let { previous ->
+                        val expired = now >= previous.since && now - previous.since >= graceMillis
+                        next[id] = previous.copy(suspended = previous.suspended || expired)
+                    }
                 continue
             }
             val previous = inactive[id]?.takeIf { it.uid == entry.uid && it.packageName == entry.packageName && now >= it.since }
@@ -49,11 +50,12 @@ internal class SessionPlaybackActivity(
         }
         inactive = next
         needsConfirmation = next.any { (id, observation) -> !observation.suspended &&
-            (id !in sessions || sessions[id]?.playbackActive == false) }
+            (id !in sessions || sessions[id]?.playbackActive != true) }
     }
 
     fun shouldProcess(id: Int, uid: Int, packageName: String): Boolean = inactive[id]
-        ?.takeIf { it.uid == uid && it.packageName == packageName } == null
+        ?.takeIf { it.uid == uid && it.packageName == packageName }
+        ?.suspended != true
 
     fun isPlaying(id: Int, uid: Int, packageName: String): Boolean =
         observationAvailable && playing[id] == (uid to packageName)

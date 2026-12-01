@@ -42,9 +42,40 @@ class SessionPlaybackIntegrationTest {
         val service = source("service/RootAudioProcessorService")
         assertFalse(service.contains("if (dump == null) app.rootSessionDatabase.clearPlaybackActivity()"))
         assertTrue(service.contains("if (dump != null)"))
-        assertTrue(service.contains("else app.rootSessionDatabase.updatePlaybackActivity(dump)"))
+        assertTrue(service.contains("app.rootSessionDatabase.updatePlaybackActivity(dump)"))
+        assertTrue(service.contains("app.rootSessionDatabase.updateSystemSoundSessions(dump, discover = !scanAllSessions)"))
         assertTrue(service.contains("manager.requestPlaybackActivityConfirmation(dump != null && app.rootSessionDatabase.needsPlaybackActivityConfirmation)"))
         assertTrue(service.contains("app.rootSessionDatabase.activeProcessingSessions()"))
+    }
+
+    @Test fun systemSoundsHaveARestrictedDiscoveryPathWhenGeneralScanningIsOff() {
+        val service = source("service/RootAudioProcessorService")
+        val callback = service.substringAfter("manager.setOnSessionDump")
+            .substringBefore("manager.setOnDumpMethodChanged")
+        assertTrue(callback.contains("val scanAllSessions = app.isEnhancedProcessing"))
+        assertTrue(callback.indexOf("updateSystemSoundSessions") < callback.indexOf("if (scanAllSessions)"))
+        assertTrue(callback.contains("if (scanAllSessions) app.rootSessionDatabase.update(dump)"))
+
+        val database = source("session/root/RootSessionDatabase")
+        val targeted = database.substringAfter("fun updateSystemSoundSessions")
+            .substringBefore("fun clearPlaybackActivity")
+        assertTrue(targeted.contains("includeSystemSounds"))
+        assertTrue(targeted.contains("!app.isGlobalMode && !app.isFusionMode"))
+        assertTrue(targeted.contains("sessionAdmission.runLocked"))
+        assertTrue(targeted.contains("entry.uid == android.os.Process.myUid()"))
+        assertTrue(targeted.contains("systemSoundSessionDiscovery.reconcile"))
+        assertTrue(targeted.contains("nowMillis = SystemClock.uptimeMillis()"))
+        assertTrue(targeted.contains("systemSoundSessionDiscovery.relinquish()"))
+        assertFalse(database.contains("systemSoundSessionOwners"))
+        assertFalse(database.contains("isCurrentSystemSoundSession"))
+        assertTrue(database.contains("systemSoundSessionDiscovery.clear()"))
+    }
+
+    @Test fun reopenedAnnouncedSessionClearsItsStaleInactiveObservation() {
+        val database = source("session/root/RootSessionDatabase")
+        val open = database.substringAfter("fun addSessionByIntent")
+            .substringBefore("fun addSessionFromEarlyOpenIntent")
+        assertTrue(open.indexOf("playbackActivity.forget(sessionId)") < open.indexOf("addSession("))
     }
 
     @Test fun ordinaryInactiveSessionsAreRemovedAndUnifiedRetentionIsNarrow() {

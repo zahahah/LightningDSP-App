@@ -88,6 +88,7 @@ class SystemUiVolumePanelHookContractTest {
         assertTrue(lease.contains("uptimeMillis - refreshedAt <= TTL_MS"))
         assertTrue(root.contains("settings.optBoolean(\"systemui_panel_opted_in\")"))
         assertTrue(root.contains("settings.optBoolean(\"panel_overlay_ready\")"))
+        assertTrue(root.contains("VolumePanelSuppressionLease.isPanelSurfaceReady("))
         assertTrue(root.contains("shouldSuppressSystemUiHook"))
         assertTrue(root.contains("SystemUiHookIdentity.available(context)"))
         assertTrue(root.contains("panelOptedIn.get(), liveSystemUiHook"))

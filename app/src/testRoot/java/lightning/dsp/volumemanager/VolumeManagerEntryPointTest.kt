@@ -75,6 +75,20 @@ class VolumeManagerEntryPointTest {
         assertTrue(resumed.contains("LightningDspVolumeManager.resume()"))
     }
 
+    @Test fun mainEnableUsesTheRootFloatingPanelWithoutRequiringTheSystemUiHook() {
+        val activity = source("root/java/lightning/dsp/volumemanager/ui/LightningDspVolumeManagerActivity.kt")
+        val enable = activity.substringAfter("private fun setManagerEnabled(enabled: Boolean)")
+            .substringBefore("private fun showOverlayOrRequestPermission()")
+        assertTrue(enable.contains("LightningDspVolumeManager.setEnabled(enabled)"))
+        assertTrue(enable.contains("if (enabled) LightningVolumeOverlay.show(this) else LightningVolumeOverlay.hide()"))
+        assertFalse(enable.contains("SystemUiVolumePanelOption"))
+
+        val screen = source("root/java/lightning/dsp/volumemanager/ui/LightningVolumeComposeUi.kt")
+        assertTrue(screen.contains("The SystemUI hook is optional."))
+        val labels = File(app, "src/root/res/values/volume_settings_sections.xml").readText()
+        assertTrue(labels.contains("Use SystemUI hook to replace the stock volume panel"))
+    }
+
     @Test fun volumeButtonsCanOpenThePanelBeforeItHasEverBeenShownManually() {
         val manager = source("root/java/lightning/dsp/volumemanager/backend/LightningDspVolumeManager.kt")
         val settings = manager.substringAfter("private fun sendSettings()")

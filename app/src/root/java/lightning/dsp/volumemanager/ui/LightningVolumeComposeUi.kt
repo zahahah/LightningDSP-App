@@ -905,7 +905,7 @@ private fun AppSearchField(query: String, onQueryChange: (String) -> Unit, onClo
 private fun ManagerStatus(state: VolumeManagerState, onEnabledChange: (Boolean) -> Unit) {
     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SettingRow("Enable volume manager", "Show the floating panel and per-app controls.", state.enabled, onEnabledChange)
+            SettingRow("Enable volume manager", "Enable the root-powered floating panel and per-app controls. The SystemUI hook is optional.", state.enabled, onEnabledChange)
             if (state.enabled && (!state.connected || state.error != null || state.systemVolumeError != null)) {
                 ManagerStatusMessage(state)
             }

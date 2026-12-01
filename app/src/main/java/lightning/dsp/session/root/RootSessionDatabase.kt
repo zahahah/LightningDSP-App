@@ -48,6 +48,7 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
     private val sessionPreparationLeases = mutableMapOf<Int, SessionPlaybackPreparationLease>()
     private val sessionPreparationTimeouts = mutableMapOf<Int, Runnable>()
     private val playbackActivity = SessionPlaybackActivity()
+    private val systemSoundSessionDiscovery = SystemSoundSessionDiscovery()
     private val unifiedSessions = UnifiedSessionRetention()
     private val unifiedFocus = UnifiedSessionFocus { SystemClock.elapsedRealtime() }
     @Volatile var unifiedSessionRetentionEnabled: () -> Boolean = { false }
@@ -404,6 +405,44 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
 
     fun updatePlaybackActivity(dump: ISessionInfoDump) = onSessionDumpUpdated(dump)
 
+    /** Keep eligible system-sound effects ready and discover them without scanning every app. */
+    @Synchronized
+    fun updateSystemSoundSessions(dump: ISessionInfoDump, discover: Boolean) = sessionAdmission.runLocked {
+        val includeSounds = includeSystemSounds && !app.isGlobalMode && !app.isFusionMode
+        if (!discover) {
+            systemSoundSessionDiscovery.relinquish()
+            return@runLocked
+        }
+
+        val attachedOwners = sessionList.mapValues { (_, session) ->
+            SystemSoundSessionDiscovery.Owner(session.uid, session.packageName)
+        }
+        val reconciliation = systemSoundSessionDiscovery.reconcile(
+            sessions = dump.sessions,
+            enabled = includeSounds,
+            attached = attachedOwners,
+            nowMillis = SystemClock.uptimeMillis(),
+        )
+
+        reconciliation.retire.forEach { (id, owner) ->
+            val session = sessionList[id]
+            if (session?.uid == owner.uid && session.packageName == owner.packageName) {
+                removeSession(id)
+            }
+        }
+
+        reconciliation.attach.forEach { (id, entry) ->
+            if (id in sessionList || entry.uid == android.os.Process.myUid() ||
+                entry.packageName == context.packageName) return@forEach
+
+            addSession(id, entry.uid, entry.packageName)
+            val added = sessionList[id]
+            if (added?.uid == entry.uid && added.packageName == entry.packageName) {
+                systemSoundSessionDiscovery.remember(id, entry.uid, entry.packageName)
+            }
+        }
+    }
+
     override fun onSessionDumpUpdated(dump: ISessionInfoDump) {
         unifiedSessions.update(dump.sessions, !app.isGlobalMode && unifiedSessionRetentionEnabled(), dump.ownerRefs)
         playbackActivity.update(dump.sessions, SystemClock.uptimeMillis(), sessionList.keys.toSet())
@@ -431,6 +470,7 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
         unifiedSessions.clear()
         unifiedFocus.clear()
         playbackActivity.clear()
+        systemSoundSessionDiscovery.clear()
         mediaPlayingPackages = emptySet()
         applyPlaybackActivity()
     }
@@ -474,6 +514,7 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
 
     override fun onSessionRemoved(item: IEffectSession) {
         sessionList.entries.firstOrNull { it.value === item }?.key?.let { id ->
+            systemSoundSessionDiscovery.forget(id, item.uid, item.packageName)
             removeSessionPreparationLease(id)
             playbackSuspended -= id
             if (!confirmedInactiveRemovals.remove(id)) playbackActivity.forget(id)
@@ -491,6 +532,7 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
         if (sessionId < 0 || (app.isGlobalMode && sessionId > 0)) {
             return
         }
+        if (sessionId > 0) playbackActivity.forget(sessionId)
         // Global mode enabled, remove other sessions
         if (sessionId == 0)
             clearSessions()

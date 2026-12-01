@@ -191,9 +191,12 @@ object LightningDspVolumeRoot {
                     }
                 }
                 val surfaceNow = SystemClock.uptimeMillis()
-                panelOverlayReady.set(settings.optBoolean("panel_overlay_ready") &&
-                    surfaceNow > 0L && surfaceNow <= panelSurfaceReadyUntil &&
-                    panelSurfaceReadyUntil - surfaceNow <= VolumePanelSuppressionLease.TTL_MS)
+                panelOverlayReady.set(VolumePanelSuppressionLease.isPanelSurfaceReady(
+                    systemUiHookOptedIn = panelOptedIn.get(),
+                    reportedReady = settings.optBoolean("panel_overlay_ready"),
+                    surfaceReadyUntil = panelSurfaceReadyUntil,
+                    uptimeMillis = surfaceNow
+                ))
                 // Registration can be replaced by SystemUI after startup. A stale object
                 // must not keep the independent SystemUI hook suppressing the stock panel.
                 panelControllerReady.set(runCatching { panelController?.ownsRegistration() == true }

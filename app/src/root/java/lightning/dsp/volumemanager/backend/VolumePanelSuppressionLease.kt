@@ -18,6 +18,19 @@ internal object VolumePanelSuppressionLease {
                                  controllerReady: Boolean, bypass: Boolean): Boolean =
         active && panelEnabled && overlayReady && controllerReady && !bypass
 
+    /**
+     * The hook-hosted surface has a renewable attach lease. The root-only app overlay
+     * instead becomes ready from the app's overlay permission; it must not be gated by
+     * the SystemUI surface lease, which is absent when the hook option is disabled.
+     */
+    fun isPanelSurfaceReady(systemUiHookOptedIn: Boolean, reportedReady: Boolean,
+                            surfaceReadyUntil: Long, uptimeMillis: Long): Boolean {
+        if (!reportedReady) return false
+        if (!systemUiHookOptedIn) return true
+        return surfaceReadyUntil > 0L && uptimeMillis >= surfaceReadyUntil - TTL_MS &&
+            uptimeMillis <= surfaceReadyUntil
+    }
+
     fun propertyValue(enabled: Boolean, uptimeMillis: Long): String =
         if (enabled && uptimeMillis > 0L) uptimeMillis.toString() else "0"
 

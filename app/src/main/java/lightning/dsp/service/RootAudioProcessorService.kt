@@ -447,8 +447,12 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
             if (SessionDumpAdmission.allows(!isServiceDisposing && sessionDumpManager === manager, !app.isGlobalMode)) {
                 // A failed observation cannot turn a previously paused session back on.
                 if (dump != null) {
-                    if (app.isEnhancedProcessing) app.rootSessionDatabase.update(dump)
-                    else app.rootSessionDatabase.updatePlaybackActivity(dump)
+                    val scanAllSessions = app.isEnhancedProcessing
+                    app.rootSessionDatabase.updateSystemSoundSessions(dump, discover = !scanAllSessions)
+                    if (scanAllSessions) app.rootSessionDatabase.update(dump)
+                    else {
+                        app.rootSessionDatabase.updatePlaybackActivity(dump)
+                    }
                 } else app.rootSessionDatabase.markPlaybackUnavailable()
                 updateServiceNotification()
                 manager.requestPlaybackActivityConfirmation(dump != null && app.rootSessionDatabase.needsPlaybackActivityConfirmation)

@@ -59,6 +59,32 @@ class VolumePanelSuppressionLeaseTest {
         ))
     }
 
+    @Test fun rootOverlayReadinessDoesNotDependOnTheSystemUiSurfaceLease() {
+        assertTrue(VolumePanelSuppressionLease.isPanelSurfaceReady(
+            systemUiHookOptedIn = false, reportedReady = true,
+            surfaceReadyUntil = 0L, uptimeMillis = 10_000L
+        ))
+        assertFalse(VolumePanelSuppressionLease.isPanelSurfaceReady(
+            systemUiHookOptedIn = false, reportedReady = false,
+            surfaceReadyUntil = 0L, uptimeMillis = 10_000L
+        ))
+    }
+
+    @Test fun systemUiSurfaceReadinessStillRequiresItsBoundedLease() {
+        assertTrue(VolumePanelSuppressionLease.isPanelSurfaceReady(
+            systemUiHookOptedIn = true, reportedReady = true,
+            surfaceReadyUntil = 15_000L, uptimeMillis = 10_000L
+        ))
+        assertFalse(VolumePanelSuppressionLease.isPanelSurfaceReady(
+            systemUiHookOptedIn = true, reportedReady = true,
+            surfaceReadyUntil = 0L, uptimeMillis = 10_000L
+        ))
+        assertFalse(VolumePanelSuppressionLease.isPanelSurfaceReady(
+            systemUiHookOptedIn = true, reportedReady = true,
+            surfaceReadyUntil = 15_000L, uptimeMillis = 15_001L
+        ))
+    }
+
     @Test fun rootManagerTreatsOverlayPermissionAsTheNoHookSurface() {
         val manager = sequenceOf(File("."), File("app"))
             .first { File(it, "src/root/java/lightning/dsp/volumemanager/backend/LightningDspVolumeManager.kt").isFile }
