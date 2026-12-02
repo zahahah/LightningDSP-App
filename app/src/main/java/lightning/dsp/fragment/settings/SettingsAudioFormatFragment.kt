@@ -316,7 +316,7 @@ class SettingsAudioFormatFragment : SettingsBaseFragment() {
             isVisible = isRoot() && (!globalEnabled || mixerEnabled)
             isEnabled = isRoot() && (!globalEnabled || mixerEnabled)
             isChecked = preferences.preferences.getBoolean(
-                getString(R.string.key_audioformat_include_system_sounds), true)
+                getString(R.string.key_audioformat_include_system_sounds), false)
         }
         audioCompat?.apply {
             isVisible = isRoot() && !mixerEnabled

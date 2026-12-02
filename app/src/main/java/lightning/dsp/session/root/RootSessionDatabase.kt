@@ -265,7 +265,7 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
 
     private val includeSystemSounds: Boolean
         get() = !app.isGlobalMode && app.getSharedPreferences(Constants.PREF_APP, Context.MODE_PRIVATE)
-            .getBoolean(app.getString(lightning.dsp.R.string.key_audioformat_include_system_sounds), true)
+            .getBoolean(app.getString(lightning.dsp.R.string.key_audioformat_include_system_sounds), false)
 
     var enabled: Boolean = true
         set(value) {
@@ -403,8 +403,6 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
         playbackActivity.markUnavailable()
     }
 
-    fun updatePlaybackActivity(dump: ISessionInfoDump) = onSessionDumpUpdated(dump)
-
     /** Keep eligible system-sound effects ready and discover them without scanning every app. */
     @Synchronized
     fun updateSystemSoundSessions(dump: ISessionInfoDump, discover: Boolean) = sessionAdmission.runLocked {
@@ -430,6 +428,10 @@ class RootSessionDatabase(context: Context) : BaseSessionDatabase(context) {
                 removeSession(id)
             }
         }
+
+        // Use this dump's activity for admission, not the previous idle state.
+        // Update after retirement, which may forget the old session's activity.
+        onSessionDumpUpdated(dump)
 
         reconciliation.attach.forEach { (id, entry) ->
             if (id in sessionList || entry.uid == android.os.Process.myUid() ||

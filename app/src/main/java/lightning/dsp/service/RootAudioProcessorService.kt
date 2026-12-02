@@ -450,9 +450,6 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
                     val scanAllSessions = app.isEnhancedProcessing
                     app.rootSessionDatabase.updateSystemSoundSessions(dump, discover = !scanAllSessions)
                     if (scanAllSessions) app.rootSessionDatabase.update(dump)
-                    else {
-                        app.rootSessionDatabase.updatePlaybackActivity(dump)
-                    }
                 } else app.rootSessionDatabase.markPlaybackUnavailable()
                 updateServiceNotification()
                 manager.requestPlaybackActivityConfirmation(dump != null && app.rootSessionDatabase.needsPlaybackActivityConfirmation)

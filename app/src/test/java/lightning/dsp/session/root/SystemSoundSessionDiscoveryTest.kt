@@ -2,6 +2,7 @@ package lightning.dsp.session.root
 
 import lightning.dsp.model.AudioSessionDumpEntry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -96,6 +97,25 @@ class SystemSoundSessionDiscoveryTest {
             mapOf(21 to idle.copy(playbackActive = true)), true, emptyMap(), nowMillis = 15_001,
         )
         assertEquals(setOf(21), active.attach.keys)
+    }
+
+    @Test fun resumedSonificationClearsExpiredInactivityInTheSameObservation() {
+        val discovery = SystemSoundSessionDiscovery()
+        val activity = SessionPlaybackActivity()
+        val active = entry(1000, "android", "USAGE_ASSISTANCE_SONIFICATION")
+        val idle = mapOf(21 to active.copy(playbackActive = false))
+        activity.update(idle, now = 0)
+        discovery.reconcile(idle, true, emptyMap(), nowMillis = 0)
+        activity.update(idle, now = 10_000)
+        discovery.reconcile(idle, true, emptyMap(), nowMillis = 10_000)
+
+        val resumed = mapOf(21 to active)
+        val candidates = discovery.reconcile(resumed, true, emptyMap(), nowMillis = 10_001)
+        assertEquals(resumed, candidates.attach)
+        assertFalse(activity.shouldProcess(21, active.uid, active.packageName))
+
+        activity.update(resumed, now = 10_001)
+        assertTrue(activity.shouldProcess(21, active.uid, active.packageName))
     }
 
     private fun entry(uid: Int, packageName: String, usage: String) =

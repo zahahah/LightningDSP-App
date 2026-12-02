@@ -22,15 +22,38 @@ class AllMixersPreferenceContractTest {
             .single { it.getAttribute("name") == name }.textContent
     }
 
-    @Test fun fusionModeExplainsVirtualAudioWithoutRenamingPersistentKeys() {
+    @Test fun fusionModeExplainsStabilityAndPerAppControlWithoutRenamingPersistentKeys() {
         assertEquals("Fusion Mode", value("src/main/res/values/strings.xml", "string", "audio_format_processing_app_mixer"))
         val summary = value("src/main/res/values/strings.xml", "string", "audio_format_processing_app_mixer_summary")
-        assertTrue(summary.contains("virtual audio output"))
-        assertTrue(summary.contains("per-app effect control"))
-        assertTrue(summary.contains("playback stability"))
-        assertTrue(summary.contains("may add audio delay"))
+        assertTrue(summary.contains("Routes app audio through a virtual relay and applies effects"))
+        assertTrue(summary.contains("lets you control effects per app"))
+        assertTrue(summary.contains("most stable mode"))
+        assertFalse(summary.contains("glitch"))
+        assertTrue(summary.contains("may add some delay"))
         assertEquals("audioformat_processing_app_mixer",
             value("src/main/res/values/keys.xml", "string", "key_audioformat_processing_app_mixer"))
+    }
+
+    @Test fun processingModeSummariesDescribePerAppControlAndExpectedTradeoffs() {
+        val global = value("src/main/res/values/strings.xml", "string", "audio_format_processing_global_summary")
+        assertTrue(global.contains("default audio mixer"))
+        assertTrue(global.contains("does not support per-app effect control"))
+        assertFalse(global.contains("glitch"))
+
+        val session = value("src/main/res/values/strings.xml", "string", "audio_format_processing_session_summary")
+        assertTrue(session.startsWith("Applies effects per app"))
+        assertTrue(session.contains("control effects for each app"))
+        assertTrue(session.contains("glitches may occur"))
+        assertTrue(session.contains("may also use more battery"))
+    }
+
+    @Test fun systemSoundsAreOffByDefaultForSessionAndFusion() {
+        assertEquals("false", value("src/main/res/values/defaults.xml", "bool",
+            "default_audioformat_include_system_sounds"))
+        val session = File(app, "src/main/java/lightning/dsp/session/root/RootSessionDatabase.kt").readText()
+        val fusion = File(app, "src/root/java/lightning/dsp/interop/fusionmode/FusionModeModeController.kt").readText()
+        assertTrue(session.contains("key_audioformat_include_system_sounds), false)"))
+        assertTrue(fusion.contains("key_audioformat_include_system_sounds), false)"))
     }
 
     @Test fun audioCompatibilityIsOptInAndGroupedWithSessionReuse() {
@@ -200,7 +223,7 @@ class AllMixersPreferenceContractTest {
         assertEquals("false", sessionMode.getAttributeNS(androidNamespace, "persistent"))
         assertFalse(globalMode.hasAttributeNS(androidNamespace, "defaultValue"))
         assertFalse(sessionMode.hasAttributeNS(androidNamespace, "defaultValue"))
-        assertEquals("true", value("src/main/res/values/defaults.xml", "bool", "default_audioformat_processing"))
+        assertEquals("false", value("src/main/res/values/defaults.xml", "bool", "default_audioformat_processing"))
         assertFalse(source.contains("R.string.audio_format_processing_legacy"))
     }
 }

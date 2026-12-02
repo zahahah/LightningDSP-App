@@ -171,7 +171,7 @@ open class MainApplication : Application(), SharedPreferences.OnSharedPreference
                 }.apply()
             }
             seed(Constants.PREF_APP) { existing ->
-                lightning.dsp.utils.preferences.RootExperienceDefaults.processing(existing, Build.VERSION.SDK_INT)
+                lightning.dsp.utils.preferences.RootExperienceDefaults.processing(existing)
             }
             seed("lightningdsp_volume_manager", lightning.dsp.utils.preferences.RootExperienceDefaults::manager)
             seed("lightningdsp_volume_panel", lightning.dsp.utils.preferences.RootExperienceDefaults::panel)

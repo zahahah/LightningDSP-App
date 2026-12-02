@@ -42,7 +42,6 @@ class SessionPlaybackIntegrationTest {
         val service = source("service/RootAudioProcessorService")
         assertFalse(service.contains("if (dump == null) app.rootSessionDatabase.clearPlaybackActivity()"))
         assertTrue(service.contains("if (dump != null)"))
-        assertTrue(service.contains("app.rootSessionDatabase.updatePlaybackActivity(dump)"))
         assertTrue(service.contains("app.rootSessionDatabase.updateSystemSoundSessions(dump, discover = !scanAllSessions)"))
         assertTrue(service.contains("manager.requestPlaybackActivityConfirmation(dump != null && app.rootSessionDatabase.needsPlaybackActivityConfirmation)"))
         assertTrue(service.contains("app.rootSessionDatabase.activeProcessingSessions()"))
@@ -69,6 +68,16 @@ class SessionPlaybackIntegrationTest {
         assertFalse(database.contains("systemSoundSessionOwners"))
         assertFalse(database.contains("isCurrentSystemSoundSession"))
         assertTrue(database.contains("systemSoundSessionDiscovery.clear()"))
+    }
+
+    @Test fun systemSoundReactivationUsesFreshActivityBeforeAttemptingAttachment() {
+        val targeted = source("session/root/RootSessionDatabase")
+            .substringAfter("fun updateSystemSoundSessions")
+            .substringBefore("override fun onSessionDumpUpdated")
+        val retire = targeted.indexOf("reconciliation.retire.forEach")
+        val observe = targeted.indexOf("onSessionDumpUpdated(dump)")
+        val attach = targeted.indexOf("addSession(id, entry.uid, entry.packageName)")
+        assertTrue(retire >= 0 && observe > retire && attach > observe)
     }
 
     @Test fun reopenedAnnouncedSessionClearsItsStaleInactiveObservation() {

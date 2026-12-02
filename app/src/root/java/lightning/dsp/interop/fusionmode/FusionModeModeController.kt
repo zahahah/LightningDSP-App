@@ -84,7 +84,7 @@ internal class FusionModeModeController(
 
     private fun reconcile(renew: Boolean) {
         if (disposed) return
-        val requestedSystemSounds = appPrefs.getBoolean(app.getString(R.string.key_audioformat_include_system_sounds), true)
+        val requestedSystemSounds = appPrefs.getBoolean(app.getString(R.string.key_audioformat_include_system_sounds), false)
         val requestedStabilityMode = appPrefs.getBoolean(stabilityModeKey, false)
         val requestedMediaKeyToggle = appPrefs.getBoolean(mediaKeyToggleKey, true)
         val route = if (requested) inventory.readRoute(requestedSystemSounds) else null
