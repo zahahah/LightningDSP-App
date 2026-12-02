@@ -15,16 +15,21 @@ object VolumeManagerLifecycle {
 
     private fun resume(context: Context, background: Boolean) {
         val appContext = context.applicationContext
-        // The Xposed hook reads a volatile property; restore an opt-in after boot.
-        if (DisableAudioFocusOption.requested(appContext)) {
-            Thread({ DisableAudioFocusOption.restore(appContext) }, "LDSP-audio-focus-restore").start()
-        }
-        if (SystemUiVolumePanelOption.requested(appContext)) {
-            Thread({ SystemUiVolumePanelOption.restore(appContext) }, "LDSP-systemui-panel-restore").start()
-        }
         val preferences = appContext
             .getSharedPreferences("lightningdsp_volume_manager", Context.MODE_PRIVATE)
         val enabled = preferences.getBoolean("enabled", false)
+        val restoreAudioFocus = DisableAudioFocusOption.requested(appContext)
+        val restoreSystemUiPanel = SystemUiVolumePanelOption.requested(appContext)
+        val seedSystemUiPanel = !background && enabled
+        // The Xposed hooks read volatile properties; restore explicit choices after boot.
+        if (restoreAudioFocus || restoreSystemUiPanel || seedSystemUiPanel) {
+            Thread({
+                if (restoreAudioFocus) DisableAudioFocusOption.restore(appContext)
+                val defaultEnabled = seedSystemUiPanel &&
+                    SystemUiVolumePanelOption.enableByDefaultIfReady(appContext)
+                if (!defaultEnabled && restoreSystemUiPanel) SystemUiVolumePanelOption.restore(appContext)
+            }, "LDSP-hook-settings-restore").start()
+        }
         if (!enabled) return
         if (background && !VolumeManagerStartupPolicy.shouldResume(enabled,
                 preferences.getBoolean("startup_on_boot", VolumeManagerStartupPolicy.DEFAULT_STARTUP_ON_BOOT))) return

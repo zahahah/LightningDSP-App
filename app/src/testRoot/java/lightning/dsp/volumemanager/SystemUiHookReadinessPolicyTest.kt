@@ -1,6 +1,7 @@
 package lightning.dsp.volumemanager
 
 import lightning.dsp.volumemanager.backend.SystemUiHookReadinessPolicy
+import lightning.dsp.volumemanager.backend.SystemUiPanelDefaultPolicy
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,5 +23,16 @@ class SystemUiHookReadinessPolicyTest {
         assertTrue(SystemUiHookReadinessPolicy.canRead(callerUid = 10001, appUid = 10001, systemUiUid = 1000))
         assertTrue(SystemUiHookReadinessPolicy.canRead(callerUid = 1000, appUid = 10001, systemUiUid = 1000))
         assertFalse(SystemUiHookReadinessPolicy.canRead(callerUid = 10002, appUid = 10001, systemUiUid = 1000))
+    }
+
+    @Test fun panelDefaultsOnOnlyForEnabledManagerAndNewLiveHookChoice() {
+        assertTrue(SystemUiPanelDefaultPolicy.shouldEnable(
+            volumeManagerEnabled = true, hasSavedChoice = false, hookReady = true))
+        assertFalse(SystemUiPanelDefaultPolicy.shouldEnable(
+            volumeManagerEnabled = false, hasSavedChoice = false, hookReady = true))
+        assertFalse(SystemUiPanelDefaultPolicy.shouldEnable(
+            volumeManagerEnabled = true, hasSavedChoice = false, hookReady = false))
+        assertFalse(SystemUiPanelDefaultPolicy.shouldEnable(
+            volumeManagerEnabled = true, hasSavedChoice = true, hookReady = true))
     }
 }

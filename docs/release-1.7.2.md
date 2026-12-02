@@ -1,53 +1,57 @@
-# LightningDSP app 1.7.2-beta-10
+# LightningDSP app 1.7.2-beta-9
 
-This pre-release adds Android 14/15 processing-mode defaults and updates the Fusion Mode description. It also carries forward the work-profile, volume-panel and audio-recovery changes, plus a modern libxposed API 102 root build (minimum API 101). The legacy Xposed entry point remains available only as an explicitly selected compatibility build.
+This pre-release collects the app changes since beta-2. It brings work-profile
+controls, the hooked volume panel, media-key handling, new DSP controls and
+Android 14/15 support together in one build.
 
-### Changes
+## Changes
 
-#### Work profiles and app controls
-- Show work-profile apps distinctly in Volume Manager, with a briefcase badge and independent per-app volume and DSP controls.
-- Enable work-profile DSP by default only when Android exposes an eligible work profile. Keep existing saved choices, and let users change the setting in **Volume Manager → Settings → App controls**.
-- Route eligible work-profile audio in Session and Fusion while preserving full Android UIDs, personal/work separation, and the relay when package inventory is restricted.
-- Keep app rows stable when DSP power changes, including while the panel is visible on the lock screen.
+### Work profiles and app controls
+- Show work-profile apps in Volume Manager with a briefcase badge, separate volume controls and per-app DSP buttons.
+- Enable work-profile processing by default only when Android exposes an eligible work profile. Existing saved choices are preserved, and the option is in **Audio Processing**.
+- Keep personal and work app identities separate in Session and Fusion.
 
-#### SystemUI volume panel
-- Use the SystemUI volume-window path for the optional replacement, while retaining stock controls until the trusted LightningDSP surface is ready.
-- Improve the panel's initialization after Vector injects late and after SystemUI services become available.
-- Keep the panel centered and sized to its content; expand its media controls without turning the panel into a scrolling viewport.
-- Preserve app rows and media grouping through lock-screen, wake and unlock transitions, and allow touches outside the visible panel to reach the underlying screen.
-- Keep the stock path safe for unsupported builds. Route the first volume event to the opted-in replacement while the root suppression lease reconnects, and replay the original stock callback if surface attachment fails.
-- Disable the unused notification-listener component in Global and Fusion when Volume Manager media controls are off; keep it available when Session Mode or those controls need media sessions.
+### Volume Manager and SystemUI
+- Keep the regular root Volume Manager available without a SystemUI hook.
+- Improve the optional SystemUI volume-panel replacement, including first-use readiness, lock-screen behavior, panel sizing and media expansion.
+- Enable it by default only when the Volume Manager is on, the live SystemUI hook is ready and the user has not saved a choice. Keep a saved off choice unchanged.
+- Keep stock volume controls as a fallback when the hooked LDSP surface is not ready.
+- Let users reorder DSP effects in the full manager by long-pressing and dragging an effect button.
+- In the floating panel, tapping the LightningDSP icon shows or hides DSP controls. The Power button toggles DSP, individual effect buttons toggle their effects, and a long-press selects an intensity control for the panel slider.
 
-#### Audio and hook reliability
-- Recover Session Mode when AudioFlinger rejects the first effect attachment, without accepting stale work.
-- Keep app-compatibility hooks away from SystemUI and the system framework, where app-specific audio hooks do not belong.
-- Keep Fusion responsive without reducing its playback headroom; improve work-profile routing without disabling the relay when Android's package inventory is incomplete.
-- Keep Fusion's output playback state tied to included source players, so its root-owned return track does not make Android treat a paused app as still playing. Source-player inspection is handled inside the relay; no System Framework media-key hook is used.
-- Make the opt-in Extra Post Gain range reach the DSP's full +/-30 dB limit. The normal range remains +/-15 dB, and disabling the expanded range clamps saved values back into that range.
-- Add a 0–100% Reverb intensity control to the DSP effect and Volume Manager. 100% preserves the existing preset sound, while 0% is dry input; changes are smoothed and do not reinitialize the preset tail.
-- Fix a crash when binding a slider whose unit contains a percent sign. Format the numeric value separately from the literal unit suffix.
-- Add repeatable OpenSL route checks for diagnosis. These checks do not change the APK's audio behavior.
+### Audio and media controls
+- Recover Session Mode when AudioFlinger rejects the first effect attachment, while rejecting stale work and cleaning up inactive sessions.
+- Keep short eligible system sounds discoverable in Session Mode.
+- Keep Fusion's playback state tied to included source players. Headset media-key handling tracks the last paused source without a System Framework media-key hook.
+- Keep app-compatibility hooks away from SystemUI and System Framework.
+- Keep the Fusion relay available when Android's work-profile package inventory is incomplete.
 
-#### Processing-mode defaults
-- Fresh root installs on Android 14/API 34 and Android 15/API 35 start in Global Mode. Other Android versions retain the existing Fusion default.
-- Saved processing choices are preserved on updates, and users can still choose Fusion Mode on Android 14/15.
-- Describe Fusion as offering per-app effect control and potentially better playback stability, while warning that its extra audio path can add delay.
+### DSP controls
+- Extend the opt-in Extra Post Gain range to +/-30 dB. The default range remains +/-15 dB; turning off the expanded range clamps saved values.
+- Add a 0–100% Reverb intensity control in the DSP and Volume Manager. Changes are smoothed and do not reinitialize the preset or clear its reverb tail.
+- Fix percent-unit formatting in the effect slider.
 
-#### libxposed API 102 root APK
-- The ordinary distributed root universal APK is built against libxposed API 102 for compatible modern hook frameworks.
-- A separately selected legacy build remains available for compatibility. The two builds are alternatives with the same package and signing certificate; do not install or distribute them as separate apps.
-- The API 102 candidate has not been validated across Vector/LSPosed versions or on a full device matrix. Use the legacy APK if the modern framework does not expose the module or its hooks.
+### Processing modes
+- New root installations start in **Session Mode** on all supported Android versions. Updates preserve saved mode choices.
+- **Include system sounds** is off by default in Session and Fusion. Users can enable it for eligible system sounds.
+- Describe Global Mode as Android's default mixer path, Session Mode as per-app processing and Fusion Mode as a virtual relay with per-app controls and the most stable processing, with possible delay.
 
-### Versions and compatibility
+### Hook framework
+- Use libxposed API 102 as the default root build, with minimum API 101. A legacy Xposed build is also provided for compatible older frameworks. These are alternative builds with the same package and signing certificate, not separate apps.
+- Keep SystemUI and System Framework as separately requested scopes. App-specific audio hooks are excluded from those system scopes.
 
-Root app **1.7.2/code 162**, package `com.lightning.dsp`, signed with the existing owner certificate. The universal APK includes arm64-v8a, armeabi-v7a, x86 and x86_64 app libraries. This does not make the module's ARM64 audio driver universal.
+## Versions and compatibility
 
-Work-profile routing depends on Android exposing the profile and an eligible package inventory through the supported root path. The SystemUI replacement requires its app scope and hook enabled in a compatible Vector/LSPosed setup; stock controls remain the fallback when the replacement is unavailable. Global Mode still cannot exclude one app from a shared output mix.
+Root app **1.7.2/code 163**, package `com.lightning.dsp`, signed with the existing owner certificate. The universal APK includes arm64-v8a, armeabi-v7a, x86 and x86_64 app libraries. This does not make the module's audio driver universal.
 
-### Corrections in progress before stable 6.7.2
+The module supports **Android 14/API 34 and Android 15/API 35**. The native driver and helper are built in an Android 17 environment with an Android 14 minimum. Device firmware, audio-effect host and route can still affect runtime behavior.
 
-- We are investigating intermittent Fusion distortion reported with SBC Bluetooth audio. LDAC has been stable in the reports so far; the cause is not confirmed and no fix is claimed in this beta.
-- We are continuing work on the hooked SystemUI volume panel for Samsung One UI, where it can remain unreliable. It has been stable in testing on the project's Pixel 10 Pro XL, but that does not establish Samsung or device-wide compatibility.
-- We are investigating late-mounted audio APEX availability in temp-root environments. The guarded Exynos late-load path in this beta does not yet establish that this separate timing case is fixed.
+Work-profile processing depends on Android exposing the profile and eligible app inventory through the supported root path. The optional SystemUI panel replacement requires a compatible Vector/LSPosed framework and the SystemUI scope. The regular root Volume Manager does not require that hook.
 
-Unit tests cover Fusion source-player activity and both Xposed build variants are checked in CI. Bluetooth headset behavior still needs physical device confirmation. The extended post-gain and Reverb intensity paths have source/native regression coverage; audible behavior and Volume Panel interaction still need device confirmation. The modern API candidate still needs real-device testing; framework and firmware behavior can vary.
+## Corrections in progress before stable 6.7.2
+
+- We are investigating intermittent Fusion distortion with SBC Bluetooth audio. LDAC has been stable in the reports so far; the cause is not confirmed and this beta does not claim a fix.
+- We are continuing work on the hooked SystemUI volume panel for Samsung One UI. It has been stable on the project's Pixel 10 Pro XL, but Samsung behavior still needs validation.
+- We are investigating late-mounted audio APEX availability in temp-root environments. The guarded Exynos late-load path does not establish that this separate timing case is fixed.
+
+The changes have app unit-test coverage and both hook build variants are checked. Device firmware and framework behavior can vary, so this pre-release does not replace stable 1.7.1.

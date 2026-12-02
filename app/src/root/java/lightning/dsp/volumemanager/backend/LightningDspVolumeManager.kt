@@ -132,6 +132,15 @@ object LightningDspVolumeManager {
         if (::panelPreferences.isInitialized) worker.execute { sendSettings() }
     }
 
+    /** Recheck a late SystemUI scope only while the enabled root manager already owns its worker. */
+    fun onSystemUiHookReady() {
+        worker.execute {
+            if (!::preferences.isInitialized) return@execute
+            if (!isEnabled || process == null) return@execute
+            SystemUiVolumePanelOption.scheduleDefaultIfReady(context)
+        }
+    }
+
     fun reportOverlayUnavailable(reason: String) {
         worker.execute {
             overlayReady = false; overlayError = reason
@@ -347,7 +356,10 @@ object LightningDspVolumeManager {
         check(::preferences.isInitialized)
         preferences.edit().putBoolean("enabled", enabled).apply()
         if (!enabled) worker.execute { overlayReady = false; overlayError = null }
-        if (enabled) startService() else {
+        if (enabled) {
+            startService()
+            worker.execute { if (isEnabled) SystemUiVolumePanelOption.scheduleDefaultIfReady(context) }
+        } else {
             detach()
             context.stopService(Intent(context, LightningDspVolumeService::class.java))
         }
@@ -733,7 +745,10 @@ object LightningDspVolumeManager {
                                         return@execute
                                     }
                                     val players = response.optJSONArray("players")
+                                    val wasConnected = connected
                                     connected = players != null
+                                    if (connected && !wasConnected)
+                                        SystemUiVolumePanelOption.scheduleDefaultIfReady(context)
                                     if (connected) connectionRecovery.healthyResponse(lastResponseAt)
                                     else connectionRecovery.disconnected()
                                     error = if (response.isNull("error")) null else response.optString("error").ifEmpty { null }

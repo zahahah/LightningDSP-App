@@ -1,198 +1,128 @@
 # LightningDSP
 
-Android DSP application with distinct **LightningDSP** root and
-**RootlessLightningDSP** capture-based builds. The root flavor uses the companion
-[LightningDSP module](https://github.com/zahahah/LightningDSP); rootless
-continues to use the bundled upstream DSP implementation.
+LightningDSP is my audio pocket knife for Android. It is a root audio-effects
+module and companion app for shaping sound and managing volume. Keep your
+favorite music player. LightningDSP works alongside it.
 
-LightningDSP is the rebranded name for this maintained app integration, inspired
-by the original JamesDSP project. We retain the original authorship, contributor
-credits, upstream references and license notices; the new name does not replace
-that history.
+The latest stable releases are **module 6.7.1** and **app 1.7.1**. The current
+pre-release is [module 6.7.2-beta.9](https://github.com/zahahah/LightningDSP/releases/tag/v6.7.2-beta.9)
+with [app 1.7.2-beta-9](https://github.com/zahahah/LightningDSP-App/releases/tag/LightningDSPManager-1.7.2-beta-9).
+The module ZIP includes the signed root app. An APK by itself does not install
+the audio driver.
 
-The current root release is **1.7.1** (root versionCode **145**). The root app
-uses package ID `com.lightning.dsp`; the rootless package remains unchanged.
-When the companion module is explicitly flashed, it removes the old `james.dsp`
-package before installing LightningDSP. The old package's private data is not
-migrated. This is separate from updating `com.lightning.dsp`: a signature
-mismatch there still requires the existing volume-key confirmation and
-best-effort backup flow. See [the compatibility inventory](REBRAND-COMPATIBILITY.md).
-This is not a claim that the local source is newer than upstream ThePBone code.
+LightningDSP continues my JamesDSP-based work under a new name. The earlier
+[JamesDSPManager-Classic 6.6](https://github.com/zahahah/JamesDSPManager-Classic/releases/tag/v6.6)
+module and [RootJamesDSP-Classic 1.6.17](https://github.com/zahahah/RootJamesDSP-Classic/releases/tag/v1.6.17)
+app remain available. Original authorship and license obligations remain.
 
-## What's new in 1.7.1
+## Shape your sound
 
-App **1.7.1** accompanies module **6.7.1**. See the
-[release notes](docs/release-1.7.1.md) for all improvements since app 1.7/module
-6.7, including the pre-releases. Build artifacts are also available from
-[app Actions](https://github.com/zahahah/LightningDSP-App/actions/workflows/root-artifacts.yml)
-and [module Actions](https://github.com/zahahah/LightningDSP/actions/workflows/main-module-artifacts.yml).
-The module includes the same owner-signed root universal APK. Its audio driver
-is still ARM64, even though the APK includes other app architectures.
+Use FIR and IIR equalizers, Convolver, DDC/VDC, compander, limiter, Extra Post
+Gain, crossfeed, stereo effects, bass boost, reverb, tube effects and Live
+Programmable DSP scripts. Presets, profiles and backups help keep your setup
+organized. Make small changes and listen at a comfortable volume.
 
-## Pick how to process audio
+## Choose how audio is processed
 
-- **Global Mode:** effects on the output mix selected by Android.
-- **Session Mode:** effects on individual sessions, with optional scanning to
-  discover apps that do not announce them.
-- **Fusion Mode:** one virtual audio output for apps to share, with per-app
-  DSP power controls in Volume Manager. Root is required; Vector/LSPosed is not.
-  The capture/playback path can add latency.
+Global Mode, Session Mode and Fusion Mode are in **Audio Processing**. They
+are mutually exclusive.
 
-New root installs default to Fusion, Volume Manager, app DSP buttons and media
-controls. Existing saved choices stay unchanged. The app DSP buttons work in
-Session Mode and Fusion Mode, not on a shared Global effect.
+- **Global Mode** applies effects to Android's default audio mixer. It does not
+  support per-app effect control.
+- **Session Mode** applies effects per app and lets you control effects for
+  each app. A few glitches may occur, and it may use more battery. Media session
+  scanning can help find apps that do not announce their audio sessions.
+- **Fusion Mode** routes app audio through a virtual relay and applies effects.
+  It lets you control effects per app. It is the most stable mode, but may add
+  some delay. Apps excluded in Volume Manager use Android's normal audio route.
+  Fusion needs root, not Vector/LSPosed.
 
-**Include system sounds** extends Session/Fusion coverage to eligible keyboard,
-notification and system audio.
+New root installations start in **Session Mode** on all supported Android versions.
+Volume Manager, app DSP buttons and compatible media controls are enabled by
+default. Updates keep saved choices. **Include system sounds** is off by default
+in Session and Fusion. Turn it on to process eligible keyboard, notification
+and other system sounds.
 
-**Cover additional sessions** helps eligible playback outside existing coverage.
-For Global/Session emulator compatibility, the optional hook supports tested
-FAST-requesting backends, including Bannerlator, Eden, NetherSX2, ARMSX2 and
-RetroArch. Select affected apps in Vector/LSPosed and restart them. **Reuse AAudio
-session** can keep eligible short sounds on one session and requires the same
-app scope; ordinary Fusion processing does not need either hook.
+**Cover additional sessions** can add eligible sessions not already covered by
+the selected path. **Improve app compatibility** and **Reuse AAudio session**
+are separate optional hooks for selected apps in Vector/LSPosed. The app uses
+libxposed API 102 (minimum API 101) for these hooks. Normal Fusion processing
+does not need them.
 
-Audio Processing settings are grouped, and the brain icon at the top left opens
-them directly. Persistent DSP notifications use **Audio Processing** and keep
-failures distinct from a working relay.
+Work-profile audio processing is available in Session and Fusion. When a work
+profile is present, work apps can appear in Volume Manager with a briefcase
+badge and separate per-app controls.
 
-## Root transport
+## LightningDSP Volume Manager
 
-Global and Session processing prefer `/vendor/bin/ldspctl` and the paired
-`ldsp.control` native service using protocol 3 and `LDSPCTL:` replies. Fusion
-uses the bundled local DSP inside its guarded root relay. Grant the app itself root access;
-a grant to ADB or Termux does not grant the app access. Missing or rejected native
-control retains the AudioEffect/legacy path. Binder registration and accepted or
-applied generations alone do not prove audible processing. The app does not
-restart Audio HAL/audioserver or automatically execute recovery scripts.
+Volume Manager is part of the root app. It manages per-app volume, mute,
+balance, DSP power, pins, visibility and order. Active, recent and inactive
+apps are available, including apps that are not currently playing. It also
+includes system streams, themes, a floating panel, compatible media controls
+and backup/restore.
 
-## Presets and effect files
+Use **Edit** to change and save the order of apps or streams. In the full
+manager's DSP card, long-press and drag an effect button to change the effect
+order.
 
-The app keeps its libraries under its Android app-specific external files directory,
-usually `Android/data/com.lightning.dsp/files` for the root app. `Presets` contains
-saved or imported `.tar` presets; it is initially empty. `Convolver`, `DDC` and
-`Liveprog` contain their corresponding effect files. Use the app's **Import** action
-to add files through Android's document picker, especially on devices that restrict
-file-manager access to `Android/data`.
+In the floating panel, tap the LightningDSP icon to show or hide its DSP
+controls. Use **Power** to turn DSP processing on or off, or tap an individual
+effect button to toggle that effect. Long-press an effect with an intensity
+control to select it for the panel slider.
 
-The public `/sdcard/LightningDSP` directory copied by the module installer is a
-separate collection of example files, not the app's live preset library. A missing
-`Presets` subdirectory there does not establish that DSP preset loading has failed.
+The regular root Volume Manager works without a SystemUI hook. The optional
+**Use SystemUI hook to replace the stock volume panel** setting shows the LDSP
+panel through the SystemUI volume path. It needs a compatible Vector/LSPosed
+framework and the SystemUI scope enabled. The stock panel remains the fallback
+when the hook is unavailable.
 
-## Gain and VolumeManager
+If Volume Manager is enabled and the live SystemUI hook is ready, the app turns
+on panel replacement by default when there is no saved choice. A saved choice,
+including an explicit off setting, is preserved.
 
-**Extra Post Gain** defaults off and displays **Use it cautiously**. Root output
-controls allow +/-15 dB normally, +/-30 dB only after opt-in; the processing
-backend can still limit the applied gain. Disabling clamps the saved value
-safely. Rootless hides the option and retains +/-15 dB.
+## Android support and installation
 
-LightningDSP Volume Manager is part of the root app. Stable 1.7 leaves it off by default; new main-branch installations enable it as described above. It offers per-app volume, mute and balance, active and recent apps, persistent order and pins, built-in streams, a floating panel, and an optional LightningDSP card. The root app does not require a separate VolumeManager installation. In the floating panel, tap the LightningDSP card icon to open its effects. Press and hold an effect name to select it, then use the slider to lower or raise its intensity.
+The module supports **Android 14/API 34 and Android 15/API 35**. It is
+developed and built in an **Android 17** environment; the current native build
+has an Android 14 minimum. Device firmware and audio-effect hosts can still
+affect compatibility.
 
-I maintain LightningDSP as an audio pocket knife: DSP processing and practical audio controls in one app. The pre-rebrand JamesDSP 6.6 module and matching root app 1.6.17 remain in [JamesDSPManager-Classic](https://github.com/zahahah/JamesDSPManager-Classic) and [RootJamesDSP-Classic](https://github.com/zahahah/RootJamesDSP-Classic). The current companion module is [LightningDSP](https://github.com/zahahah/LightningDSP). Original contributors and license obligations remain credited.
+The main audio-effect driver is ARM64. Optional legacy drivers are selected
+only for compatible audio hosts. The universal APK supports additional app
+ABIs, but this does not make the module driver universal.
 
-Supported players can show play/pause controls. Pausing from our panel keeps
-that app available for up to three minutes; pausing elsewhere does not start
-the timer. Root helps grant the required notification access. Per-app DSP
-buttons can stay visible or appear after tapping the LightningDSP icon, but
-only while **Show app DSP power buttons** is enabled.
+1. Install the module ZIP with a compatible root manager.
+2. Complete the activation or reboot procedure required by that manager.
+3. Open LightningDSP and grant **the app itself** root access. Root granted to
+   ADB or Termux does not grant the app access.
+4. Choose a processing mode, play audio and try a small EQ change.
 
-Edit mode supports save/cancel, mute and separate hiding from the manager and
-floating panel. Inactive apps collapse; **Hide system apps** affects only the
-manager page. Samsung panel suppression and KDE Connect remote-volume recovery
-have received compatibility fixes without replacing non-Samsung handling.
+On KernelSU, install a mounting metamodule such as **Magic Mount** or
+**NoMount**. Magisk does not need a KernelSU metamodule.
 
-## Module updates
+## Presets and diagnostics
 
-The app can offer a new stable **module** release at startup. **Download** opens
-GitHub; **Skip** hides that version, not future updates. Automatic checks can be
-disabled in Settings. Pre-releases and app-only releases are not offered.
-KernelSU Manager uses the module's stable update feed; KernelSU also needs a
-mounting metamodule such as **Magic Mount** or **NoMount**.
+The module installs example presets in `/sdcard/LightningDSP/Presets`. The app
+keeps its own preset library in app-specific storage, usually
+`Android/data/com.lightning.dsp/files/Presets`. Use the app's import/export
+controls to move presets between these separate locations.
 
-## Diagnostics
+**Enable diagnostic mode** is off by default. It adds local logs for
+troubleshooting; it does not record audio or upload logs. Logs can include app
+and device information, so treat them as private.
 
-**Enable diagnostic mode** in Settings → Miscellaneous is off by default. It
-adds detailed logs for troubleshooting without recording audio or uploading
-reports. Logs can include app and device details, so share them only when needed.
-Turning it off stops new detailed app logs; module shell traces follow the
-setting when their next operation starts. Essential warnings and safety status
-remain available. Existing diagnostic files are not automatically shared.
+The module's native control contract is documented in
+[LIGHTNINGDSP-CONTROL.md](https://github.com/zahahah/LightningDSP/blob/master/LIGHTNINGDSP-CONTROL.md).
+The [changelog](https://github.com/zahahah/LightningDSP/blob/master/changelog.md)
+records module release changes. The app checks for stable module releases only.
+It does not offer pre-releases or app-only releases.
 
-## Optional Disable Audio Focus
+## Credits and licensing
 
-The root app includes an opt-in **Disable App Audio Focus (Requires Xposed)**
-switch in Volume Manager settings. To use it, install a compatible Vector/Xposed
-framework, allow the LightningDSP app as a module with **System Framework** (`android`)
-scope, and restart the framework as required by that manager. Grant LightningDSP
-root access. The switch remains unavailable until the app verifies a PID-bound
-acknowledgement from its hook in the current `system_server` process. No system
-file is changed: the switch writes a volatile Android property, which the hook
-checks on each focus request.
-The change applies to new focus requests; an app that already paused after a
-focus loss may need playback restarted.
-
-The hook leaves voice-communication focus requests unchanged. The switch is off by
-default. Hook detection and a verified property write do not prove that every
-media app will continue playing.
-Turn it off to restore normal handling for subsequent requests. An opted-in setting
-is restored when the app starts after a reboot. The setting is intentionally not
-included in Volume Manager backups, so restoring a backup cannot silently enable
-this framework-level behavior. The hook is adapted from
-[auag0/DisableAudioFocus](https://github.com/auag0/DisableAudioFocus); its MIT notice
-is packaged in the root APK.
-
-## Full backups
-
-Manual and scheduled full backups include LightningDSP Volume Manager's per-app
-volume, mute and balance rules, hardware-button exclusions, app order and pins,
-hidden apps, stream visibility and order, effect display order, panel theme,
-and enable/startup preferences. DSP effect values remain in the existing DSP
-backup section. Exporting a DSP preset does not export the mixer.
-
-A clean restore replaces portable mixer settings. A merge restore overwrites
-settings present in the backup and keeps other saved rules. Backups made before
-this section was added leave the current mixer untouched. Rules are saved by
-package name, including apps not currently installed, rather than device UIDs.
-
-Root and overlay permissions are not transferred. Live sessions, cleanup receipts
-and current Android system-stream volume/ringer/DND state are not backed up.
-After restoring, the app refreshes the mixer and uses its normal guarded
-start/stop path for the saved enable preference.
-
-## Build
-
-Use Java 17 and an installed Android SDK:
-
-```sh
-./gradlew :app:testRootFullReleaseUnitTest :app:assembleRootFullRelease \
-  :app:compileRootlessFullReleaseKotlin :app:lintRootFullRelease
-```
-
-Builds do not use Firebase or upload crash reports/symbols.
-
-Local release outputs are unsigned until signed separately. The owner main-branch
-workflow builds and verifies the zahahah-signed **root universal** APK; the module
-embeds that same artifact. Other development previews can use a debug signer,
-which is not interchangeable. Check the package and certificate before
-distribution; never automatically uninstall or delete data.
-See [root build notes](BUILD_ROOT.md) and [native integration](NATIVE-CONTROL-V4.md).
-
-## Contributors
-
-### App implementation
-
-- Lightning Zahah (@zahahah)
-- ThePBone (@thepbone)
-
-### Core library implementation
-
-- Lightning Zahah (@zahahah)
-- James Fung (@james34602)
-
-## Upstream and licensing
-
-This is a community fork of [ThePBone's RootlessJamesDSP](https://github.com/ThePBone/RootlessJamesDSP),
-inspired by and using [JamesDSP by James Fung (james34602)](https://github.com/james34602/JamesDSPManager).
-Original authorship, vendored submodule URLs, DSP APIs and [license](LICENSE) remain unchanged. Historical
-screenshots/changelogs and upstream URLs are retained for provenance, not as
-current LightningDSP artwork or release claims.
+The app continues the work in
+[ThePBone's RootlessJamesDSP](https://github.com/ThePBone/RootlessJamesDSP)
+and uses DSP work from
+[JamesDSP by James Fung](https://github.com/james34602/JamesDSPManager).
+The module includes the corresponding root integration and native audio
+components. Original contributors, upstream references and license notices
+remain part of the project.

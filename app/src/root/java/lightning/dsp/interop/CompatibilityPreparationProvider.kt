@@ -140,6 +140,7 @@ class CompatibilityPreparationProvider : ContentProvider() {
                 if (!SystemUiHookReadinessPolicy.canRegister(uid, systemUiUid, pid, claimedPid) || bootCount < 0)
                     return readinessResult(0, false)
                 val saved = prefs.edit().putInt(HOOK_PID, pid).putInt(HOOK_BOOT_COUNT, bootCount).commit()
+                if (saved) lightning.dsp.volumemanager.backend.LightningDspVolumeManager.onSystemUiHookReady()
                 readinessResult(if (saved) pid else 0, saved)
             }
             "systemui_volume_panel_clear" -> {

@@ -9,18 +9,16 @@ Use Java 17 and the configured Android SDK/NDK with the Gradle wrapper:
 
 Firebase is not configured or used; builds do not upload crash reports or symbols.
 
-The root output is LightningDSP 1.7.1, versionCode 145; rootless is a separate
-application, versionCode 141. The distributed root APK is universal (four ABIs). The root application ID is `com.lightning.dsp`;
-rootless remains `me.timschneeberger.rootlessjamesdsp`. The previous
-`james.dsp` installation is a separate app and is not removed or migrated by
-this package change.
+The current root app is LightningDSP **1.7.2/code 163**, package `com.lightning.dsp`.
+The distributed root APK is universal for the app's four ABIs. Rootless remains a
+separate application with package ID `me.timschneeberger.rootlessjamesdsp`.
+Installing the APK alone does not install the companion audio module or driver.
 
-Use a matching, separately validated companion module. Root access and a
-successfully discovered Binder service do not establish applied/audible audio.
-Do not install, restart audio services or run module scripts as build validation.
+Use the matching companion module. Root access and a registered Binder service
+do not establish effect discovery, attachment or audible processing. Do not
+install the APK, restart audio services or run module scripts as build validation.
 
-Read the signing credentials/instructions outside the repository before signing;
-never copy secrets into the tree, logs or artifacts. Verify final package and
+Read the signing instructions outside the repository before signing. Never copy
+secrets into the tree, logs or artifacts. Verify the final package, version and
 certificate before distribution. Never uninstall or clear data automatically to
-resolve signature incompatibility: scoped-storage data can be lost on uninstall.
-The [compatibility inventory](REBRAND-COMPATIBILITY.md) records retained identities.
+resolve a signature mismatch.
