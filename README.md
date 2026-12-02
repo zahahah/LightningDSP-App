@@ -82,8 +82,8 @@ including an explicit off setting, is preserved.
 
 ## Android support and installation
 
-The minimum supported version is **Android 14/API 34**; Android 15/API 35 is
-also supported. Development and native builds currently focus on **Android 17**.
+The minimum supported version is **Android 14/API 34**. Development and native
+builds currently focus on **Android 17**.
 Device firmware and audio-effect hosts can still affect compatibility.
 
 The main audio-effect driver is ARM64. Optional legacy drivers are selected
