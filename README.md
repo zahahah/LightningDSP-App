@@ -1,7 +1,5 @@
 # LightningDSP
 
-LightningDSP is currently focused on Android 17. Android 14/API 34 is the minimum supported version.
-
 LightningDSP is my audio pocket knife for Android. It is a root audio-effects
 module and companion app for shaping sound and managing volume. Keep your
 favorite music player. LightningDSP works alongside it.
@@ -84,10 +82,9 @@ including an explicit off setting, is preserved.
 
 ## Android support and installation
 
-The module supports **Android 14/API 34 and Android 15/API 35**. It is
-developed and built in an **Android 17** environment; the current native build
-has an Android 14 minimum. Device firmware and audio-effect hosts can still
-affect compatibility.
+The minimum supported version is **Android 14/API 34**; Android 15/API 35 is
+also supported. Development and native builds currently focus on **Android 17**.
+Device firmware and audio-effect hosts can still affect compatibility.
 
 The main audio-effect driver is ARM64. Optional legacy drivers are selected
 only for compatible audio hosts. The universal APK supports additional app
