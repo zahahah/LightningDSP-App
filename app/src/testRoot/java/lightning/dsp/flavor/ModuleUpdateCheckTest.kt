@@ -42,6 +42,26 @@ class ModuleUpdateCheckTest {
         assertFalse(ModuleUpdateCheck.isNewer(208, 159))
     }
 
+    @Test fun unprefixedStableTagRequiresExactFeedAssetAndModuleMetadata() {
+        val tag = "6.8.0"
+        val asset = "LightningDSP-$tag.zip"
+        val installed = "id=ainur_lightningdsp\nversion=v6.7.3\nversionCode=224"
+        fun check(moduleVersion: String) = ModuleUpdateCheck.findUpdate(installed) { url ->
+            when (url) {
+                "https://raw.githubusercontent.com/zahahah/LightningDSP/master/update.json" -> feed(tag, 225)
+                "https://api.github.com/repos/zahahah/LightningDSP/releases/latest" -> release(tag = tag, asset = asset)
+                "https://raw.githubusercontent.com/zahahah/LightningDSP/$tag/module.prop" ->
+                    "id=ainur_lightningdsp\nversion=$moduleVersion\nversionCode=225"
+                else -> null
+            }
+        }
+        assertEquals("42" to tag, check(tag))
+        assertNull(check("v$tag"))
+        assertNull(ModuleUpdateCheck.releaseInfo(release(tag = tag, asset = "LightningDSP-v$tag.zip")))
+        assertNull(ModuleUpdateCheck.updateFeed(feed(version = "$tag-beta.1")))
+        assertNull(ModuleUpdateCheck.updateFeed(feed(version = "6.8")))
+    }
+
     @Test fun missingNetworkAndUnknownOrOldMetadataNeverPrompt() {
         val installed = "id=ainur_lightningdsp\nversion=v6.6\nversionCode=150"
         assertNull(ModuleUpdateCheck.findUpdate(installed) { null })

@@ -14,7 +14,8 @@ internal object ModuleUpdateCheck {
     private const val MODULE_ID = "ainur_lightningdsp"
     private const val FEED_URL = "https://raw.githubusercontent.com/$REPOSITORY/master/update.json"
     private const val LATEST_RELEASE_URL = "https://api.github.com/repos/$REPOSITORY/releases/latest"
-    private val stableVersion = Regex("v\\d+\\.\\d+(?:\\.\\d+)?")
+    // Keep historic vMAJOR.MINOR tags and accept stable three-part tags with or without v.
+    private val stableVersion = Regex("(?:v[0-9]+\\.[0-9]+|v?[0-9]+\\.[0-9]+\\.[0-9]+)")
     private val client = OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS)
         .followRedirects(false).followSslRedirects(false).build()
 
