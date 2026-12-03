@@ -98,7 +98,10 @@ internal class FusionModeSupervisor(
             if (!mayRoute()) return failure("mode, power, or selected-app inventory changed during startup")
             process.outputStream.write("READY\n".toByteArray(Charsets.US_ASCII))
             process.outputStream.flush()
-            if (awaitLine(lines, "APP_MIXER:RUNNING ", 8_000) == null)
+            // After READY the helper still has to verify the effect inventory
+            // before registering the route. Do not time out before that probe.
+            val routeTimeoutMs = FusionModeRoutingExperiment.EFFECT_INVENTORY_DUMP_TIMEOUT_SECONDS * 1_000L + 8_000
+            if (awaitLine(lines, "APP_MIXER:RUNNING ", routeTimeoutMs) == null)
                 return failure(lastFailureReason ?: "helper did not acknowledge its running route")
             return true
         } catch (error: Exception) {

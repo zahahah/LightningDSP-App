@@ -27,6 +27,11 @@ import java.util.concurrent.atomic.AtomicReference
  */
 object FusionModeRoutingExperiment {
     private const val EFFECT_UUID = FusionModeEffectInventory.EFFECT_UUID
+    // AudioFlinger dumps can take longer on slower/vendor-modified devices.
+    // This is a startup-only bounded probe; Fusion still fails closed if it
+    // cannot verify the complete effect inventory.
+    internal const val EFFECT_INVENTORY_DUMP_TIMEOUT_SECONDS = 10
+    private const val MAX_EFFECT_INVENTORY_DUMP_BYTES = 2 * 1024 * 1024
 
     @JvmStatic fun main(args: Array<String>) {
         var exitCode = 0
@@ -449,7 +454,8 @@ object FusionModeRoutingExperiment {
     }
 
     private fun checkNoExistingEffects(expectedCount: Int = 0) {
-        val process = ProcessBuilder("/system/bin/timeout", "3", "/system/bin/dumpsys", "media.audio_flinger")
+        val process = ProcessBuilder("/system/bin/timeout", EFFECT_INVENTORY_DUMP_TIMEOUT_SECONDS.toString(),
+            "/system/bin/dumpsys", "media.audio_flinger")
             .redirectErrorStream(true).start()
         val bytes = process.inputStream.use { input ->
             val output = java.io.ByteArrayOutputStream()
@@ -457,7 +463,7 @@ object FusionModeRoutingExperiment {
             while (true) {
                 val count = input.read(block)
                 if (count < 0) break
-                if (output.size() + count > 2 * 1024 * 1024) {
+                if (output.size() + count > MAX_EFFECT_INVENTORY_DUMP_BYTES) {
                     process.destroyForcibly()
                     error("Effect inventory exceeded its safety bound")
                 }
@@ -465,7 +471,10 @@ object FusionModeRoutingExperiment {
             }
             output.toByteArray()
         }
-        check(process.waitFor() == 0 && bytes.size <= 2 * 1024 * 1024) { "Complete effect inventory unavailable" }
+        val exitCode = process.waitFor()
+        check(exitCode == 0 && bytes.size <= MAX_EFFECT_INVENTORY_DUMP_BYTES) {
+            "Complete effect inventory unavailable (dumpsys exit=$exitCode)"
+        }
         val dump = bytes.toString(Charsets.UTF_8)
         val count = FusionModeEffectInventory.count(dump)
             ?: error("AudioFlinger effect inventory layout unknown")

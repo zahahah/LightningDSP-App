@@ -236,7 +236,21 @@ class FusionModeExperimentContractTest {
 
     @Test fun unknownOrIncompleteEffectInventoryFailsClosed() {
         assertNull(FusionModeEffectInventory.count("Start begin: today\nAudio service unavailable"))
+        assertNull(FusionModeEffectInventory.count("Permission Denial: can't dump AudioFlinger"))
         assertNull(FusionModeEffectInventory.count(""))
+    }
+
+    @Test fun legacyFactoryDescriptorDoesNotCountButFrameworkChainDoes() {
+        val uuid = FusionModeEffectInventory.EFFECT_UUID
+        val catalog = "Libraries loaded:\n  LightningDSP v6\n    UUID: $uuid\n"
+        val clients = "Client Allocators:\nNotification Clients:\n"
+        val empty = "Output thread:\n  0 Effect Chains\n"
+        val sessionZero = "  1 Effect Chains\n    1 effects for session 0\n" +
+            "  Effect ID 11:\n    Descriptor:\n    - UUID: $uuid\n"
+        assertEquals(0, FusionModeEffectInventory.count(catalog + clients + empty))
+        assertEquals(1, FusionModeEffectInventory.count(catalog + clients + sessionZero))
+        assertEquals(1, FusionModeEffectInventory.count(catalog + empty))
+        assertEquals(2, FusionModeEffectInventory.count(catalog + sessionZero + clients))
     }
 
 }

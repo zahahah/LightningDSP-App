@@ -76,6 +76,14 @@ class FusionModeIntegrationContractTest {
         assertFalse(helper.contains("allowOwnDiagnostic = true"))
     }
 
+    @Test fun slowAudioFlingerInventoryProbeHasLongerBoundAndStillFailsClosed() {
+        val helper = read("root/java/lightning/dsp/interop/fusionmode/FusionModeRoutingExperiment.kt")
+        assertTrue(helper.contains("EFFECT_INVENTORY_DUMP_TIMEOUT_SECONDS = 10"))
+        assertTrue(helper.contains("EFFECT_INVENTORY_DUMP_TIMEOUT_SECONDS.toString()"))
+        assertTrue(helper.contains("Complete effect inventory unavailable (dumpsys exit=\$exitCode)"))
+        assertTrue(helper.contains("check(count == expectedCount)"))
+    }
+
     @Test fun systemSoundCoverageIsOptionalAndModeScoped() {
         val settings = read("main/java/lightning/dsp/fragment/settings/SettingsAudioFormatFragment.kt")
         val helper = read("root/java/lightning/dsp/interop/fusionmode/FusionModeRoutingExperiment.kt")
