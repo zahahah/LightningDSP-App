@@ -4,6 +4,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RootExperienceDefaultsTest {
+    @Test fun onlyFreshInstallsHaveAFirstLaunchChoicePending() {
+        val pending = RootExperienceDefaults.INITIAL_MODE_PENDING
+        val fresh = RootExperienceDefaults.processing(emptyMap<String, Any>(), freshInstall = true)
+        assertEquals(true, fresh[pending])
+        assertEquals(false, fresh["audioformat_processing_app_mixer"])
+        assertTrue(RootExperienceDefaults.processing(fresh, freshInstall = true).isEmpty())
+        assertFalse(pending in RootExperienceDefaults.processing(mapOf("powered_on" to true), freshInstall = true))
+        assertFalse(pending in RootExperienceDefaults.processing(emptyMap<String, Any>()))
+    }
+
+    @Test fun automaticFusionRequiresFirstLaunchSessionAndConfirmedMissingMetamodule() {
+        for (pending in listOf(false, true)) for (session in listOf(false, true))
+            for (missing in listOf(false, true)) {
+                assertEquals(pending && session && missing,
+                    RootExperienceDefaults.useInitialFusion(pending, session, missing))
+            }
+    }
     @Test fun newRootInstallDefaultsToSessionOnEveryAndroidVersion() {
         val session = mapOf("audioformat_processing" to false, "audioformat_processing_app_mixer" to false)
         assertEquals(session, RootExperienceDefaults.processing(emptyMap<String, Any>()))

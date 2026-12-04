@@ -61,6 +61,7 @@ import lightning.dsp.service.BaseAudioProcessorService
 import lightning.dsp.service.RootAudioProcessorService
 import lightning.dsp.service.RootlessAudioProcessorService
 import lightning.dsp.utils.Constants
+import lightning.dsp.utils.preferences.RootExperienceDefaults
 import lightning.dsp.utils.Result
 import lightning.dsp.utils.SdkCheck
 import lightning.dsp.utils.extensions.AssetManagerExtensions.installPrivateAssets
@@ -104,6 +105,7 @@ class MainActivity : BaseActivity() {
 
     /* Root version */
     private var hasLoadFailed = false
+    private var loadFailedWithoutMetamodule = false
     private var rootAvailabilityCheckPending = false
     private var rootEffectRecoveryPending = false
     private var rootEffectWasUnavailable = false
@@ -514,12 +516,15 @@ class MainActivity : BaseActivity() {
         }
         if (rootEffectRecoveryPending) return
         rootEffectRecoveryPending = true
-        LightningDspControlClient.probeAsync { _ ->
+        LightningDspControlClient.probeAsync { nativeReady ->
             // AudioEffect.queryEffects() is a Binder query. Keep it off the UI
             // thread along with the native probe. Even a previously ready
             // control client cannot prove that the restarted factory still
             // advertises the effect.
             val pluginState = LightningDspRemoteEngine.discoveredPluginState()
+            val missingMetamodule = !nativeReady &&
+                pluginState == LightningDspRemoteEngine.PluginState.Unavailable &&
+                RootShellImpl.isKernelSuMetamoduleMissing()
             runOnUiThread {
                 rootEffectRecoveryPending = false
                 if (isFinishing || isDestroyed || supportFragmentManager.isStateSaved) return@runOnUiThread
@@ -527,6 +532,14 @@ class MainActivity : BaseActivity() {
                     restoreRootControls()
                     return@runOnUiThread
                 }
+                val store = prefsApp.preferences
+                val pending = store.getBoolean(RootExperienceDefaults.INITIAL_MODE_PENDING, false)
+                if (RootExperienceDefaults.useInitialFusion(pending, !app.isGlobalMode, missingMetamodule)) {
+                    useFusionModeFromAvailabilityWarning()
+                    toast(getString(R.string.fusion_first_run_fallback))
+                    return@runOnUiThread
+                }
+                if (pending) store.edit().remove(RootExperienceDefaults.INITIAL_MODE_PENDING).apply()
 
                 // The global service may be published with contexts=0. In that
                 // state, the factory descriptor can create the missing context;
@@ -555,14 +568,24 @@ class MainActivity : BaseActivity() {
                         if (it) startActivity(Intent(Intent.ACTION_VIEW,
                             Uri.parse("https://zackptg5.com/android.php")))
                     }
-                } else if (!hasLoadFailed) {
-                    rootEffectWasUnavailable = true
-                    showLibraryLoadError()
                 } else {
                     rootEffectWasUnavailable = true
+                    if (!hasLoadFailed || loadFailedWithoutMetamodule != missingMetamodule)
+                        showLibraryLoadError(missingMetamodule)
                 }
             }
         }
+    }
+
+    internal fun useFusionModeFromAvailabilityWarning() {
+        if (!isRoot() || isFinishing || isDestroyed || supportFragmentManager.isStateSaved) return
+        prefsApp.preferences.edit()
+            .remove(RootExperienceDefaults.INITIAL_MODE_PENDING)
+            .putBoolean(getString(R.string.key_audioformat_processing), false)
+            .putBoolean(getString(R.string.key_audioformat_processing_app_mixer), true)
+            .apply()
+        restoreRootControls()
+        if (prefsApp.get<Boolean>(R.string.key_powered_on)) RootAudioProcessorService.startServiceEnhanced(this)
     }
 
     private fun restoreRootControls() {
@@ -773,15 +796,16 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private fun showLibraryLoadError() {
+    private fun showLibraryLoadError(missingMetamodule: Boolean = false) {
         if(DEBUG_IGNORE_MISSING_LIBRARY)
             return
 
         hasLoadFailed = true
+        loadFailedWithoutMetamodule = missingMetamodule
 
         supportFragmentManager
             .beginTransaction()
-            .replace(R.id.dsp_fragment_container, LibraryLoadErrorFragment.newInstance())
+            .replace(R.id.dsp_fragment_container, LibraryLoadErrorFragment.newInstance(missingMetamodule))
             .commit()
 
         binding.powerToggle.isToggled = false

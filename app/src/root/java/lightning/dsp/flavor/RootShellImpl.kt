@@ -28,6 +28,24 @@ object RootShellImpl {
         if (!result.isSuccess) Timber.w("Native control helper exited with ${result.code}")
         return result.out
     }
+
+    /** Called on the discovery worker. Unknown managers and inaccessible layouts
+     * are not evidence that a mounting metamodule is missing. */
+    fun isKernelSuMetamoduleMissing(): Boolean = runCatching {
+        val result = Shell.cmd("""
+            (
+            [ "$(id -u)" = 0 ] || exit 1
+            case "$(id -Z 2>/dev/null)" in u:r:ksu:*) ;; *) exit 1;; esac
+            [ -r /data/adb ] && [ -x /data/adb ] || exit 1
+            if [ ! -e /data/adb/metamodule ] && [ ! -L /data/adb/metamodule ]; then
+                echo LDSP_METAMODULE_INACTIVE
+            elif [ -r /data/adb/metamodule/module.prop ] && [ -f /data/adb/metamodule/disable ]; then
+                echo LDSP_METAMODULE_INACTIVE
+            fi
+            )
+        """.trimIndent()).exec()
+        result.isSuccess && result.out.singleOrNull() == "LDSP_METAMODULE_INACTIVE"
+    }.getOrDefault(false)
     init {
         Shell.enableVerboseLogging = BuildConfig.DEBUG
         Shell.setDefaultBuilder(Shell.Builder.create()

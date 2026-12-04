@@ -2,14 +2,23 @@ package lightning.dsp.utils.preferences
 
 /** Seed only missing choices; an upgrade must never replace an existing processing mode. */
 internal object RootExperienceDefaults {
-    fun processing(existing: Map<String, *>): Map<String, Boolean> {
+    const val INITIAL_MODE_PENDING = "root_initial_mode_pending"
+
+    fun processing(existing: Map<String, *>, freshInstall: Boolean = false): Map<String, Boolean> {
         if (existing.containsKey("audioformat_processing") ||
             existing.containsKey("audioformat_processing_app_mixer")) return emptyMap()
 
-        // New installs start in Session Mode on every supported Android version.
-        // Preserve existing users' saved mode choices on upgrades.
-        return mapOf("audioformat_processing" to false, "audioformat_processing_app_mixer" to false)
+        // Start with Session; only a fresh installation may reconsider that
+        // default once its first foreground root/audio check completes.
+        return buildMap {
+            put("audioformat_processing", false)
+            put("audioformat_processing_app_mixer", false)
+            if (freshInstall && existing.isEmpty()) put(INITIAL_MODE_PENDING, true)
+        }
     }
+
+    fun useInitialFusion(pending: Boolean, sessionSelected: Boolean, missingMetamodule: Boolean): Boolean =
+        pending && sessionSelected && missingMetamodule
 
     fun manager(existing: Map<String, *>): Map<String, Boolean> =
         mapOf("enabled" to true).filterKeys { !existing.containsKey(it) }

@@ -311,7 +311,7 @@
     <string name="audio_format_processing_global">Global Mode</string>
     <string name="audio_format_processing_global_summary">Applies effects to Android\'s default audio mixer. It does not support per-app effect control.</string>
     <string name="audio_format_processing_app_mixer" translatable="false">Fusion Mode</string>
-    <string name="audio_format_processing_app_mixer_summary" translatable="false">Routes app audio through a virtual relay and applies effects. It lets you control effects per app. It\'s the most stable mode, but may add some delay.</string>
+    <string name="audio_format_processing_app_mixer_summary" translatable="false">Routes app audio through a virtual relay and applies effects. It lets you control effects per app. It\'s the most stable mode, but may add some delay. Requires root, not a mounting metamodule.</string>
     <string name="audio_format_fusion_options_header">Fusion Mode options</string>
     <string name="audio_format_fusion_stability_mode">Increase Fusion Buffer</string>
     <string name="audio_format_fusion_stability_mode_summary">Lets the output buffer grow from 20 to 80 ms, which adds delay. If audio glitches occur, this may help reduce them. Restart Fusion Mode after changing.</string>
@@ -592,7 +592,12 @@
     <!-- Root: Library load failure -->
     <string name="load_fail_header">LightningDSP module not installed or not available</string>
     <string name="load_fail_card_title">LightningDSP module or audio effect unavailable</string>
-    <string name="load_fail_card">The LightningDSP module may not be installed, or Android may not have exposed its audio effect yet. Install the LightningDSP module with Magisk or KernelSU. On KernelSU, a compatible metamodule is required; install one such as Magic Mount or NoMount if it supports your device. Magisk users do not need a metamodule. If the module is already installed, check its logs and the audio effect factory before reinstalling.</string>
+    <string name="load_fail_card">Android could not find the LightningDSP effect for Global or Session Mode. Check that the module is installed and enabled. On KernelSU, these modes need a compatible mounting metamodule. Magisk does not need one. Fusion Mode needs root, but can run without the module driver.</string>
+    <string name="load_fail_metamodule_title" tools:ignore="MissingTranslation">No mounting metamodule active</string>
+    <string name="load_fail_metamodule_card_title" tools:ignore="MissingTranslation">Global and Session Mode need the module driver</string>
+    <string name="load_fail_metamodule_body" tools:ignore="MissingTranslation">Install or enable a compatible KernelSU mounting metamodule, or switch back to Fusion Mode. Fusion needs root, but it does not need a metamodule.</string>
+    <string name="load_fail_use_fusion" tools:ignore="MissingTranslation">Use Fusion Mode</string>
+    <string name="fusion_first_run_fallback" tools:ignore="MissingTranslation">Using Fusion Mode because no mounting metamodule is active.</string>
     <string name="load_fail_retry">Retry</string>
     <string name="load_fail_root_required">Root access is required to retry audio recovery.</string>
     <string name="fusion_root_required" tools:ignore="MissingTranslation">Fusion Mode needs root access.</string>

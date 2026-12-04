@@ -36,7 +36,9 @@ are mutually exclusive.
   some delay. Apps excluded in Volume Manager use Android's normal audio route.
   Fusion needs root, not Vector/LSPosed.
 
-New root installations start in **Session Mode** on all supported Android versions.
+New root installations start in **Session Mode**. If KernelSU has no active
+mounting metamodule and the driver is unavailable on the first launch, the app
+starts in **Fusion Mode** instead. Later launches keep your choice.
 Volume Manager, app DSP buttons and compatible media controls are enabled by
 default. Updates keep saved choices. **Include system sounds** is off by default
 in Session and Fusion. Turn it on to process eligible keyboard, notification
@@ -95,8 +97,10 @@ ABIs, but this does not make the module driver universal.
    ADB or Termux does not grant the app access.
 4. Choose a processing mode, play audio and try a small EQ change.
 
-On KernelSU, install a mounting metamodule such as **Magic Mount** or
-**NoMount**. Magisk does not need a KernelSU metamodule.
+On KernelSU, **Global and Session Mode** need a compatible mounting
+metamodule such as **Magic Mount** or **NoMount** to load the driver.
+**Fusion Mode** needs root, but not a metamodule. Magisk does not need a
+KernelSU metamodule.
 
 ## Presets and diagnostics
 

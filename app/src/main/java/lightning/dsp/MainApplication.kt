@@ -171,7 +171,10 @@ open class MainApplication : Application(), SharedPreferences.OnSharedPreference
                 }.apply()
             }
             seed(Constants.PREF_APP) { existing ->
-                lightning.dsp.utils.preferences.RootExperienceDefaults.processing(existing)
+                val runtime = getSharedPreferences(Constants.PREF_VAR, Context.MODE_PRIVATE)
+                val neverOpened = !runtime.contains(getString(R.string.key_is_activity_active)) &&
+                    !runtime.contains(getString(R.string.key_snooze_translation_notice))
+                lightning.dsp.utils.preferences.RootExperienceDefaults.processing(existing, freshInstall = neverOpened)
             }
             seed("lightningdsp_volume_manager", lightning.dsp.utils.preferences.RootExperienceDefaults::manager)
             seed("lightningdsp_volume_panel", lightning.dsp.utils.preferences.RootExperienceDefaults::panel)

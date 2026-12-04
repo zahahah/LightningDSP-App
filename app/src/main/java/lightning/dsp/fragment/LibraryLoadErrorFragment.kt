@@ -4,7 +4,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import lightning.dsp.activity.MainActivity
 import lightning.dsp.flavor.RootShellImpl
 import lightning.dsp.R
 import lightning.dsp.databinding.FragmentLibraryLoadErrorBinding
@@ -20,6 +22,17 @@ class LibraryLoadErrorFragment : Fragment() {
         savedInstanceState: Bundle?,
     ): View {
         binding = FragmentLibraryLoadErrorBinding.inflate(layoutInflater, container, false)
+        val missingMetamodule = arguments?.getBoolean(ARG_MISSING_METAMODULE) == true
+        binding.retryButton.isVisible = !missingMetamodule
+        binding.useFusionButton.isVisible = missingMetamodule
+        if (missingMetamodule) {
+            binding.availabilityTitle.setText(R.string.load_fail_metamodule_title)
+            binding.installationNotice.titleText = getString(R.string.load_fail_metamodule_card_title)
+            binding.installationNotice.bodyText = getString(R.string.load_fail_metamodule_body)
+        }
+        binding.useFusionButton.setOnClickListener {
+            (activity as? MainActivity)?.useFusionModeFromAvailabilityWarning()
+        }
         binding.rootlessNotice.setOnClickListener {
             requireContext().openPlayStoreApp("me.timschneeberger.rootlessjamesdsp")
         }
@@ -56,8 +69,12 @@ class LibraryLoadErrorFragment : Fragment() {
     }
 
     companion object {
-        fun newInstance(): LibraryLoadErrorFragment {
-            return LibraryLoadErrorFragment()
+        private const val ARG_MISSING_METAMODULE = "missing_metamodule"
+
+        fun newInstance(missingMetamodule: Boolean = false): LibraryLoadErrorFragment {
+            return LibraryLoadErrorFragment().apply {
+                arguments = Bundle().apply { putBoolean(ARG_MISSING_METAMODULE, missingMetamodule) }
+            }
         }
     }
 }

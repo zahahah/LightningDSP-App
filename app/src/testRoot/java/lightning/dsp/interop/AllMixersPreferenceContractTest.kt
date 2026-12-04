@@ -30,6 +30,7 @@ class AllMixersPreferenceContractTest {
         assertTrue(summary.contains("most stable mode"))
         assertFalse(summary.contains("glitch"))
         assertTrue(summary.contains("may add some delay"))
+        assertTrue(summary.contains("Requires root, not a mounting metamodule"))
         assertEquals("audioformat_processing_app_mixer",
             value("src/main/res/values/keys.xml", "string", "key_audioformat_processing_app_mixer"))
     }

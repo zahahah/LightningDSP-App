@@ -348,18 +348,21 @@ class SettingsAudioFormatFragment : SettingsBaseFragment() {
     }
 
     private fun setProcessingMode(globalEnabled: Boolean, mixerEnabled: Boolean = false) {
+        // Explicit mode selection supersedes a pending first-run recommendation.
+        val edit = preferences.preferences.edit()
+            .remove(lightning.dsp.utils.preferences.RootExperienceDefaults.INITIAL_MODE_PENDING)
         val previousMode = preferences.get<Boolean>(R.string.key_audioformat_processing)
         val mixerKey = getString(R.string.key_audioformat_processing_app_mixer)
         val previousMixer = preferences.preferences.getBoolean(mixerKey, false)
         if (previousMode != globalEnabled || previousMixer != mixerEnabled) {
-            preferences.preferences.edit()
+            edit
                 .putBoolean(getString(R.string.key_audioformat_processing), globalEnabled)
                 .putBoolean(mixerKey, mixerEnabled).apply()
             if (!globalEnabled) requireContext().requestIgnoreBatteryOptimizations()
             if (mixerEnabled || (previousMixer && !globalEnabled))
                 RootAudioProcessorService.startServiceEnhanced(requireContext())
             else RootAudioProcessorService.updateGlobalMode(requireContext(), globalEnabled)
-        }
+        } else edit.apply()
         updateProcessingMode(globalEnabled)
     }
 
