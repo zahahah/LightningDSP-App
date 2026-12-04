@@ -595,6 +595,7 @@
     <string name="load_fail_card">The LightningDSP module may not be installed, or Android may not have exposed its audio effect yet. Install the LightningDSP module with Magisk or KernelSU. On KernelSU, a compatible metamodule is required; install one such as Magic Mount or NoMount if it supports your device. Magisk users do not need a metamodule. If the module is already installed, check its logs and the audio effect factory before reinstalling.</string>
     <string name="load_fail_retry">Retry</string>
     <string name="load_fail_root_required">Root access is required to retry audio recovery.</string>
+    <string name="fusion_root_required" tools:ignore="MissingTranslation">Fusion Mode needs root access.</string>
     <string name="load_fail_recovery_failed">Audio recovery was not completed. Check the module recovery status before trying again.</string>
     <string name="load_fail_rootless_card_title">Looking for a rootless alternative?</string>
     <string name="load_fail_rootless_card">This flavor of LightningDSP was designed to be used with a rooted/modified device. A non-root alternative with some limitations is also available. Tap here for details.</string>

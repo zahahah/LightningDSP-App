@@ -40,6 +40,29 @@ class FusionModeIntegrationContractTest {
         assertTrue(activity.contains("RootAudioProcessorService.startServiceEnhanced(this)"))
     }
 
+    @Test fun localFusionControlsAndServiceDoNotDependOnHalDiscovery() {
+        val activity = read("main/java/lightning/dsp/activity/MainActivity.kt")
+        val reconcile = activity.substringAfter("private fun reconcileRootEffect()")
+            .substringBefore("private fun restoreRootControls()")
+        val toggle = activity.substringAfter("private fun toggleRootPowerAfterAvailabilityCheck()")
+            .substringBefore("private fun showLibraryLoadError()")
+        assertTrue(reconcile.indexOf("if (app.isFusionMode)") in 0 until reconcile.indexOf("probeAsync"))
+        assertTrue(toggle.indexOf("RootShellImpl.getShell") in 0 until toggle.indexOf("probeAsync"))
+        val service = read("main/java/lightning/dsp/service/RootAudioProcessorService.kt")
+        assertTrue(service.contains("intent.action != ACTION_STOP && !localFusionStart"))
+        val start = service.substringAfter("override fun onStartCommand(")
+        assertTrue(start.indexOf("if (isRoot() && app.isFusionMode)") in
+            0 until start.indexOf("LightningDspRemoteEngine.discoveredPluginState()"))
+    }
+
+    @Test fun repeatedPanelShowAndHideDoNotRelayoutAgain() {
+        val host = read("root/java/lightning/dsp/volumemanager/surface/SystemUiVolumeSurfaceHost.java")
+        val reveal = host.substringAfter("private void reveal()").substringBefore("private void interaction()")
+        val hide = host.substringAfter("private void hide()").substringBefore("private void fail()")
+        assertTrue(reveal.indexOf("if (visible)") in 0 until reveal.indexOf("windows.updateViewLayout"))
+        assertTrue(hide.indexOf("if (!visible) return;") in 0 until hide.indexOf("windows.updateViewLayout"))
+    }
+
     @Test fun relayAcknowledgementDoesNotContainUnboundedUidList() {
         val helper = read("root/java/lightning/dsp/interop/fusionmode/FusionModeRoutingExperiment.kt")
         val acknowledgement = helper.lineSequence().first { it.contains("APP_MIXER:RUNNING session=") }

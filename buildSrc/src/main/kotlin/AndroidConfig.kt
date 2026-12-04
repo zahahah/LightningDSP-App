@@ -6,7 +6,7 @@ object AndroidConfig {
 
     const val versionName = "1.7.3"
     // Root flavor adds four; keep beta updates installable over the 1.7.3 beta.
-    const val versionCode = 161
+    const val versionCode = 162
 
     const val kotlinVersion = "2.1.0"
     const val kspVersion = "2.1.0-1.0.29"

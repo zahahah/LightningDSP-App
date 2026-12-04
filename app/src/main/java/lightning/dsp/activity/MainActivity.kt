@@ -46,6 +46,7 @@ import lightning.dsp.R
 import lightning.dsp.databinding.ActivityDspMainBinding
 import lightning.dsp.databinding.ContentMainBinding
 import lightning.dsp.flavor.CrashlyticsImpl
+import lightning.dsp.flavor.RootShellImpl
 import lightning.dsp.flavor.UpdateManager
 import lightning.dsp.fragment.DspFragment
 import lightning.dsp.fragment.FileLibraryDialogFragment
@@ -505,6 +506,12 @@ class MainActivity : BaseActivity() {
     }
 
     private fun reconcileRootEffect() {
+        // Fusion owns a local DSP relay. A missing framework descriptor is not
+        // evidence that Fusion cannot run; its own controller reports readiness.
+        if (app.isFusionMode) {
+            restoreRootControls()
+            return
+        }
         if (rootEffectRecoveryPending) return
         rootEffectRecoveryPending = true
         LightningDspControlClient.probeAsync { _ ->
@@ -516,19 +523,16 @@ class MainActivity : BaseActivity() {
             runOnUiThread {
                 rootEffectRecoveryPending = false
                 if (isFinishing || isDestroyed || supportFragmentManager.isStateSaved) return@runOnUiThread
+                if (app.isFusionMode) {
+                    restoreRootControls()
+                    return@runOnUiThread
+                }
 
                 // The global service may be published with contexts=0. In that
                 // state, the factory descriptor can create the missing context;
                 // filesystem visibility alone must never count as readiness.
                 if (pluginState == LightningDspRemoteEngine.PluginState.Available) {
-                    if (hasLoadFailed) {
-                        hasLoadFailed = false
-                        supportFragmentManager.beginTransaction()
-                            .replace(R.id.dsp_fragment_container, dspFragment)
-                            .commit()
-                        binding.toolbar.isVisible = true
-                        binding.powerToggle.isToggled = prefsApp.get(R.string.key_powered_on)
-                    }
+                    restoreRootControls()
                     if (shouldReattachGlobalMode(app.isGlobalMode,
                             app.rootSessionDatabase.hasUsableGlobalSession(),
                             rootEffectWasUnavailable)) {
@@ -559,6 +563,16 @@ class MainActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    private fun restoreRootControls() {
+        if (!hasLoadFailed || supportFragmentManager.isStateSaved) return
+        hasLoadFailed = false
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.dsp_fragment_container, dspFragment)
+            .commit()
+        binding.toolbar.isVisible = true
+        binding.powerToggle.isToggled = prefsApp.get(R.string.key_powered_on)
     }
 
     private fun showAndroid15Alert() {
@@ -714,12 +728,35 @@ class MainActivity : BaseActivity() {
     /** Check the primary global backend before falling back to legacy discovery. */
     private fun toggleRootPowerAfterAvailabilityCheck() {
         if (rootAvailabilityCheckPending) return
+        if (app.isFusionMode) {
+            if (prefsApp.get<Boolean>(R.string.key_powered_on)) {
+                prefsApp.set(R.string.key_powered_on, false)
+                return
+            }
+            rootAvailabilityCheckPending = true
+            RootShellImpl.getShell(object : RootShellImpl.OnShellAttachedCallback {
+                override fun onShellAttached(isRoot: Boolean) {
+                    runOnUiThread {
+                        rootAvailabilityCheckPending = false
+                        if (isFinishing || isDestroyed || !app.isFusionMode) return@runOnUiThread
+                        if (!isRoot) {
+                            toast(getString(R.string.fusion_root_required))
+                            return@runOnUiThread
+                        }
+                        prefsApp.set(R.string.key_powered_on, true)
+                        RootAudioProcessorService.startServiceEnhanced(this@MainActivity)
+                    }
+                }
+            })
+            return
+        }
         rootAvailabilityCheckPending = true
         LightningDspControlClient.probeAsync { _ ->
             val state = LightningDspRemoteEngine.discoveredPluginState()
             runOnUiThread {
                 rootAvailabilityCheckPending = false
                 if (isFinishing || isDestroyed) return@runOnUiThread
+                if (app.isFusionMode) return@runOnUiThread
                 when(state) {
                     LightningDspRemoteEngine.PluginState.Available -> {
                         binding.powerToggle.isToggled = !binding.powerToggle.isToggled
@@ -748,7 +785,8 @@ class MainActivity : BaseActivity() {
             .commit()
 
         binding.powerToggle.isToggled = false
-        binding.toolbar.isVisible = false
+        // Keep Audio Processing reachable so the user can select a different mode.
+        binding.toolbar.isVisible = isRoot()
     }
 
     private fun bindProcessorService() {

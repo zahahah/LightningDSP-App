@@ -456,6 +456,11 @@ public final class SystemUiVolumeSurfaceHost {
 
     private void reveal() {
         if (!ready || window == null || layout == null || renderingLocked != presentationLocked()) { fail(); return; }
+        if (visible) {
+            requestedShow = false;
+            interaction();
+            return;
+        }
         try {
             visible = true;
             requestedShow = false;
@@ -487,6 +492,9 @@ public final class SystemUiVolumeSurfaceHost {
 
     private void hide() {
         requestedShow = false;
+        // ACTION_OUTSIDE, remote dismiss and timeout can arrive together.
+        // Once hide has started, do not relayout or restart the same fade.
+        if (!visible) return;
         visible = false;
         touching = false;
         hovering = false;

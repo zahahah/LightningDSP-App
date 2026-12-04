@@ -209,6 +209,16 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
             return START_REDELIVER_INTENT
         }
 
+        if (isRoot() && app.isFusionMode) {
+            // Legacy AudioEffect session intents must not stop or attach to a
+            // local relay. Its controller owns startup, status, and cleanup.
+            if (intent.action == ACTION_START_ENHANCED_PROCESSING) {
+                fusionMode?.request(app.rootSessionDatabase.enabled)
+                sendLocalBroadcast(Intent(Constants.ACTION_SERVICE_STARTED))
+            }
+            return START_STICKY
+        }
+
         if(LightningDspRemoteEngine.discoveredPluginState() == LightningDspRemoteEngine.PluginState.Unavailable) {
             Timber.e("onStartCommand: Ignoring command because audio factory has no LightningDSP descriptor")
             if (backgroundStartup?.isActive != true) stopSelf(startId)
@@ -409,12 +419,14 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
 
     /** Discovery retries are limited to boot/late-load requests, never normal controls. */
     private fun startBackgroundDiscovery() {
-        if (backgroundStartup?.isActive == true) return
+        if (app.isFusionMode || backgroundStartup?.isActive == true) return
         backgroundStartup = backgroundScope.launch {
             for (attempt in 0 until BackgroundAudioStartupPolicy.MAX_ATTEMPTS) {
+                if (app.isFusionMode) return@launch
                 val state = withContext(Dispatchers.IO) {
                     LightningDspRemoteEngine.discoveredPluginState()
                 }
+                if (app.isFusionMode) return@launch
                 if (state == LightningDspRemoteEngine.PluginState.Available) {
                     initializeProcessingIfNeeded()
                     if (BackgroundAudioStartupPolicy.shouldOpenGlobalSession(
@@ -563,8 +575,10 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
         fun startService(context: Context, intent: Intent) {
             Timber.d("startService: intent=$intent")
 
-            // Prevent launch if plugin missing
-            if(intent.action != ACTION_STOP &&
+            // Fusion's local DSP does not need a framework AudioEffect descriptor.
+            val localFusionStart = isRoot() && intent.action == ACTION_START_ENHANCED_PROCESSING &&
+                (context.applicationContext as MainApplication).isFusionMode
+            if(intent.action != ACTION_STOP && !localFusionStart &&
                 LightningDspRemoteEngine.isPluginInstalled() == LightningDspRemoteEngine.PluginState.Unavailable) {
                 Timber.e("Service launch cancelled. Plugin not installed.")
                 return
