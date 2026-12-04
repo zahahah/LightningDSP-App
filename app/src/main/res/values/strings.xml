@@ -314,7 +314,7 @@
     <string name="audio_format_processing_app_mixer_summary" translatable="false">Routes app audio through a virtual relay and applies effects. It lets you control effects per app. It\'s the most stable mode, but may add some delay. Requires root, not a mounting metamodule.</string>
     <string name="audio_format_fusion_options_header">Fusion Mode options</string>
     <string name="audio_format_fusion_stability_mode">Increase Fusion Buffer</string>
-    <string name="audio_format_fusion_stability_mode_summary">Lets the output buffer grow from 20 to 80 ms, which adds delay. If audio glitches occur, this may help reduce them. Restart Fusion Mode after changing.</string>
+    <string name="audio_format_fusion_stability_mode_summary">Lets the output buffer grow from 30 to 80 ms, which adds delay. If audio glitches occur, this may help reduce them. Restart Fusion Mode after changing.</string>
     <string name="audio_format_fusion_media_key_toggle" tools:ignore="MissingTranslation">Fusion media key toggle</string>
     <string name="audio_format_fusion_media_key_toggle_summary" tools:ignore="MissingTranslation">Route headset media buttons to supported players while Fusion Mode is active. Restart Fusion Mode after changing.</string>
     <string name="audio_format_include_system_sounds">Include system sounds</string>

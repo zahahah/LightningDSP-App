@@ -270,8 +270,8 @@ internal object FusionModeLatencyPolicy {
     const val DEFAULT_FRAMES_PER_BURST = 240 // 5 ms at 48 kHz
     const val MIN_FRAMES_PER_BURST = 120
     const val MAX_FRAMES_PER_BURST = 960
-    const val TARGET_PLAYBACK_BUFFER_FRAMES = 624 // 13 ms at 48 kHz; platform may clamp upward
-    const val STABILITY_MIN_PLAYBACK_BUFFER_FRAMES = 960 // 20 ms at 48 kHz
+    const val TARGET_PLAYBACK_BUFFER_FRAMES = 1296 // 27 ms at 48 kHz; platform may clamp
+    const val STABILITY_MIN_PLAYBACK_BUFFER_FRAMES = 1440 // 30 ms at 48 kHz
     const val PLAYBACK_BUFFER_RECOVERY_STEP_FRAMES = 96 // 2 ms at 48 kHz
     const val STABILITY_PLAYBACK_BUFFER_RECOVERY_STEP_FRAMES = 960 // 20 ms at 48 kHz
     const val PLAYBACK_BUFFER_DOWNSHIFT_STEP_FRAMES = 240 // 5 ms at 48 kHz
