@@ -27,9 +27,9 @@ class FusionModeExperimentContractTest {
         val tuner = FusionModePlaybackBufferTuner(1296)
         assertEquals(1296, tuner.targetFrames(3840, 0, 0))
         assertEquals(1296, tuner.targetFrames(3840, 0, 1))
-        assertEquals(1392, tuner.targetFrames(3840, 1, 2))
+        assertEquals(1440, tuner.targetFrames(3840, 1, 2))
         // Bluetooth restoration can replace the native track with a huge queue.
-        assertEquals(1392, tuner.targetFrames(16354, 0, 3))
+        assertEquals(1440, tuner.targetFrames(16354, 0, 3))
         assertEquals(1440, tuner.targetFrames(16354, 500, 4))
         assertEquals(960, tuner.targetFrames(960, 500, 5))
         assertEquals(1296, FusionModePlaybackBufferTuner(5000).targetFrames(16354, 0))
@@ -44,19 +44,19 @@ class FusionModeExperimentContractTest {
         assertEquals(16354, FusionModeLatencyPolicy.recoveryFloorFrames(16354, localDsp = false))
         val tuner = FusionModePlaybackBufferTuner(floor)
         assertEquals(1296, tuner.targetFrames(16354, 0, 0))
-        assertEquals(1392, tuner.targetFrames(16354, 1, 1))
+        assertEquals(1440, tuner.targetFrames(16354, 1, 1))
         assertEquals(1296, tuner.targetFrames(16354, 1, 30_000_000_001))
         // Counter reset and capacity growth during device restoration must not
         // resurrect the obsolete Bluetooth recommendation.
         assertEquals(1296, tuner.targetFrames(32768, 0, 31_000_000_000))
-        assertEquals(1392, tuner.targetFrames(32768, 1, 32_000_000_000))
+        assertEquals(1440, tuner.targetFrames(32768, 1, 32_000_000_000))
         assertEquals(1296, tuner.targetFrames(32768, 1, 62_000_000_000))
     }
 
-    @Test fun normalModeStartsAt27MsAndAdds2MsPerUnderrunUpTo30Ms() {
+    @Test fun normalModeStartsAt27MsAndAdds3MsPerUnderrunUpTo30Ms() {
         val tuner = FusionModePlaybackBufferTuner(1296)
         assertEquals(1296, tuner.targetFrames(3840, 0, 0))
-        assertEquals(1392, tuner.targetFrames(3840, 1, 1))
+        assertEquals(1440, tuner.targetFrames(3840, 1, 1))
         assertEquals(1440, tuner.targetFrames(3840, 2, 2))
         assertEquals(1440, tuner.targetFrames(3840, 3, 3))
     }
@@ -73,7 +73,7 @@ class FusionModeExperimentContractTest {
     @Test fun bothModesReduceBy5MsAfter30SecondsWithoutNewUnderruns() {
         val normal = FusionModePlaybackBufferTuner(1296)
         assertEquals(1296, normal.targetFrames(3840, 0, 0))
-        assertEquals(1392, normal.targetFrames(3840, 1, 1))
+        assertEquals(1440, normal.targetFrames(3840, 1, 1))
         assertEquals(1440, normal.targetFrames(3840, 2, 2))
         assertEquals(1440, normal.targetFrames(3840, 2, 30_000_000_001))
         assertEquals(1296, normal.targetFrames(3840, 2, 30_000_000_002))
