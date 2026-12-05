@@ -41,6 +41,7 @@ import lightning.dsp.activity.MainActivity
 import lightning.dsp.volumemanager.backend.LightningDspVolumeManager
 import lightning.dsp.MainApplication
 import lightning.dsp.volumemanager.backend.SHOW_MEDIA_CONTROLS_KEY
+import lightning.dsp.volumemanager.backend.TempRootHookRecovery
 import lightning.dsp.volumemanager.backend.SystemUiVolumePanelOption
 import lightning.dsp.volumemanager.focus.DisableAudioFocusOption
 import me.timschneeberger.rootlessjamesdsp.service.NotificationListenerService
@@ -51,6 +52,95 @@ class LightningDspVolumeManagerActivity : BaseActivity() {
     private var enableAfterOverlayPermission = false
     private var overlayGrantPending = false
     private var overlayRequestGeneration = 0
+    private var hookRecovery by mutableStateOf(TempRootHookRecovery.Status())
+    private var hookRecoveryRefresh: kotlinx.coroutines.Job? = null
+    private var recoverySettingsUpdater: ((Boolean) -> Unit)? = null
+    private var hookRecoveryActionInProgress = false
+
+    private fun refreshHookRecovery(
+        updateSettings: ((Boolean) -> Unit)? = null,
+        allowAutomaticRecovery: Boolean = true,
+    ) {
+        if (updateSettings != null) recoverySettingsUpdater = updateSettings
+        hookRecoveryRefresh?.cancel()
+        hookRecoveryRefresh = lifecycleScope.launch {
+            val prefs = getSharedPreferences(LightningVolumePanel.PREFERENCES, MODE_PRIVATE)
+            val manual = prefs.getBoolean(TempRootHookRecovery.MANUAL, false)
+            val show = prefs.getBoolean(TempRootHookRecovery.SHOW_RECOVERY, true)
+            val status = withContext(Dispatchers.IO) {
+                TempRootHookRecovery.read(applicationContext, manual && show)
+            }
+            hookRecovery = if (show) status else TempRootHookRecovery.Status(confirmed = status.confirmed)
+            recoverySettingsUpdater?.invoke(status.confirmed)
+            val automatic = prefs.getBoolean(TempRootHookRecovery.AUTOMATIC_RECOVERY, false)
+            val action = TempRootHookRecovery.actionFor(status)
+            if (allowAutomaticRecovery && !hookRecoveryActionInProgress && action != null &&
+                TempRootHookRecovery.shouldAutoRecover(status, show, automatic) &&
+                TempRootHookRecovery.reserveAttempt(applicationContext, status.bootId)) {
+                hookRecoveryActionInProgress = true
+                val result = try {
+                    withContext(Dispatchers.IO) { TempRootHookRecovery.recover(action) }
+                } finally {
+                    hookRecoveryActionInProgress = false
+                }
+                Toast.makeText(this@LightningDspVolumeManagerActivity,
+                    when (result) {
+                        TempRootHookRecovery.RecoveryResult.STARTED -> R.string.ldsp_vm_temp_root_auto_recovery_started
+                        TempRootHookRecovery.RecoveryResult.UNSUPPORTED -> R.string.ldsp_vm_temp_root_soft_reboot_unsupported
+                        else -> R.string.ldsp_vm_temp_root_auto_recovery_failed
+                    },
+                    Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun requestHookRecoveryAction() {
+        if (hookRecoveryActionInProgress) return
+        lifecycleScope.launch {
+            val prefs = getSharedPreferences(LightningVolumePanel.PREFERENCES, MODE_PRIVATE)
+            val show = prefs.getBoolean(TempRootHookRecovery.SHOW_RECOVERY, true)
+            val manual = prefs.getBoolean(TempRootHookRecovery.MANUAL, false)
+            val latest = withContext(Dispatchers.IO) {
+                TempRootHookRecovery.read(applicationContext, manual && show)
+            }
+            hookRecovery = if (show) latest else TempRootHookRecovery.Status(confirmed = latest.confirmed)
+            val action = TempRootHookRecovery.actionFor(latest) ?: return@launch
+            val (title, message) = when (action) {
+                TempRootHookRecovery.Action.RESTART_SYSTEM_UI ->
+                    R.string.ldsp_vm_temp_root_restart_systemui to R.string.ldsp_vm_temp_root_panel_confirm
+                TempRootHookRecovery.Action.SOFT_REBOOT ->
+                    (if (latest.panelPending) R.string.ldsp_vm_temp_root_soft_reboot_both
+                    else R.string.ldsp_vm_temp_root_soft_reboot) to R.string.ldsp_vm_temp_root_soft_confirm
+            }
+            MaterialAlertDialogBuilder(this@LightningDspVolumeManagerActivity)
+                .setTitle(title)
+                .setMessage(message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(title) { _, _ ->
+                    if (hookRecoveryActionInProgress) return@setPositiveButton
+                    hookRecoveryActionInProgress = true
+                    lifecycleScope.launch {
+                        val result = try {
+                            withContext(Dispatchers.IO) { TempRootHookRecovery.recover(action) }
+                        } finally {
+                            hookRecoveryActionInProgress = false
+                        }
+                        Toast.makeText(this@LightningDspVolumeManagerActivity,
+                            when (result) {
+                                TempRootHookRecovery.RecoveryResult.STARTED -> R.string.ldsp_vm_temp_root_manual_recovery_started
+                                TempRootHookRecovery.RecoveryResult.UNSUPPORTED -> R.string.ldsp_vm_temp_root_soft_reboot_unsupported
+                                TempRootHookRecovery.RecoveryResult.ROOT_UNAVAILABLE -> R.string.ldsp_vm_temp_root_recovery_no_root
+                                TempRootHookRecovery.RecoveryResult.FAILED -> R.string.ldsp_vm_temp_root_recovery_failed
+                            }, Toast.LENGTH_LONG).show()
+                        if (result == TempRootHookRecovery.RecoveryResult.STARTED &&
+                            action == TempRootHookRecovery.Action.RESTART_SYSTEM_UI)
+                            refreshHookRecovery(allowAutomaticRecovery = false)
+                    }
+                }
+                .show()
+        }
+    }
+
     internal class NavigationState : ViewModel() {
         val policy = VolumeManagerNavigationPolicy()
         private var cancelPermissionRequest: (() -> Unit)? = null
@@ -121,7 +211,12 @@ class LightningDspVolumeManagerActivity : BaseActivity() {
                 onSettings = ::showSettings,
                 onShowOverlay = ::showOverlayOrRequestPermission,
                 onClose = ::closeMixer,
-                onManagerEnabledChange = ::setManagerEnabled
+                onManagerEnabledChange = {
+                    setManagerEnabled(it)
+                    refreshHookRecovery()
+                },
+                hookRecovery = hookRecovery,
+                onHookRecovery = ::requestHookRecoveryAction
             )
         }
     }
@@ -144,6 +239,7 @@ class LightningDspVolumeManagerActivity : BaseActivity() {
         // An explicit return from root/overlay settings is a safe retry point.
         LightningDspVolumeManager.resume()
         LightningDspVolumeManager.refresh()
+        refreshHookRecovery()
     }
 
     private fun requestOverlayAccess(onGranted: () -> Unit) {
@@ -225,12 +321,162 @@ class LightningDspVolumeManagerActivity : BaseActivity() {
             isChecked = LightningDspVolumeManager.perAppEnabled
             setOnCheckedChangeListener { _, checked -> LightningDspVolumeManager.setPerAppEnabled(checked) }
         })
-        controls.addView(MaterialSwitch(settingsContext).apply {
+        val startupSwitch = MaterialSwitch(settingsContext).apply {
             setText(R.string.ldsp_vm_startup)
             isChecked = LightningDspVolumeManager.startupOnBoot
             setOnCheckedChangeListener { _, checked -> LightningDspVolumeManager.setStartupOnBoot(checked) }
+        }
+        controls.addView(startupSwitch)
+        val recoveryOptions = LinearLayout(settingsContext).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        var tempRootConfirmed = hookRecovery.confirmed
+        var manualSettingsSwitch: MaterialSwitch? = null
+        var automaticRecoverySwitch: MaterialSwitch? = null
+        var automaticRecoverySummary: TextView? = null
+        fun updateRecoverySettings(confirmed: Boolean) {
+            tempRootConfirmed = confirmed
+            startupSwitch.setText(if (confirmed) R.string.ldsp_vm_startup_after_root else R.string.ldsp_vm_startup)
+            recoveryOptions.visibility = if (confirmed || preferences.getBoolean(TempRootHookRecovery.MANUAL, false))
+                View.VISIBLE else View.GONE
+            manualSettingsSwitch?.apply {
+                val checked = confirmed || preferences.getBoolean(TempRootHookRecovery.MANUAL, false)
+                if (isChecked != checked) isChecked = checked
+                isEnabled = !confirmed
+            }
+            automaticRecoverySwitch?.isEnabled = confirmed
+            automaticRecoverySummary?.visibility = if (confirmed) View.VISIBLE else View.GONE
+        }
+        recoveryOptions.addView(MaterialSwitch(settingsContext).apply {
+            setText(R.string.ldsp_vm_temp_root_show_recovery)
+            isChecked = preferences.getBoolean(TempRootHookRecovery.SHOW_RECOVERY, true)
+            setOnCheckedChangeListener { _, checked ->
+                preferences.edit().putBoolean(TempRootHookRecovery.SHOW_RECOVERY, checked).apply()
+                refreshHookRecovery(::updateRecoverySettings)
+            }
         })
+        val autoRecoverySwitch = MaterialSwitch(settingsContext).apply {
+            setText(R.string.ldsp_vm_temp_root_automatic_recovery)
+            isChecked = preferences.getBoolean(TempRootHookRecovery.AUTOMATIC_RECOVERY, false)
+            isEnabled = tempRootConfirmed
+            setOnCheckedChangeListener { _, checked ->
+                if (!tempRootConfirmed) {
+                    isChecked = false
+                    return@setOnCheckedChangeListener
+                }
+                preferences.edit().putBoolean(TempRootHookRecovery.AUTOMATIC_RECOVERY, checked).apply()
+                refreshHookRecovery(::updateRecoverySettings)
+            }
+        }
+        automaticRecoverySwitch = autoRecoverySwitch
+        recoveryOptions.addView(autoRecoverySwitch)
+        val autoRecoverySummary = TextView(settingsContext).apply {
+            setText(R.string.ldsp_vm_temp_root_automatic_recovery_summary)
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+            visibility = if (tempRootConfirmed) View.VISIBLE else View.GONE
+        }
+        automaticRecoverySummary = autoRecoverySummary
+        recoveryOptions.addView(autoRecoverySummary)
+        controls.addView(recoveryOptions)
+        recoverySettingsUpdater = ::updateRecoverySettings
+        updateRecoverySettings(tempRootConfirmed)
+        refreshHookRecovery(::updateRecoverySettings)
         addSection(R.string.ldsp_vm_settings_app_controls)
+        var revertingSystemUiPanelSwitch = false
+        val systemUiPanelStatus = TextView(settingsContext).apply {
+            setText(R.string.ldsp_vm_systemui_panel_unavailable)
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+        }
+        val systemUiPanelSwitch = MaterialSwitch(settingsContext).apply {
+            setText(R.string.ldsp_vm_suppress_systemui_panel)
+            isChecked = SystemUiVolumePanelOption.requested(applicationContext)
+            setOnCheckedChangeListener { _, checked ->
+                if (revertingSystemUiPanelSwitch) return@setOnCheckedChangeListener
+                isEnabled = false
+                Thread({
+                    val success = SystemUiVolumePanelOption.set(applicationContext, checked)
+                    val hookAvailable = SystemUiVolumePanelOption.available(applicationContext)
+                    val canConfigure = SystemUiVolumePanelOption.canConfigure()
+                    runOnUiThread {
+                        if (!success) {
+                            revertingSystemUiPanelSwitch = true
+                            isChecked = SystemUiVolumePanelOption.requested(applicationContext)
+                            revertingSystemUiPanelSwitch = false
+                            Toast.makeText(this@LightningDspVolumeManagerActivity,
+                                R.string.ldsp_vm_systemui_panel_toggle_failed, Toast.LENGTH_LONG).show()
+                        }
+                        isEnabled = canConfigure || SystemUiVolumePanelOption.requested(applicationContext)
+                        systemUiPanelStatus.setText(if (hookAvailable) R.string.ldsp_vm_systemui_panel_ready
+                            else R.string.ldsp_vm_systemui_panel_unavailable)
+                        systemUiPanelStatus.visibility = if (success && checked && hookAvailable) View.GONE else View.VISIBLE
+                        refreshHookRecovery(::updateRecoverySettings)
+                    }
+                }, "LDSP-systemui-panel-toggle").start()
+            }
+        }
+        controls.addView(systemUiPanelSwitch)
+        controls.addView(systemUiPanelStatus)
+        Thread({
+            val hookAvailable = SystemUiVolumePanelOption.available(applicationContext)
+            val canConfigure = SystemUiVolumePanelOption.canConfigure()
+            val requested = SystemUiVolumePanelOption.requested(applicationContext)
+            runOnUiThread {
+                revertingSystemUiPanelSwitch = true
+                systemUiPanelSwitch.isChecked = requested
+                revertingSystemUiPanelSwitch = false
+                systemUiPanelSwitch.isEnabled = canConfigure || requested
+                systemUiPanelStatus.setText(if (hookAvailable) R.string.ldsp_vm_systemui_panel_ready
+                    else R.string.ldsp_vm_systemui_panel_unavailable)
+                systemUiPanelStatus.visibility = if (hookAvailable && requested) View.GONE else View.VISIBLE
+            }
+        }, "LDSP-systemui-panel-check").start()
+        var revertingAudioFocusSwitch = false
+        val audioFocusStatus = TextView(settingsContext).apply {
+            setText(R.string.ldsp_vm_audio_focus_checking)
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+        }
+        val audioFocusSwitch = MaterialSwitch(settingsContext).apply {
+            setText(R.string.ldsp_vm_disable_audio_focus)
+            isEnabled = false
+            setOnCheckedChangeListener { _, checked ->
+                if (revertingAudioFocusSwitch) return@setOnCheckedChangeListener
+                isEnabled = false
+                Thread({
+                    val success = DisableAudioFocusOption.set(applicationContext, checked)
+                    val stillAvailable = success || DisableAudioFocusOption.available()
+                    runOnUiThread {
+                        if (!success) {
+                            revertingAudioFocusSwitch = true
+                            isChecked = !checked
+                            revertingAudioFocusSwitch = false
+                            Toast.makeText(this@LightningDspVolumeManagerActivity,
+                                R.string.ldsp_vm_audio_focus_root_failed, Toast.LENGTH_LONG).show()
+                        }
+                        isEnabled = stillAvailable
+                        audioFocusStatus.setText(if (isEnabled) R.string.ldsp_vm_audio_focus_ready
+                            else R.string.ldsp_vm_audio_focus_unavailable)
+                        audioFocusStatus.visibility = if (success && checked) View.GONE else View.VISIBLE
+                        refreshHookRecovery(::updateRecoverySettings)
+                    }
+                }, "LDSP-audio-focus-toggle").start()
+            }
+        }
+        controls.addView(audioFocusSwitch)
+        controls.addView(audioFocusStatus)
+        Thread({
+            val available = DisableAudioFocusOption.available()
+            val active = available && DisableAudioFocusOption.active()
+            runOnUiThread {
+                revertingAudioFocusSwitch = true
+                audioFocusSwitch.isChecked = active
+                revertingAudioFocusSwitch = false
+                audioFocusSwitch.isEnabled = available
+                audioFocusStatus.setText(if (available) R.string.ldsp_vm_audio_focus_ready
+                    else R.string.ldsp_vm_audio_focus_unavailable)
+                audioFocusStatus.visibility = if (active) View.GONE else View.VISIBLE
+            }
+        }, "LDSP-audio-focus-check").start()
         val hasWorkProfile = WorkProfileAppsPolicy.hasAccessibleWorkProfile(this)
         if (hasWorkProfile) {
             controls.addView(MaterialSwitch(settingsContext).apply {
@@ -337,99 +583,6 @@ class LightningDspVolumeManagerActivity : BaseActivity() {
         controls.addView(alwaysShowAppDspSwitch)
         controls.addView(alwaysShowAppDspSummary)
         refreshAppDspSettingVisibility()
-        var revertingAudioFocusSwitch = false
-        val audioFocusStatus = TextView(settingsContext).apply {
-            setText(R.string.ldsp_vm_audio_focus_checking)
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
-        }
-        val audioFocusSwitch = MaterialSwitch(settingsContext).apply {
-            setText(R.string.ldsp_vm_disable_audio_focus)
-            isEnabled = false
-            setOnCheckedChangeListener { _, checked ->
-                if (revertingAudioFocusSwitch) return@setOnCheckedChangeListener
-                isEnabled = false
-                Thread({
-                    val success = DisableAudioFocusOption.set(applicationContext, checked)
-                    val stillAvailable = success || DisableAudioFocusOption.available()
-                    runOnUiThread {
-                        if (!success) {
-                            revertingAudioFocusSwitch = true
-                            isChecked = !checked
-                            revertingAudioFocusSwitch = false
-                            Toast.makeText(this@LightningDspVolumeManagerActivity,
-                                R.string.ldsp_vm_audio_focus_root_failed, Toast.LENGTH_LONG).show()
-                        }
-                        isEnabled = stillAvailable
-                        audioFocusStatus.setText(if (isEnabled) R.string.ldsp_vm_audio_focus_ready
-                            else R.string.ldsp_vm_audio_focus_unavailable)
-                        audioFocusStatus.visibility = if (success && checked) View.GONE else View.VISIBLE
-                    }
-                }, "LDSP-audio-focus-toggle").start()
-            }
-        }
-        controls.addView(audioFocusSwitch)
-        controls.addView(audioFocusStatus)
-        Thread({
-            val available = DisableAudioFocusOption.available()
-            val active = available && DisableAudioFocusOption.active()
-            runOnUiThread {
-                revertingAudioFocusSwitch = true
-                audioFocusSwitch.isChecked = active
-                revertingAudioFocusSwitch = false
-                audioFocusSwitch.isEnabled = available
-                audioFocusStatus.setText(if (available) R.string.ldsp_vm_audio_focus_ready
-                    else R.string.ldsp_vm_audio_focus_unavailable)
-                audioFocusStatus.visibility = if (active) View.GONE else View.VISIBLE
-            }
-        }, "LDSP-audio-focus-check").start()
-        addSection(R.string.ldsp_vm_settings_systemui_panel)
-        var revertingSystemUiPanelSwitch = false
-        val systemUiPanelStatus = TextView(settingsContext).apply {
-            setText(R.string.ldsp_vm_systemui_panel_unavailable)
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
-        }
-        val systemUiPanelSwitch = MaterialSwitch(settingsContext).apply {
-            setText(R.string.ldsp_vm_suppress_systemui_panel)
-            isChecked = SystemUiVolumePanelOption.requested(applicationContext)
-            setOnCheckedChangeListener { _, checked ->
-                if (revertingSystemUiPanelSwitch) return@setOnCheckedChangeListener
-                isEnabled = false
-                Thread({
-                    val success = SystemUiVolumePanelOption.set(applicationContext, checked)
-                    val hookAvailable = SystemUiVolumePanelOption.available(applicationContext)
-                    val canConfigure = SystemUiVolumePanelOption.canConfigure()
-                    runOnUiThread {
-                        if (!success) {
-                            revertingSystemUiPanelSwitch = true
-                            isChecked = SystemUiVolumePanelOption.requested(applicationContext)
-                            revertingSystemUiPanelSwitch = false
-                            Toast.makeText(this@LightningDspVolumeManagerActivity,
-                                R.string.ldsp_vm_systemui_panel_toggle_failed, Toast.LENGTH_LONG).show()
-                        }
-                        isEnabled = canConfigure || SystemUiVolumePanelOption.requested(applicationContext)
-                        systemUiPanelStatus.setText(if (hookAvailable) R.string.ldsp_vm_systemui_panel_ready
-                            else R.string.ldsp_vm_systemui_panel_unavailable)
-                        systemUiPanelStatus.visibility = if (success && checked && hookAvailable) View.GONE else View.VISIBLE
-                    }
-                }, "LDSP-systemui-panel-toggle").start()
-            }
-        }
-        controls.addView(systemUiPanelSwitch)
-        controls.addView(systemUiPanelStatus)
-        Thread({
-            val hookAvailable = SystemUiVolumePanelOption.available(applicationContext)
-            val canConfigure = SystemUiVolumePanelOption.canConfigure()
-            val requested = SystemUiVolumePanelOption.requested(applicationContext)
-            runOnUiThread {
-                revertingSystemUiPanelSwitch = true
-                systemUiPanelSwitch.isChecked = requested
-                revertingSystemUiPanelSwitch = false
-                systemUiPanelSwitch.isEnabled = canConfigure || requested
-                systemUiPanelStatus.setText(if (hookAvailable) R.string.ldsp_vm_systemui_panel_ready
-                    else R.string.ldsp_vm_systemui_panel_unavailable)
-                systemUiPanelStatus.visibility = if (hookAvailable && requested) View.GONE else View.VISIBLE
-            }
-        }, "LDSP-systemui-panel-check").start()
         addSection(R.string.ldsp_vm_settings_app_list)
         controls.addView(MaterialSwitch(settingsContext).apply {
             setText(R.string.ldsp_vm_hide_system_apps)
@@ -515,6 +668,19 @@ class LightningDspVolumeManagerActivity : BaseActivity() {
                 }.show()
         }
         controls.addView(floatingThemeButton)
+        val manualSettingsSwitchView = MaterialSwitch(settingsContext).apply {
+            setText(R.string.ldsp_vm_temp_root_manual)
+            isChecked = tempRootConfirmed || preferences.getBoolean(TempRootHookRecovery.MANUAL, false)
+            isEnabled = !tempRootConfirmed
+            setOnCheckedChangeListener { _, checked ->
+                if (tempRootConfirmed) return@setOnCheckedChangeListener
+                preferences.edit().putBoolean(TempRootHookRecovery.MANUAL, checked).apply()
+                updateRecoverySettings(tempRootConfirmed)
+                refreshHookRecovery(::updateRecoverySettings)
+            }
+        }
+        manualSettingsSwitch = manualSettingsSwitchView
+        controls.addView(manualSettingsSwitchView)
         val scrollingControls = ScrollView(settingsContext).apply { addView(controls) }
         val dialog = MaterialAlertDialogBuilder(settingsContext)
             .setBackgroundInsetStart(0).setBackgroundInsetEnd(0)
@@ -541,6 +707,7 @@ class LightningDspVolumeManagerActivity : BaseActivity() {
                 }
             }
         }
+        dialog.setOnDismissListener { recoverySettingsUpdater = null }
         dialog.show()
     }
 

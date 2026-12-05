@@ -53,7 +53,13 @@ object LightningVolumeOverlay {
             handler.post { show(context.applicationContext) }
             return
         }
-        if (lightning.dsp.volumemanager.backend.SystemUiVolumePanelOption.requested(context)) {
+        val useSystemUiSurface = lightning.dsp.volumemanager.surface.SurfaceReadinessPolicy
+            .shouldUseReplacementSurface(
+                lightning.dsp.volumemanager.backend.SystemUiVolumePanelOption.requested(context),
+                lightning.dsp.volumemanager.surface.VolumePanelSurfaceClient.readyUntil(context),
+                SystemClock.uptimeMillis(),
+            )
+        if (useSystemUiSurface) {
             lightning.dsp.volumemanager.surface.VolumePanelSurfaceClient.show(context)
             return
         }

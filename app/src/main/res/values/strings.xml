@@ -592,10 +592,15 @@
     <!-- Root: Library load failure -->
     <string name="load_fail_header">LightningDSP module not installed or not available</string>
     <string name="load_fail_card_title">LightningDSP module or audio effect unavailable</string>
-    <string name="load_fail_card">Android could not find the LightningDSP effect for Global or Session Mode. Check that the module is installed and enabled. On KernelSU, these modes need a compatible mounting metamodule. Magisk does not need one. Fusion Mode needs root, but can run without the module driver.</string>
+    <string name="load_fail_card">The LightningDSP module or audio effect is unavailable. Check that the module is installed and enabled, then try again. LightningDSP supports Android 14 to 17. If the module is already installed, report the issue on GitHub.</string>
     <string name="load_fail_metamodule_title" tools:ignore="MissingTranslation">No mounting metamodule active</string>
     <string name="load_fail_metamodule_card_title" tools:ignore="MissingTranslation">Global and Session Mode need the module driver</string>
     <string name="load_fail_metamodule_body" tools:ignore="MissingTranslation">Install or enable a compatible KernelSU mounting metamodule, or switch back to Fusion Mode. Fusion needs root, but it does not need a metamodule.</string>
+    <string name="load_fail_root_title" tools:ignore="MissingTranslation">Root access not granted</string>
+    <string name="load_fail_root_card_title" tools:ignore="MissingTranslation">LightningDSP needs root access</string>
+    <string name="load_fail_root_body" tools:ignore="MissingTranslation">Grant root access to LightningDSP in your root manager, then close and reopen the app.</string>
+    <string name="load_fail_root_details" tools:ignore="MissingTranslation">Fusion Mode works with root only. Global and Session Mode also need root and the module driver mounted. On KernelSU, a compatible mounting metamodule is required.</string>
+    <string name="load_fail_root_retry" tools:ignore="MissingTranslation">Check root access</string>
     <string name="load_fail_use_fusion" tools:ignore="MissingTranslation">Use Fusion Mode</string>
     <string name="fusion_first_run_fallback" tools:ignore="MissingTranslation">Using Fusion Mode because no mounting metamodule is active.</string>
     <string name="load_fail_retry">Retry</string>

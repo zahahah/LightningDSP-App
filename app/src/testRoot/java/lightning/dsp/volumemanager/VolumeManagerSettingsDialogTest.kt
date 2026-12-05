@@ -41,9 +41,11 @@ class VolumeManagerSettingsDialogTest {
         }
         val themeSection = source.indexOf("setText(R.string.ldsp_vm_floating_theme_section)")
         assertTrue(themeSection > source.indexOf(sections.last()))
-        assertTrue(themeSection > source.lastIndexOf("controls.addView(MaterialSwitch"))
+        assertTrue(themeSection > source.substringBefore("setText(R.string.ldsp_vm_floating_theme_section)")
+            .lastIndexOf("controls.addView(MaterialSwitch"))
         assertTrue(source.contains("ViewCompat.setAccessibilityHeading(this, true)"))
         assertTrue(source.contains("setPadding(0, (20 * resources.displayMetrics.density).toInt(), 0, 0)"))
+        assertTrue(source.indexOf("setText(R.string.ldsp_vm_temp_root_manual)") > themeSection)
         for (setting in listOf("ldsp_vm_per_app", "ldsp_vm_startup", "ldsp_vm_show_dsp",
             "ldsp_vm_hide_system_apps", "ldsp_vm_group_system_streams", "ldsp_vm_media_icon_tap_expand",
             "ldsp_vm_hide_inactive_dsp", "ldsp_vm_grant_overlay")) {

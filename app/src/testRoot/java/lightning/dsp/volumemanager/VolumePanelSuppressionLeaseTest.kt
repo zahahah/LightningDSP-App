@@ -68,6 +68,10 @@ class VolumePanelSuppressionLeaseTest {
             systemUiHookOptedIn = false, reportedReady = false,
             surfaceReadyUntil = 0L, uptimeMillis = 10_000L
         ))
+        assertTrue(VolumePanelSuppressionLease.isPanelSurfaceReady(
+            systemUiHookOptedIn = true, reportedReady = true,
+            surfaceReadyUntil = 0L, uptimeMillis = 10_000L, rootFallbackReady = true
+        ))
     }
 
     @Test fun systemUiSurfaceReadinessStillRequiresItsBoundedLease() {
@@ -90,7 +94,9 @@ class VolumePanelSuppressionLeaseTest {
             .first { File(it, "src/root/java/lightning/dsp/volumemanager/backend/LightningDspVolumeManager.kt").isFile }
             .resolve("src/root/java/lightning/dsp/volumemanager/backend/LightningDspVolumeManager.kt")
             .readText()
-        assertTrue(manager.contains("if (systemUiPanelOptedIn)\n                surfaceReadyUntil > 0 else Settings.canDrawOverlays(context)"))
+        assertTrue(manager.contains(".put(\"panel_root_fallback_ready\", rootPanelFallbackReady)"))
+        assertTrue(manager.contains("surfaceReadyUntil > SystemClock.uptimeMillis()"))
+        assertTrue(manager.contains("||\n                    rootPanelFallbackReady"))
     }
 
     @Test fun enabledLeaseUsesMonotonicRefreshTimestamp() {

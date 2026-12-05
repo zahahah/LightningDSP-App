@@ -324,10 +324,12 @@ class VolumeManagerSettingsContractTest {
         assertTrue(manager.contains("VolumeShizukuProcess(context, receipt, nonce)"))
         assertTrue(settings.contains("ldsp_vm_grant_overlay"))
         val section = settings.indexOf("setText(R.string.ldsp_vm_floating_theme_section)")
-        assertTrue(section > settings.lastIndexOf("controls.addView(MaterialSwitch"))
+        assertTrue(section > settings.substringBefore("setText(R.string.ldsp_vm_floating_theme_section)")
+            .lastIndexOf("controls.addView(MaterialSwitch"))
         assertTrue(section > settings.indexOf("ldsp_vm_grant_overlay"))
         assertTrue(settings.indexOf("controls.addView(floatingThemeButton)") > section)
         assertTrue(settings.contains("floatingThemeButton.setText(theme.labelRes)"))
+        assertTrue(settings.indexOf("ldsp_vm_temp_root_manual") > section)
     }
 
     @Test fun settingsAndFloatingDspCardShareTheDarkBlueAccentWithoutChangingAppTracks() {
@@ -400,7 +402,8 @@ class VolumeManagerSettingsContractTest {
         assertTrue(activity.contains("Settings.ACTION_MANAGE_OVERLAY_PERMISSION"))
         assertTrue(activity.contains("enableAfterOverlayPermission = true"))
         assertTrue(activity.contains("if (Settings.canDrawOverlays(this))"))
-        assertTrue(activity.contains("onManagerEnabledChange = ::setManagerEnabled"))
+        assertTrue(activity.contains("onManagerEnabledChange = {"))
+        assertTrue(activity.contains("refreshHookRecovery()"))
     }
 
     @Test fun floatingComposeWindowOwnsLifecycleBeforeWindowAttachment() {

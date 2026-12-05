@@ -22,7 +22,6 @@
     <string name="ldsp_vm_settings_dsp_card" tools:ignore="MissingTranslation">LightningDSP card</string>
     <string name="ldsp_vm_settings_floating_controls" tools:ignore="MissingTranslation">Floating panel controls</string>
     <string name="ldsp_vm_monochrome_dsp_bar" tools:ignore="MissingTranslation">Enable monochrome LightningDSP bar</string>
-    <string name="ldsp_vm_settings_systemui_panel" tools:ignore="MissingTranslation">SystemUI volume panel</string>
     <string name="ldsp_vm_suppress_systemui_panel" tools:ignore="MissingTranslation">Use SystemUI hook to replace the stock volume panel</string>
     <string name="ldsp_vm_systemui_panel_ready" tools:ignore="MissingTranslation">SystemUI hook is active. The stock panel is replaced after the LightningDSP surface attaches. On the lock screen, Android system volume controls remain visible.</string>
     <string name="ldsp_vm_systemui_panel_unavailable" tools:ignore="MissingTranslation">Requires LightningDSP to be enabled in Vector/LSPosed with the SystemUI scope. Reopen SystemUI after changing its scope. The root-powered floating panel works without this hook.</string>

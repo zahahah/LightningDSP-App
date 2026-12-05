@@ -735,8 +735,10 @@ object LightningDspVolumeManager {
                                     }
                                     if (response.optBoolean("show_panel")) {
                                         if (isEnabled) {
-                                            if (SystemUiVolumePanelOption.requested(context)) VolumePanelSurfaceClient.show(context)
-                                            else if (Settings.canDrawOverlays(context)) LightningVolumeOverlay.show(context)
+                                            // The hook preference alone is not proof that the SystemUI
+                                            // surface is alive. Fall back to the root-powered overlay
+                                            // until SystemUI has a fresh readiness receipt.
+                                            if (Settings.canDrawOverlays(context)) LightningVolumeOverlay.show(context)
                                         }
                                         return@execute
                                     }
@@ -934,10 +936,17 @@ object LightningDspVolumeManager {
         }.forEach { ignored.put(it.packageName) }
         val systemUiPanelOptedIn = SystemUiVolumePanelOption.requested(context)
         val surfaceReadyUntil = VolumePanelSurfaceClient.readyUntil(context)
-        val rules = JSONObject().put("activate", output.sideEffectsAuthorized).put("foreground_known", foregroundPackage != null).put("ignored_packages", ignored).put("panel_enabled", isEnabled && (systemUiPanelOptedIn || Settings.canDrawOverlays(context)))
+        val rootPanelFallbackReady = isEnabled && Settings.canDrawOverlays(context)
+        val rules = JSONObject().put("activate", output.sideEffectsAuthorized)
+            .put("foreground_known", foregroundPackage != null)
+            .put("ignored_packages", ignored)
+            .put("panel_enabled", isEnabled && (systemUiPanelOptedIn || Settings.canDrawOverlays(context)))
             .put("systemui_panel_opted_in", systemUiPanelOptedIn)
-            .put("panel_overlay_ready", isEnabled && if (systemUiPanelOptedIn)
-                surfaceReadyUntil > 0 else Settings.canDrawOverlays(context))
+            .put("panel_overlay_ready", isEnabled && (
+                (systemUiPanelOptedIn && surfaceReadyUntil > SystemClock.uptimeMillis()) ||
+                    rootPanelFallbackReady
+                ))
+            .put("panel_root_fallback_ready", rootPanelFallbackReady)
             .put("panel_surface_ready_until", surfaceReadyUntil)
             .put("panel_bypass", foregroundPackage?.let { preferences.getBoolean("ignore_buttons:$it", false) } ?: false)
         applications.filter { application -> isEnabled && perAppEnabled && PlaybackVolumePolicy.canControl(uidCounts[application.uid] ?: 0) }.forEach { application ->

@@ -24,11 +24,12 @@ internal object VolumePanelSuppressionLease {
      * the SystemUI surface lease, which is absent when the hook option is disabled.
      */
     fun isPanelSurfaceReady(systemUiHookOptedIn: Boolean, reportedReady: Boolean,
-                            surfaceReadyUntil: Long, uptimeMillis: Long): Boolean {
-        if (!reportedReady) return false
-        if (!systemUiHookOptedIn) return true
-        return surfaceReadyUntil > 0L && uptimeMillis >= surfaceReadyUntil - TTL_MS &&
-            uptimeMillis <= surfaceReadyUntil
+                            surfaceReadyUntil: Long, uptimeMillis: Long,
+                            rootFallbackReady: Boolean = false): Boolean {
+        val hookSurfaceReady = reportedReady && systemUiHookOptedIn && surfaceReadyUntil > 0L &&
+            uptimeMillis >= surfaceReadyUntil - TTL_MS && uptimeMillis <= surfaceReadyUntil
+        val rootOverlayReady = reportedReady && !systemUiHookOptedIn
+        return hookSurfaceReady || rootOverlayReady || rootFallbackReady
     }
 
     fun propertyValue(enabled: Boolean, uptimeMillis: Long): String =

@@ -5,6 +5,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SurfaceReadinessPolicyTest {
+    @Test fun replacementPanelRequiresOptInAndFreshSurface() {
+        assertTrue(SurfaceReadinessPolicy.shouldUseReplacementSurface(true, 200L, 100L))
+        assertFalse(SurfaceReadinessPolicy.shouldUseReplacementSurface(false, 200L, 100L))
+        assertFalse(SurfaceReadinessPolicy.shouldUseReplacementSurface(true, 100L, 100L))
+        assertFalse(SurfaceReadinessPolicy.shouldUseReplacementSurface(true, 0L, 100L))
+    }
+
     @Test fun attachedReceiptExpiresAndCannotCrossLockStates() {
         assertTrue(SurfaceReadinessPolicy.ready(true, 100L, 6100L, false, false))
         assertFalse(SurfaceReadinessPolicy.ready(true, 100L, 6101L, false, false))

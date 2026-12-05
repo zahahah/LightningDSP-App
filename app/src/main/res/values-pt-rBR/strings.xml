@@ -560,7 +560,12 @@
     <!-- Root version check -->
     <string name="load_fail_header">Módulo LightningDSP não instalado ou indisponível</string>
     <string name="load_fail_card_title">Módulo LightningDSP ou efeito de áudio indisponível</string>
-    <string name="load_fail_card">O módulo LightningDSP pode não estar instalado ou o Android pode ainda não ter disponibilizado o efeito de áudio. Instale o módulo LightningDSP pelo Magisk ou KernelSU. No KernelSU, é obrigatório um metamódulo compatível, como Magic Mount ou NoMount (se compatível com seu dispositivo). Usuários do Magisk não precisam de metamódulo. Se o módulo já estiver instalado, verifique os logs do módulo e a fábrica de efeitos de áudio antes de reinstalá-lo.</string>
+    <string name="load_fail_card">O módulo ou o efeito de áudio do LightningDSP está indisponível. Confira se o módulo está instalado e ativado e tente novamente. O LightningDSP é compatível com Android 14 a 17. Se o módulo já estiver instalado, reporte o problema no GitHub.</string>
+    <string name="load_fail_root_title">Acesso root não concedido</string>
+    <string name="load_fail_root_card_title">O LightningDSP precisa de acesso root</string>
+    <string name="load_fail_root_body">Conceda acesso root ao LightningDSP no seu gerenciador de root e feche e reabra o app.</string>
+    <string name="load_fail_root_details">O Fusion Mode só funciona com root. Global e Session também precisam de root e do driver do módulo montado. No KernelSU, é necessário um metamódulo de montagem compatível.</string>
+    <string name="load_fail_root_retry">Verificar acesso root</string>
     <string name="module_update_title">Atualização do módulo disponível</string>
     <string name="module_update_message">O módulo LightningDSP %1$s está disponível. Abra a página da versão para baixá-lo.</string>
     <string name="module_update_skip">Ignorar esta versão</string>

@@ -195,7 +195,8 @@ object LightningDspVolumeRoot {
                     systemUiHookOptedIn = panelOptedIn.get(),
                     reportedReady = settings.optBoolean("panel_overlay_ready"),
                     surfaceReadyUntil = panelSurfaceReadyUntil,
-                    uptimeMillis = surfaceNow
+                    uptimeMillis = surfaceNow,
+                    rootFallbackReady = settings.optBoolean("panel_root_fallback_ready")
                 ))
                 // Registration can be replaced by SystemUI after startup. A stale object
                 // must not keep the independent SystemUI hook suppressing the stock panel.

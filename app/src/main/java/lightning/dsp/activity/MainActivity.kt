@@ -106,6 +106,7 @@ class MainActivity : BaseActivity() {
     /* Root version */
     private var hasLoadFailed = false
     private var loadFailedWithoutMetamodule = false
+    private var loadFailedWithoutRoot = false
     private var rootAvailabilityCheckPending = false
     private var rootEffectRecoveryPending = false
     private var rootEffectWasUnavailable = false
@@ -456,6 +457,15 @@ class MainActivity : BaseActivity() {
             binding.powerToggle.isToggled = prefsApp.get(R.string.key_powered_on)
         }
 
+        else if (isRoot() && (key == getString(R.string.key_audioformat_processing) ||
+                    key == getString(R.string.key_audioformat_processing_app_mixer))) {
+            // Read the final mode after both flags from the settings edit settle.
+            binding.root.post {
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+                    reconcileRootEffect()
+            }
+        }
+
         super.onSharedPreferenceChanged(sharedPreferences, key)
     }
 
@@ -522,9 +532,11 @@ class MainActivity : BaseActivity() {
             // control client cannot prove that the restarted factory still
             // advertises the effect.
             val pluginState = LightningDspRemoteEngine.discoveredPluginState()
-            val missingMetamodule = !nativeReady &&
-                pluginState == LightningDspRemoteEngine.PluginState.Unavailable &&
-                RootShellImpl.isKernelSuMetamoduleMissing()
+            val missingRoot = LightningDspControlClient.needsRootPermission()
+            // KernelSU may leave a stale factory descriptor or a published
+            // control service while its metamodule is disabled. In Session and
+            // Global, the module's systemless driver cannot be trusted then.
+            val missingMetamodule = RootShellImpl.isKernelSuMetamoduleMissing()
             runOnUiThread {
                 rootEffectRecoveryPending = false
                 if (isFinishing || isDestroyed || supportFragmentManager.isStateSaved) return@runOnUiThread
@@ -540,6 +552,23 @@ class MainActivity : BaseActivity() {
                     return@runOnUiThread
                 }
                 if (pending) store.edit().remove(RootExperienceDefaults.INITIAL_MODE_PENDING).apply()
+
+                if (missingRoot) {
+                    rootEffectWasUnavailable = true
+                    if (!hasLoadFailed || !loadFailedWithoutRoot)
+                        showLibraryLoadError(missingRoot = true)
+                    return@runOnUiThread
+                }
+
+                // A disabled KernelSU metamodule takes precedence over stale
+                // AudioEffect/Binder discovery: Session and Global need mounted
+                // driver files. Replace controls with the actionable warning.
+                if (missingMetamodule) {
+                    rootEffectWasUnavailable = true
+                    if (!hasLoadFailed || !loadFailedWithoutMetamodule)
+                        showLibraryLoadError(missingMetamodule = true)
+                    return@runOnUiThread
+                }
 
                 // The global service may be published with contexts=0. In that
                 // state, the factory descriptor can create the missing context;
@@ -570,8 +599,8 @@ class MainActivity : BaseActivity() {
                     }
                 } else {
                     rootEffectWasUnavailable = true
-                    if (!hasLoadFailed || loadFailedWithoutMetamodule != missingMetamodule)
-                        showLibraryLoadError(missingMetamodule)
+                    if (!hasLoadFailed || loadFailedWithoutMetamodule != missingMetamodule || loadFailedWithoutRoot)
+                        showLibraryLoadError(missingMetamodule = missingMetamodule)
                 }
             }
         }
@@ -796,16 +825,21 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private fun showLibraryLoadError(missingMetamodule: Boolean = false) {
+    private fun showLibraryLoadError(
+        missingMetamodule: Boolean = false,
+        missingRoot: Boolean = false,
+    ) {
         if(DEBUG_IGNORE_MISSING_LIBRARY)
             return
 
         hasLoadFailed = true
         loadFailedWithoutMetamodule = missingMetamodule
+        loadFailedWithoutRoot = missingRoot
 
         supportFragmentManager
             .beginTransaction()
-            .replace(R.id.dsp_fragment_container, LibraryLoadErrorFragment.newInstance(missingMetamodule))
+            .replace(R.id.dsp_fragment_container,
+                LibraryLoadErrorFragment.newInstance(missingMetamodule, missingRoot))
             .commit()
 
         binding.powerToggle.isToggled = false

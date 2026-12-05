@@ -4,8 +4,8 @@ LightningDSP is my audio pocket knife for Android. It is a root audio-effects
 module and companion app for shaping sound and managing volume. Keep your
 favorite music player. LightningDSP works alongside it.
 
-The latest stable releases are [module 6.7.3](https://github.com/zahahah/LightningDSP/releases/tag/v6.7.3)
-and [app 1.7.3](https://github.com/zahahah/LightningDSP-App/releases/tag/LightningDSPManager-1.7.3).
+The latest stable releases are [module 6.7.4](https://github.com/zahahah/LightningDSP/releases/tag/v6.7.4)
+and [app 1.7.4](https://github.com/zahahah/LightningDSP-App/releases/tag/LightningDSPManager-1.7.4).
 The module ZIP includes the signed root app. An APK by itself does not install
 the audio driver.
 
@@ -80,6 +80,10 @@ when the hook is unavailable.
 If Volume Manager is enabled and the live SystemUI hook is ready, the app turns
 on panel replacement by default when there is no saved choice. A saved choice,
 including an explicit off setting, is preserved.
+
+On temporary-root setups, hook recovery options can restart SystemUI or request
+a soft reboot when a selected hook is not active. Automatic recovery is opt-in
+and limited to one attempt per boot.
 
 ## Android support and installation
 

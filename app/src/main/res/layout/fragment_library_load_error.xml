@@ -41,6 +41,17 @@
                 app:bodyText="@string/load_fail_card"
                 app:cardMargin="8dp" />
 
+            <TextView
+                android:id="@+id/rootDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/load_fail_root_details"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:visibility="gone" />
+
             <Button
                 android:id="@+id/retryButton"
                 android:layout_width="wrap_content"

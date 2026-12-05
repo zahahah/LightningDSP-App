@@ -207,6 +207,9 @@ internal fun LightningVolumeManagerScreen(
     onClose: () -> Unit = {},
     onManagerEnabledChange: (Boolean) -> Unit,
     onOpenEffect: (() -> Unit)? = null,
+    hookRecovery: lightning.dsp.volumemanager.backend.TempRootHookRecovery.Status =
+        lightning.dsp.volumemanager.backend.TempRootHookRecovery.Status(),
+    onHookRecovery: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -419,6 +422,34 @@ internal fun LightningVolumeManagerScreen(
                 if (!compact) {
                     item(key = "manager_controls") {
                         ManagerStatus(state = state, onEnabledChange = onManagerEnabledChange)
+                    }
+                    if (hookRecovery.panelPending || hookRecovery.focusPending) {
+                        item(key = "temp_root_hook_recovery") {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    if (hookRecovery.panelPending)
+                                        Text(stringResource(R.string.ldsp_vm_temp_root_panel_pending))
+                                    if (hookRecovery.focusPending)
+                                        Text(stringResource(R.string.ldsp_vm_temp_root_focus_pending))
+                                    TextButton(onClick = onHookRecovery) {
+                                        val actionLabel = when {
+                                            hookRecovery.panelPending && hookRecovery.focusPending -> R.string.ldsp_vm_temp_root_soft_reboot_both
+                                            hookRecovery.focusPending -> R.string.ldsp_vm_temp_root_soft_reboot
+                                            else -> R.string.ldsp_vm_temp_root_restart_systemui
+                                        }
+                                        Text(stringResource(actionLabel))
+                                    }
+                                }
+                            }
+                        }
                     }
                     if (state.enabled && !Settings.canDrawOverlays(context)) {
                         item(key = "overlay_permission") {
