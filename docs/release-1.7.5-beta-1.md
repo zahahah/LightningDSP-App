@@ -13,3 +13,5 @@ Here’s what changed since 1.7.4.
 - Keep the work-profile app option below the media controls in Volume Manager settings.
 
 This is a pre-release for testing. The root universal APK keeps package `com.lightning.dsp` and the existing signing certificate. Temporary-root recovery and Vector hook behavior can vary by root manager and device.
+
+Root app **1.7.5-beta-1/code 170**. The SystemUI replacement and Disable App Audio Focus require a compatible Vector/LSPosed framework and their respective scopes.
