@@ -2,7 +2,10 @@
     <string name="ldsp_vm_disable_audio_focus" tools:ignore="MissingTranslation">Disable App Audio Focus (Requires Xposed)</string>
     <string name="ldsp_vm_audio_focus_checking" tools:ignore="MissingTranslation">Checking Vector/Xposed hook…</string>
     <string name="ldsp_vm_audio_focus_ready" tools:ignore="MissingTranslation">Hook detected in System Framework. Voice communication remains unchanged.</string>
-    <string name="ldsp_vm_audio_focus_unavailable" tools:ignore="MissingTranslation">Unavailable: enable LightningDSP in Vector/Xposed with System Framework scope, then restart the framework.</string>
+    <string name="ldsp_vm_audio_focus_unavailable" tools:ignore="MissingTranslation">Hook not detected in the running System Framework. Your setting is saved, but it will not apply until the hook is loaded.</string>
+    <string name="ldsp_vm_audio_focus_soft_reboot" tools:ignore="MissingTranslation">Soft reboot to load hook</string>
+    <string name="ldsp_vm_audio_focus_soft_reboot_title" tools:ignore="MissingTranslation">Reload the System Framework hook?</string>
+    <string name="ldsp_vm_audio_focus_soft_reboot_confirm" tools:ignore="MissingTranslation">A soft reboot closes running apps and reloads the System Framework. It does not reboot the whole device. Continue?</string>
     <string name="ldsp_vm_audio_focus_root_failed" tools:ignore="MissingTranslation">Could not verify the root audio focus setting.</string>
     <string name="ldsp_vm_settings_behavior" tools:ignore="MissingTranslation">Manager behavior</string>
     <string name="ldsp_vm_settings_app_controls" tools:ignore="MissingTranslation">App controls</string>

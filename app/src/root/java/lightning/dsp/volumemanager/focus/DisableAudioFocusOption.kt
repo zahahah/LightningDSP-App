@@ -14,6 +14,9 @@ object DisableAudioFocusOption {
     fun requested(context: Context): Boolean =
         context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getBoolean(KEY, false)
 
+    /** The preference can be prepared before Vector reloads the System Framework scope. */
+    fun canConfigure(): Boolean = RootShellImpl.hasRootShell()
+
     /** The hook itself must acknowledge this live system_server process. */
     fun available(): Boolean {
         if (!RootShellImpl.hasRootShell()) return false
@@ -31,7 +34,9 @@ object DisableAudioFocusOption {
 
     /** Must run off the UI thread. Persist only after the volatile property is verified. */
     fun set(context: Context, enabled: Boolean): Boolean {
-        if (!available()) return false
+        // Do not gate the user preference on the live hook acknowledgement. Scope changes
+        // take effect only after the framework restarts, but the property can be prepared now.
+        if (!canConfigure()) return false
         val value = if (enabled) "1" else "0"
         val result = Shell.cmd("setprop $PROPERTY $value", "getprop $PROPERTY").exec()
         if (!result.isSuccess || result.out.lastOrNull()?.trim() != value) return false

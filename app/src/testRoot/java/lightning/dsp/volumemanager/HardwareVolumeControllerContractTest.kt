@@ -59,4 +59,14 @@ class HardwareVolumeControllerContractTest {
         assertTrue(check >= 0 && check < lease)
         assertTrue(root.contains("lastHookCheckAt >= VolumePanelSuppressionLease.REFRESH_INTERVAL_MS"))
     }
+
+    @Test fun rootPanelReclaimsVolumeControllerAfterSystemUiReRegisters() {
+        val lostOwner = root.indexOf("panelController != null && !panelControllerReady.get()")
+        val install = root.indexOf("LightningDspRootVolumeController.install(audio", lostOwner)
+        assertTrue("Detect displaced registration before installing the next owner", lostOwner >= 0 && install > lostOwner)
+        assertTrue(root.substring(lostOwner, install).contains("displacedController?.close()"))
+        assertTrue(root.substring(lostOwner, install).contains("panelControllerAttempted = false"))
+        assertTrue(root.substring(lostOwner).contains("SystemClock.elapsedRealtime() >= nextPanelControllerAttemptAt"))
+        assertTrue(root.contains("nextPanelControllerAttemptAt = SystemClock.elapsedRealtime() + 750L"))
+    }
 }

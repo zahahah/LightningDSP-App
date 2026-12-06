@@ -439,13 +439,13 @@ internal fun LightningVolumeManagerScreen(
                                         Text(stringResource(R.string.ldsp_vm_temp_root_panel_pending))
                                     if (hookRecovery.focusPending)
                                         Text(stringResource(R.string.ldsp_vm_temp_root_focus_pending))
-                                    TextButton(onClick = onHookRecovery) {
-                                        val actionLabel = when {
-                                            hookRecovery.panelPending && hookRecovery.focusPending -> R.string.ldsp_vm_temp_root_soft_reboot_both
-                                            hookRecovery.focusPending -> R.string.ldsp_vm_temp_root_soft_reboot
-                                            else -> R.string.ldsp_vm_temp_root_restart_systemui
+                                    if (hookRecovery.action != null) {
+                                        TextButton(onClick = onHookRecovery) {
+                                            val label = if (hookRecovery.panelPending && hookRecovery.focusPending)
+                                                R.string.ldsp_vm_temp_root_soft_reboot_both
+                                            else R.string.ldsp_vm_temp_root_soft_reboot
+                                            Text(stringResource(label))
                                         }
-                                        Text(stringResource(actionLabel))
                                     }
                                 }
                             }

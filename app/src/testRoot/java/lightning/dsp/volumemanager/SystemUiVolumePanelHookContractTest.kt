@@ -15,10 +15,13 @@ class SystemUiVolumePanelHookContractTest {
             "src/root/java/lightning/dsp/volumemanager/backend/SystemUiVolumePanelHook.java").readText()
         val host = File(app,
             "src/root/java/lightning/dsp/volumemanager/surface/SystemUiVolumeSurfaceHost.java").readText()
+        val modern = File(app, "src/xposedModern/java/lightning/dsp/xposed/ModernHookModule.java").readText()
         assertTrue(hook.contains("public static void install(HookBackend backend, String packageName, String processName)"))
         assertTrue(hook.contains("initializeSystemUi(backend, 0)"))
         assertTrue(hook.contains("initializeSystemUi(backend, attempt + 1)"))
         assertTrue(hook.contains("installVolumeController(backend, application, loader, attempt + 1)"))
+        assertTrue(modern.substringAfter("onPackageLoaded(PackageLoadedParam param)")
+            .substringBefore("onPackageReady(PackageReadyParam param)").contains("SystemUiVolumePanelHook.install"))
         assertTrue(hook.contains("backend.invokeOriginal(method, controller, originalArgs)"))
         assertFalse(hook.contains("de.robv.android.xposed"))
         assertFalse(host.contains("de.robv.android.xposed"))

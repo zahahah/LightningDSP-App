@@ -130,6 +130,7 @@ object LightningDspVolumeRoot {
         var remoteVolumeController: LightningDspRemoteVolumeController? = null
         var remoteVolumeAttempted = false
         var panelControllerAttempted = false
+        var nextPanelControllerAttemptAt = 0L
         var panelError: String? = null
         var callback: AudioManager.AudioPlaybackCallback? = null
         val callbackThread = android.os.HandlerThread("LightningDSP-playback-callback").apply { start() }
@@ -329,7 +330,20 @@ object LightningDspVolumeRoot {
                         panelBypass.set(true)
                 }
                 if (uid == 0 && settings.optBoolean("panel_enabled")) {
-                    if (panelController == null && !panelControllerAttempted) {
+                    // SystemUI installs a fresh IVolumeController when its process starts.
+                    // That replaces our root-only bridge. Reclaim the registration with the
+                    // new SystemUI binder as its fallback owner so the panel keeps working
+                    // even when Vector has not re-injected the hook into this process yet.
+                    if (panelController != null && !panelControllerReady.get()) {
+                        val displacedController = panelController
+                        panelController = null
+                        panelControllerAttempted = false
+                        nextPanelControllerAttemptAt = SystemClock.elapsedRealtime() + 750L
+                        panelError = "SystemUI replaced the volume controller; restoring the LightningDSP panel"
+                        runCatching { displacedController?.close() }
+                    }
+                    if (panelController == null && !panelControllerAttempted &&
+                        SystemClock.elapsedRealtime() >= nextPanelControllerAttemptAt) {
                         panelControllerAttempted = true
                         try {
                             beforePanelMutation?.invoke()
@@ -347,10 +361,15 @@ object LightningDspVolumeRoot {
                                     }
                             })
                             panelControllerReady.set(true)
+                            panelError = null
                         } catch (error: Exception) {
                             panelControllerReady.set(false)
                             panelError = "Volume panel replacement unavailable: ${error.cause?.javaClass?.simpleName ?: error.javaClass.simpleName}"
                             applyError = panelError
+                            // Don't hammer hidden AudioManager APIs if this firmware rejects
+                            // registration. Re-attempt after a bounded pause.
+                            panelControllerAttempted = false
+                            nextPanelControllerAttemptAt = SystemClock.elapsedRealtime() + 2_000L
                         }
                     }
                     if (panelController != null && !remoteVolumeAttempted &&
@@ -377,6 +396,7 @@ object LightningDspVolumeRoot {
                     if (restoreError == null) {
                         panelController = null
                         panelControllerAttempted = false
+                        nextPanelControllerAttemptAt = 0L
                         panelError = if (remoteCloseError == null) null else "Cannot unregister remote volume callback"
                     } else {
                         panelError = "Cannot restore system volume panel: ${restoreError.cause?.javaClass?.simpleName ?: restoreError.javaClass.simpleName}"

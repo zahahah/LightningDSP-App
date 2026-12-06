@@ -5,6 +5,7 @@ import lightning.dsp.volumemanager.backend.LightningDspVolumeManager
 import lightning.dsp.volumemanager.backend.VolumeManagerStartupPolicy
 import lightning.dsp.volumemanager.focus.DisableAudioFocusOption
 import lightning.dsp.volumemanager.backend.SystemUiVolumePanelOption
+import lightning.dsp.volumemanager.backend.TempRootHookRecovery
 import timber.log.Timber
 
 /** Resume an enabled mixer on app entry or the authorized boot/late-load service path. */
@@ -20,14 +21,19 @@ object VolumeManagerLifecycle {
         val enabled = preferences.getBoolean("enabled", false)
         val restoreAudioFocus = DisableAudioFocusOption.requested(appContext)
         val restoreSystemUiPanel = SystemUiVolumePanelOption.requested(appContext)
+        val recoverHooks = TempRootHookRecovery.automaticRecoveryEnabled(appContext)
         val seedSystemUiPanel = !background && enabled
         // The Xposed hooks read volatile properties; restore explicit choices after boot.
-        if (restoreAudioFocus || restoreSystemUiPanel || seedSystemUiPanel) {
+        if (restoreAudioFocus || restoreSystemUiPanel || seedSystemUiPanel || recoverHooks) {
             Thread({
                 if (restoreAudioFocus) DisableAudioFocusOption.restore(appContext)
                 val defaultEnabled = seedSystemUiPanel &&
                     SystemUiVolumePanelOption.enableByDefaultIfReady(appContext)
                 if (!defaultEnabled && restoreSystemUiPanel) SystemUiVolumePanelOption.restore(appContext)
+                if (recoverHooks) {
+                    val result = TempRootHookRecovery.recoverAutomatically(appContext)
+                    if (result != null) Timber.i("Temporary-root hook recovery: %s", result)
+                }
             }, "LDSP-hook-settings-restore").start()
         }
         if (!enabled) return

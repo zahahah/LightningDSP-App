@@ -11,15 +11,18 @@ internal object TempRootHookRecovery {
     const val AUTOMATIC_RECOVERY = "temp_root_automatic_hook_recovery"
     private const val LAST_ATTEMPT_BOOT_ID = "temp_root_hook_recovery_attempt_boot_id"
 
-    enum class Action { RESTART_SYSTEM_UI, SOFT_REBOOT }
+    enum class Action { SOFT_REBOOT }
 
     data class Status(
         val confirmed: Boolean = false,
         val bootId: String = "",
+        val panelRequested: Boolean = false,
+        val focusRequested: Boolean = false,
         val panelPending: Boolean = false,
         val focusPending: Boolean = false,
     ) {
         val hasPendingHook: Boolean get() = panelPending || focusPending
+        val action: Action? get() = if (hasPendingHook) Action.SOFT_REBOOT else null
     }
 
     /** Must run off the main thread. Manual visibility never counts as temp-root detection. */
@@ -36,18 +39,19 @@ internal object TempRootHookRecovery {
         val bootId = result.out.firstOrNull()?.trim().orEmpty()
         val confirmed = result.isSuccess && bootId.isNotEmpty()
         if (!confirmed && !allowManual) return Status(bootId = bootId)
+        val panelRequested = SystemUiVolumePanelOption.requested(context)
+        val focusRequested = DisableAudioFocusOption.requested(context)
         Status(
             confirmed = confirmed,
             bootId = bootId,
-            panelPending = SystemUiVolumePanelOption.requested(context) &&
-                !SystemUiVolumePanelOption.available(context),
-            focusPending = DisableAudioFocusOption.requested(context) &&
-                !DisableAudioFocusOption.active(),
+            panelRequested = panelRequested,
+            focusRequested = focusRequested,
+            panelPending = panelRequested && !SystemUiVolumePanelOption.available(context),
+            focusPending = focusRequested && !DisableAudioFocusOption.active(),
         )
     }.getOrDefault(Status())
 
-    /** Persist before dispatch so a soft reboot or process death cannot start a retry loop. */
-    fun reserveAttempt(context: Context, bootId: String): Boolean {
+    private fun reserveAttempt(context: Context, bootId: String): Boolean {
         if (bootId.isBlank()) return false
         val prefs = context.getSharedPreferences(SystemUiVolumePanelOption.PREFERENCES, Context.MODE_PRIVATE)
         synchronized(this) {
@@ -56,131 +60,70 @@ internal object TempRootHookRecovery {
         }
     }
 
-    fun actionFor(status: Status): Action? = HookRecoveryPolicy.actionFor(
-        panelPending = status.panelPending,
-        focusPending = status.focusPending,
-    )?.let { Action.valueOf(it.name) }
+    private fun preferences(context: Context) =
+        context.getSharedPreferences(SystemUiVolumePanelOption.PREFERENCES, Context.MODE_PRIVATE)
 
-    fun shouldAutoRecover(status: Status, showOptions: Boolean, optedIn: Boolean): Boolean =
-        HookRecoveryPolicy.shouldAutoRecover(
-            confirmed = status.confirmed,
-            showOptions = showOptions,
-            optedIn = optedIn,
-            hasPendingHook = status.hasPendingHook,
-        )
+    fun automaticRecoveryEnabled(context: Context): Boolean =
+        preferences(context).getBoolean(AUTOMATIC_RECOVERY, false)
 
-    /** Dispatches only supported manager/platform paths; never falls back to a hard reboot. */
-    fun recover(action: Action): RecoveryResult {
+    /** Called after restoring the requested hooks, including on boot/late-load. */
+    fun recoverAutomatically(context: Context): RecoveryResult? {
+        if (!automaticRecoveryEnabled(context)) return null
+        val status = read(context, allowManual = false)
+        if (!status.confirmed || !automaticRecoveryEnabled(context)) return null
+        val action = status.action ?: return null
+        if (!reserveAttempt(context, status.bootId)) return null
+        return recover(action)
+    }
+
+    fun recoverManually(context: Context, expected: Status): RecoveryResult {
+        val action = expected.action ?: return RecoveryResult.FAILED
+        val latest = read(context, allowManual = preferences(context).getBoolean(MANUAL, false))
+        if (latest.bootId.isBlank()) return RecoveryResult.ROOT_UNAVAILABLE
+        if (latest.bootId != expected.bootId || latest.action != action) return RecoveryResult.FAILED
+        if (latest.confirmed) reserveAttempt(context, latest.bootId)
+        return recover(action)
+    }
+
+    /** Explicit user action for loading a newly scoped System Framework hook. */
+    fun requestSoftRebootForHookActivation(): RecoveryResult = softReboot()
+
+    private fun recover(action: Action): RecoveryResult = when (action) {
+        Action.SOFT_REBOOT -> softReboot()
+    }
+
+    private fun softReboot(): RecoveryResult {
         if (!RootShellImpl.hasRootShell()) return RecoveryResult.ROOT_UNAVAILABLE
-        val command = when (action) {
-            Action.RESTART_SYSTEM_UI -> systemUiRestartCommand()
-            Action.SOFT_REBOOT -> {
-                val plan = softRebootPlan()
-                if (plan.failure != null) return plan.failure
-                plan.command ?: return RecoveryResult.FAILED
-            }
-        }
         return runCatching {
-            val result = Shell.cmd(command).exec()
+            val result = Shell.cmd(softRebootCommand()).exec()
             when {
+                !result.isSuccess -> RecoveryResult.FAILED
                 result.out.any { it.trim() == "LDSP_RECOVERY:STARTED" } -> RecoveryResult.STARTED
                 result.out.any { it.trim() == "LDSP_RECOVERY:UNSUPPORTED" } -> RecoveryResult.UNSUPPORTED
-                result.isSuccess -> RecoveryResult.STARTED
                 else -> RecoveryResult.FAILED
             }
         }.getOrDefault(RecoveryResult.FAILED)
     }
 
-    enum class RecoveryResult { STARTED, ROOT_UNAVAILABLE, UNSUPPORTED, FAILED }
+    enum class RecoveryResult { STARTED, UNSUPPORTED, ROOT_UNAVAILABLE, FAILED }
 
-    private data class CommandPlan(
-        val command: String? = null,
-        val failure: RecoveryResult? = null,
-    )
-
-    private fun systemUiRestartCommand(): String = """
+    /** Requests only the manager's emulated soft reboot. Never falls back to a full reboot. */
+    private fun softRebootCommand(): String = """
         [ "$(id -u)" = 0 ] || exit 1
-        package=com.android.systemui
-        pm_path=$(pm path "${'$'}package" 2>/dev/null | head -n 1 | sed 's/^package://')
-        case "${'$'}pm_path" in /system/*|/system_ext/*|/product/*|/apex/*) ;; *) exit 2;; esac
-        registered=$(pm list packages "${'$'}package" 2>/dev/null | grep -Fx 'package:com.android.systemui')
-        [ "${'$'}registered" = 'package:com.android.systemui' ] || exit 3
-        before=$(pidof com.android.systemui 2>/dev/null)
-        [ -n "${'$'}before" ] || exit 4
-        am force-stop --user current com.android.systemui || exit 4
-        stopped=0
-        i=0
-        while [ "${'$'}i" -lt 10 ]; do
-            after=$(pidof com.android.systemui 2>/dev/null)
-            if [ -z "${'$'}after" ]; then stopped=1; fi
-            if [ -n "${'$'}after" ] && { [ "${'$'}stopped" = 1 ] || [ "${'$'}after" != "${'$'}before" ]; }; then
-                echo LDSP_RECOVERY:STARTED
-                exit 0
-            fi
-            sleep 1
-            i=${'$'}((i + 1))
-        done
-        exit 5
+        ksud=
+        if [ -x /data/adb/ksud ]; then ksud=/data/adb/ksud
+        elif [ -x /data/adb/ksu/bin/ksud ]; then ksud=/data/adb/ksu/bin/ksud
+        elif command -v ksud >/dev/null 2>&1; then ksud=$(command -v ksud)
+        fi
+        if [ -z "${'$'}ksud" ]; then
+            echo LDSP_RECOVERY:UNSUPPORTED
+            exit 0
+        fi
+        if ! "${'$'}ksud" soft-reboot --help >/dev/null 2>&1; then
+            echo LDSP_RECOVERY:UNSUPPORTED
+            exit 0
+        fi
+        (sleep 1; exec "${'$'}ksud" soft-reboot) >/dev/null 2>&1 </dev/null &
+        echo LDSP_RECOVERY:STARTED
     """.trimIndent()
-
-    private fun softRebootPlan(): CommandPlan {
-        val probe = runCatching {
-            Shell.cmd("""
-                [ "$(id -u)" = 0 ] || exit 1
-                if [ -x /data/adb/ksud ]; then echo KSU=/data/adb/ksud
-                elif [ -x /data/adb/ksu/bin/ksud ]; then echo KSU=/data/adb/ksu/bin/ksud
-                else echo KSU=
-                fi
-                echo USERSPACE=$(getprop init.userspace_reboot.is_supported)
-            """.trimIndent()).exec()
-        }.getOrNull() ?: return CommandPlan(failure = RecoveryResult.FAILED)
-        if (!probe.isSuccess) return CommandPlan(failure = RecoveryResult.FAILED)
-
-        val ksud = probe.out.firstOrNull()?.removePrefix("KSU=")?.takeIf { it.isNotBlank() }
-        val userspaceSupported = probe.out.getOrNull(1)?.trim() == "USERSPACE=1"
-        return when (HookRecoveryPolicy.softRebootBackend(
-            apiLevel = android.os.Build.VERSION.SDK_INT,
-            hasKsud = ksud != null,
-            userspaceRebootSupported = userspaceSupported,
-        )) {
-            HookRecoveryPolicy.SoftRebootBackend.KERNELSU -> {
-                val ksudPath = ksud ?: return CommandPlan(failure = RecoveryResult.FAILED)
-                CommandPlan(command = """
-                    [ "$(id -u)" = 0 ] || exit 1
-                    ksud='${ksudPath}'
-                    (sleep 1; exec "${'$'}ksud" soft-reboot) >/dev/null 2>&1 </dev/null &
-                    echo LDSP_RECOVERY:STARTED
-                """.trimIndent())
-            }
-            HookRecoveryPolicy.SoftRebootBackend.ANDROID_USERSPACE -> CommandPlan(command = """
-                [ "$(id -u)" = 0 ] || exit 1
-                (sleep 1; exec svc power reboot userspace) >/dev/null 2>&1 </dev/null &
-                echo LDSP_RECOVERY:STARTED
-            """.trimIndent())
-            HookRecoveryPolicy.SoftRebootBackend.NONE -> CommandPlan(failure = RecoveryResult.UNSUPPORTED)
-        }
-    }
-}
-
-/** Small policy surface kept separate from Android/root command execution for host tests. */
-internal object HookRecoveryPolicy {
-    enum class Action { RESTART_SYSTEM_UI, SOFT_REBOOT }
-
-    fun actionFor(panelPending: Boolean, focusPending: Boolean): Action? = when {
-        focusPending -> Action.SOFT_REBOOT
-        panelPending -> Action.RESTART_SYSTEM_UI
-        else -> null
-    }
-
-    fun shouldAutoRecover(confirmed: Boolean, showOptions: Boolean,
-                          optedIn: Boolean, hasPendingHook: Boolean): Boolean =
-        confirmed && showOptions && optedIn && hasPendingHook
-
-    enum class SoftRebootBackend { KERNELSU, ANDROID_USERSPACE, NONE }
-
-    fun softRebootBackend(apiLevel: Int, hasKsud: Boolean, userspaceRebootSupported: Boolean): SoftRebootBackend = when {
-        hasKsud -> SoftRebootBackend.KERNELSU
-        apiLevel <= 34 && userspaceRebootSupported -> SoftRebootBackend.ANDROID_USERSPACE
-        else -> SoftRebootBackend.NONE
-    }
 }

@@ -22,6 +22,10 @@ public final class ModernHookModule extends XposedModule implements HookBackend 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             AudioCompatibilityHook.install(this, param.getPackageName(), processName, param.getApplicationInfo());
         }
+        // Register the SystemUI hook at the earliest modern lifecycle phase. SystemUI can
+        // restart independently of the app; relying only on onPackageReady left the root
+        // panel bridge displaced when some Vector/API-102 boots missed that later callback.
+        SystemUiVolumePanelHook.install(this, param.getPackageName(), processName);
     }
 
     @Override public void onPackageReady(PackageReadyParam param) {
