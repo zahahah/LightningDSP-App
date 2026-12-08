@@ -70,7 +70,7 @@ class LibraryLoadErrorFragment : Fragment() {
                     }
                     Thread {
                         val recovered = RootShellImpl.cmd(
-                            "sh /data/adb/modules/ainur_jamesdsp/audio-hal-recovery.sh --retry"
+                            "sh /data/adb/modules/ainur_lightningdsp/audio-hal-recovery.sh --retry"
                         )
                         host.runOnUiThread {
                             if (!isAdded) return@runOnUiThread
