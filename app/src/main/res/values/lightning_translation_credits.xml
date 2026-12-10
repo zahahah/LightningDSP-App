@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Add a locale here once the LightningDSP strings have been localized. -->
+    <string-array name="lightningdsp_translation_locales" translatable="false">
+        <item>pt-BR</item>
+        <item>pt-PT</item>
+        <item>es-ES</item>
+        <item>ar</item>
+        <item>bg</item>
+        <item>cs</item>
+        <item>de</item>
+        <item>af</item>
+        <item>az</item>
+        <item>ca</item>
+        <item>da</item>
+        <item>el</item>
+        <item>fa</item>
+        <item>fi</item>
+        <item>fr</item>
+        <item>hi</item>
+        <item>hr</item>
+        <item>hu</item>
+        <item>id</item>
+        <item>it</item>
+        <item>he</item>
+        <item>ko</item>
+        <item>lt</item>
+        <item>lv</item>
+        <item>ms</item>
+        <item>nl</item>
+        <item>no</item>
+        <item>pl</item>
+        <item>ro</item>
+        <item>ru</item>
+        <item>sk</item>
+        <item>sl</item>
+        <item>sv-SE</item>
+        <item>th</item>
+        <item>tr</item>
+        <item>uk</item>
+        <item>vi</item>
+        <item>zh-CN</item>
+        <item>zh-TW</item>
+        <item>ja</item>
+        <item>sr</item>
+    </string-array>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">融合模式继电器停止；重试之前覆盖范围不可用。</string>
+    <string name="fusion_relay_stopped_cleanup">融合模式因不确定的清理而停止；其他 DSP 仍处于隔离状态。</string>
+    <string name="fusion_cleanup_uncertain">融合模式清理不确定；其他 DSP 仍处于隔离状态。</string>
+    <string name="fusion_handoff_unavailable">融合模式不可用；独占切换失败或清理不确定。</string>
+    <string name="fusion_inventory_unavailable">融合模式不可用：清单不完整或应用程序排除项过多。</string>
+    <string name="fusion_stop_requested">请求关闭融合模式；清理工作可能正在等待中。</string>
+    <string name="fusion_rules_update_failed">融合模式规则更新失败；未应用请求的应用程序选择。检查日志。</string>
+    <string name="fusion_start_failed">融合模式失败：%1$s。其他 DSP 可能仍处于隔离状态；检查日志。</string>
+    <string name="fusion_started">融合模式开始。</string>
+    <string name="fusion_updated">融合模式已更新。</string>
+    <string name="fusion_active">融合模式已激活。</string>
+    <string name="fusion_work_profile_excluded">由于应用程序清单不可用，工作配置文件音频被排除。</string>
+    <string name="fusion_system_sounds_excluded">系统声音被排除，因为太多应用程序被关闭。</string>
+    <string name="ldsp_vm_system_volume_change_failed">系统音量更改不可用：%1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">系统音量调节不可用：%1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">模式更改无法排队</string>
+    <string name="ldsp_vm_mode_change_failed">模式更改不可用：%1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">系统音量更改被拒绝</string>
+    <string name="ldsp_vm_start_failed">无法启动卷管理：%1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">等待前一个播放所有者的验证清理</string>
+    <string name="ldsp_vm_playback_connection_failed">播放连接失败：%1$s</string>
+    <string name="ldsp_vm_route_save_failed">无法保留播放所有权；激活被拒绝</string>
+    <string name="ldsp_vm_hide_named_volume">隐藏 %1$s 音量</string>
+    <string name="ldsp_vm_show_named_volume">显示%1$s音量</string>
+</resources>

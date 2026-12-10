@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="filelibrary_preset_write_failed" tools:ignore="MissingTranslation">Unable to write the preset file.</string>
+</resources>

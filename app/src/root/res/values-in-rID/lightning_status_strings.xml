@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Relai Mode Fusi berhenti; cakupan tidak tersedia sampai dicoba lagi.</string>
+    <string name="fusion_relay_stopped_cleanup">Mode Fusion berhenti dengan pembersihan yang tidak pasti; DSP lainnya tetap dipagari.</string>
+    <string name="fusion_cleanup_uncertain">Pembersihan Mode Fusion tidak pasti; DSP lainnya tetap dipagari.</string>
+    <string name="fusion_handoff_unavailable">Mode Fusi tidak tersedia; serah terima eksklusif gagal atau pembersihan tidak pasti.</string>
+    <string name="fusion_inventory_unavailable">Mode Penggabungan tidak tersedia: inventaris tidak lengkap atau terlalu banyak pengecualian aplikasi.</string>
+    <string name="fusion_stop_requested">Mode Fusion dinonaktifkan diminta; pembersihan mungkin tertunda.</string>
+    <string name="fusion_rules_update_failed">Pembaruan aturan Mode Fusion gagal; pilihan aplikasi yang diminta tidak diterapkan. Periksa log.</string>
+    <string name="fusion_start_failed">Mode Penggabungan gagal: %1$s. DSP lain mungkin tetap dipagari; periksa log.</string>
+    <string name="fusion_started">Mode Fusi dimulai.</string>
+    <string name="fusion_updated">Mode Fusi diperbarui.</string>
+    <string name="fusion_active">Mode Fusi aktif.</string>
+    <string name="fusion_work_profile_excluded">Audio profil kerja dikecualikan karena inventaris aplikasi tidak tersedia.</string>
+    <string name="fusion_system_sounds_excluded">Suara sistem dikecualikan karena terlalu banyak aplikasi yang dimatikan.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Perubahan volume sistem tidak tersedia: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Penyesuaian volume sistem tidak tersedia: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Perubahan mode tidak dapat dimasukkan dalam antrean</string>
+    <string name="ldsp_vm_mode_change_failed">Perubahan mode tidak tersedia: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Perubahan volume sistem ditolak</string>
+    <string name="ldsp_vm_start_failed">Tidak dapat memulai manajemen volume: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Menunggu pembersihan terverifikasi dari pemilik pemutaran sebelumnya</string>
+    <string name="ldsp_vm_playback_connection_failed">Koneksi pemutaran gagal: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Tidak dapat mempertahankan kepemilikan pemutaran; aktivasi ditolak</string>
+    <string name="ldsp_vm_hide_named_volume">Sembunyikan volume %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Tampilkan volume %1$s</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Fusion Mode relesi dayandı; yenidən cəhd edənə qədər əhatə dairəsi mövcud deyil.</string>
+    <string name="fusion_relay_stopped_cleanup">Fusion Mode qeyri-müəyyən təmizləmə ilə dayandırıldı; digər DSP hasara alınmışdır.</string>
+    <string name="fusion_cleanup_uncertain">Fusion rejiminin təmizlənməsi qeyri-müəyyəndir; digər DSP hasara alınmışdır.</string>
+    <string name="fusion_handoff_unavailable">Fusion rejimi mövcud deyil; eksklüziv ötürmə uğursuz oldu və ya təmizləmə qeyri-müəyyəndir.</string>
+    <string name="fusion_inventory_unavailable">Fusion rejimi əlçatan deyil: natamam inventar və ya çoxlu tətbiq istisnaları.</string>
+    <string name="fusion_stop_requested">Fusion Mode off tələb olundu; təmizləmə gözlənilə bilər.</string>
+    <string name="fusion_rules_update_failed">Fusion Mode qaydasının yenilənməsi uğursuz oldu; tələb olunan proqram seçimi tətbiq edilmədi. Qeydləri yoxlayın.</string>
+    <string name="fusion_start_failed">Fusion rejimi uğursuz oldu: %1$s. Digər DSP hasarlanmış qala bilər; logları yoxlayın.</string>
+    <string name="fusion_started">Fusion rejimi başladı.</string>
+    <string name="fusion_updated">Fusion rejimi yeniləndi.</string>
+    <string name="fusion_active">Fusion rejimi aktivdir.</string>
+    <string name="fusion_work_profile_excluded">Tətbiq inventarı əlçatan olmadığı üçün iş profilinin audiosu xaric edilib.</string>
+    <string name="fusion_system_sounds_excluded">Həddindən artıq proqram söndürüldüyü üçün sistem səsləri xaric edilir.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Sistem həcmi dəyişikliyi mövcud deyil: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Sistem səs səviyyəsinin tənzimlənməsi mümkün deyil: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Rejim dəyişikliyi növbəyə qoyula bilmədi</string>
+    <string name="ldsp_vm_mode_change_failed">Rejim dəyişikliyi mövcud deyil: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Sistem həcminin dəyişməsi rədd edildi</string>
+    <string name="ldsp_vm_start_failed">Həcmi idarə etməyə başlamaq mümkün deyil: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Əvvəlki oxutma sahibinin təsdiqlənmiş təmizlənməsi gözlənilir</string>
+    <string name="ldsp_vm_playback_connection_failed">Oxutma bağlantısı uğursuz oldu: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Oxutma sahibliyinə davam etmək mümkün deyil; aktivləşdirilməsi rədd edildi</string>
+    <string name="ldsp_vm_hide_named_volume">%1$s həcmini gizlədin</string>
+    <string name="ldsp_vm_show_named_volume">%1$s həcmini göstərin</string>
+</resources>

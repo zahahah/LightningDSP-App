@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Geganti Mod Fusion berhenti; perlindungan tidak tersedia sehingga mencuba semula.</string>
+    <string name="fusion_relay_stopped_cleanup">Mod Gabungan berhenti dengan pembersihan yang tidak menentu; DSP lain kekal berpagar.</string>
+    <string name="fusion_cleanup_uncertain">Pembersihan Mod Fusion tidak pasti; DSP lain kekal berpagar.</string>
+    <string name="fusion_handoff_unavailable">Mod Gabungan tidak tersedia; penyerahan eksklusif gagal atau pembersihan tidak pasti.</string>
+    <string name="fusion_inventory_unavailable">Mod Fusion tidak tersedia: inventori tidak lengkap atau terlalu banyak pengecualian apl.</string>
+    <string name="fusion_stop_requested">Mod Fusion dimatikan diminta; pembersihan mungkin belum selesai.</string>
+    <string name="fusion_rules_update_failed">Kemas kini peraturan Mod Fusion gagal; pemilihan apl yang diminta tidak digunakan. Semak log.</string>
+    <string name="fusion_start_failed">Mod Gabungan gagal: %1$s. DSP lain mungkin kekal berpagar; semak log.</string>
+    <string name="fusion_started">Mod Gabungan bermula.</string>
+    <string name="fusion_updated">Mod Gabungan dikemas kini.</string>
+    <string name="fusion_active">Mod Gabungan aktif.</string>
+    <string name="fusion_work_profile_excluded">Audio profil kerja dikecualikan kerana inventori apl tidak tersedia.</string>
+    <string name="fusion_system_sounds_excluded">Bunyi sistem dikecualikan kerana terlalu banyak apl dimatikan.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Perubahan volum sistem tidak tersedia: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Pelarasan volum sistem tidak tersedia: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Perubahan mod tidak boleh dibariskan</string>
+    <string name="ldsp_vm_mode_change_failed">Perubahan mod tidak tersedia: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Perubahan volum sistem telah ditolak</string>
+    <string name="ldsp_vm_start_failed">Tidak boleh memulakan pengurusan volum: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Menunggu pembersihan disahkan pemilik main balik sebelumnya</string>
+    <string name="ldsp_vm_playback_connection_failed">Sambungan main balik gagal: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Tidak dapat mengekalkan pemilikan main balik; pengaktifan telah ditolak</string>
+    <string name="ldsp_vm_hide_named_volume">Sembunyikan kelantangan %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Tunjukkan volum %1$s</string>
+</resources>

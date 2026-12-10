@@ -22,22 +22,22 @@
     <string name="notification_idle">Processamento de áudio pausado</string>
     <string name="notification_processing_title">Processamento de áudio ativo</string>
     <string name="notification_processing_disabled_title">Processamento de áudio desativado</string>
-    <string name="notification_processing_legacy">Toque para abrir o gerenciador LightningDSP</string>
+    <string name="notification_processing_legacy">Toque para abrir o LightningDSP</string>
     <!-- Permission request notifications -->
-    <string name="notification_request_permission_title">Ação do usuário é necessária para iniciar o LightningDSP</string>
+    <string name="notification_request_permission_title">É preciso uma ação sua para iniciar o LightningDSP</string>
     <string name="notification_request_permission">Toque para conceder permissão de captura e ativar o processamento de áudio do LightningDSP</string>
     <string name="audio_format_process_work_profile_audio">Processar áudio do perfil de trabalho</string>
     <string name="audio_format_process_work_profile_audio_summary">Aplicar DSP aos apps do perfil de trabalho nos modos Session e Fusion. Ativado por padrão quando há um perfil de trabalho.</string>
     <!-- Session control loss notifications -->
-    <string name="session_control_loss_toast">LightningDSP parou devido à perda de controle da sessão de áudio. Por favor, desative outros aplicativos de efeito de áudio.</string>
-    <string name="session_control_loss_notification_title">Processamento de áudio parado. Outro aplicativo está interferindo o LightningDSP.</string>
-    <string name="session_control_loss_notification">Por favor, desative todos os outros aplicativos que fornecem efeitos de áudio globais antes de reativar o LightningDSP.</string>
+    <string name="session_control_loss_toast">O LightningDSP parou porque perdeu o controle da sessão de áudio. Desative outros apps de efeitos de áudio.</string>
+    <string name="session_control_loss_notification_title">O processamento de áudio parou. Outro app está interferindo no LightningDSP.</string>
+    <string name="session_control_loss_notification">Desative todos os outros apps de efeitos de áudio globais antes de reativar o LightningDSP.</string>
     <!-- App compatibility issue notifications -->
-    <string name="session_app_compat_toast">LightningDSP foi interrompido devido a um app de mídia incompatível. Por favor, verifique a notificação para resolver este problema.</string>
-    <string name="session_app_compat_notification_title">Processamento de áudio parado. Outro aplicativo está interferindo o LightningDSP.</string>
+    <string name="session_app_compat_toast">O LightningDSP parou por causa de um app de mídia incompatível. Veja a notificação para resolver o problema.</string>
+    <string name="session_app_compat_notification_title">O processamento de áudio parou. Outro app está interferindo no LightningDSP.</string>
     <string name="session_app_compat_notification">Toque nesta notificação para resolver o problema.</string>
     <!-- Capture permission revoked notifications -->
-    <string name="capture_permission_revoked_toast">O LightningDSP foi interrompido porque a permissão de captura de áudio foi revogada.</string>
+    <string name="capture_permission_revoked_toast">O LightningDSP parou porque a permissão de captura de áudio foi revogada.</string>
     <!-- General purpose -->
     <string name="install">Instalar</string>
     <string name="update">Atualizar</string>
@@ -165,7 +165,7 @@
     <string name="onboarding_back">Voltar</string>
     <string name="onboarding_next">Avançar</string>
     <string name="onboarding_finish">Concluído</string>
-    <string name="onboarding_greeting">Bem-vindo ao LightningDSP!</string>
+    <string name="onboarding_greeting">Boas-vindas ao LightningDSP!</string>
     <string name="onboarding_caption">Este assistente irá ajudá-lo a configurar este app.</string>
     <string name="onboarding_warning">Atualmente, este aplicativo está incompleto e instável. Por favor, note que pode não funcionar em alguns dispositivos como esperado visto que usa APIs Android não projetadas para uso por terceiros.</string>
     <string name="onboarding_fix_permissions_title">Ação do usuário necessária</string>
@@ -187,7 +187,7 @@
     <string name="onboarding_root_shell_fail_title">Sem acesso root</string>
     <string name="onboarding_root_shell_fail">Nenhum acesso root disponível. Por favor, utilize outro método de instalação.</string>
     <string name="onboarding_root_shell_fail_unknown">Falha ao conceder permissão via root. Por favor, use outro método de instalação.</string>
-    <string name="onboarding_root_enhanced_processing_setup_success">Processamento aprimorado está configurado</string>
+    <string name="onboarding_root_enhanced_processing_setup_success">A busca por sessões de mídia foi configurada</string>
     <string name="onboarding_adb_shizuku_title">Configuração do Shizuku</string>
     <string name="onboarding_adb_adb_title">Configuração do ADB</string>
     <string name="onboarding_adb_caption">Este aplicativo requer permissões especiais para descarregar a política de áudio do seu dispositivo. Por favor, siga as instruções abaixo.</string>
@@ -224,21 +224,21 @@
     <string name="onboarding_perm_microphone_title">Permissão de gravação de áudio</string>
     <string name="onboarding_perm_microphone_caption">Necessário para gravar áudio interno. O microfone físico não está ativado.</string>
     <string name="onboarding_perm_notification_title">Permissão de notificação</string>
-    <string name="onboarding_perm_notification_caption">Necessário para receber atualizações de estado importantes e informações sobre o estado de processamento do LightningDSP.</string>
+    <string name="onboarding_perm_notification_caption">Necessária para receber avisos importantes sobre o processamento de áudio do LightningDSP.</string>
     <string name="onboarding_perm_cast_title">Permissão de transmissão/gravação</string>
     <string name="onboarding_perm_cast_caption">Você precisa conceder permissão explícita a este aplicativo para gravar conteúdo de áudio sempre que for iniciado.</string>
     <string name="onboarding_perm_missing_title">Permissões de tempo de execução não concedidas</string>
     <string name="onboarding_perm_missing">Conceda todas as permissões de tempo de execução solicitadas para continuar.\nSe você negou repetidamente as permissões, precisará concedê-las manualmente nas configurações do sistema.</string>
     <string name="onboarding_perm_diag">Permitir o envio de relatórios de diagnóstico</string>
     <string name="onboarding_perm_diag_caption">Este aplicativo envia relatórios de falhas e outros dados de diagnóstico, incluindo informações sobre outros aplicativos ativos, para permitir que eu detecte e resolva problemas de compatibilidade e erros com mais facilidade.</string>
-    <string name="onboarding_finish_header">LightningDSP está configurado!</string>
+    <string name="onboarding_finish_header">O LightningDSP está pronto!</string>
     <string name="onboarding_finish_caption">Se você encontrar algum problema, visite as opções de solução de problemas.</string>
     <string name="limit_session_control_conflict_title">Desative outros aplicativos de efeitos de áudio</string>
     <string name="limit_session_control_conflict">Os aplicativos de efeitos de áudio que usam o efeito de processamento dinâmico integrado do Android interferem neste aplicativo.</string>
     <string name="limit_unsupported_apps_title">Aplicativos de mídia não compatíveis</string>
     <string name="limit_unsupported_apps">Os aplicativos que bloqueiam a captura interna de áudio permanecem sem processamento (por exemplo, Spotify, Google Chrome).</string>
     <string name="limit_hw_accel_title">Problemas de reprodução de áudio acelerados</string>
-    <string name="limit_hw_accel">A reprodução de áudio acelerada por HW (faixas rápidas) às vezes pode causar áudio duplicado ou matar o LightningDSP em algumas circunstâncias. Adicione o reprodutor de música afetado à lista de aplicativos excluídos para evitar que LightningDSP o reencaminhe.</string>
+    <string name="limit_hw_accel">A reprodução de áudio com aceleração de hardware (fast tracks) pode duplicar o som ou interromper o LightningDSP. Adicione o player afetado à lista de apps excluídos para que o LightningDSP não redirecione seu áudio.</string>
     <string name="limit_detect_delay_title">Atraso na detecção da sessão de áudio</string>
     <string name="limit_detect_delay"><![CDATA[Depois que um aplicativo abre uma nova sessão de mídia para reproduzir áudio, você pode ouvir áudio duplicado ou cortado por um período muito curto (cerca de <250ms).]]></string>
     <string name="limit_latency_title">Aumento da latência</string>
@@ -266,18 +266,18 @@
     <string name="audio_format_header">Processamento do áudio</string>
     <string name="audio_format_section_header">Formato de áudio predileto</string>
     <string name="audio_format_processing_header">Opções de processamento de áudio</string>
-    <string name="audio_format_processing_legacy">Modo Legacy</string>
-    <string name="audio_format_processing_legacy_on">Anexar globalmente à sessão 0 (obsoleto)</string>
-    <string name="audio_format_processing_legacy_off">Anexar a cada app individualmente</string>
-    <string name="audio_format_enhanced_processing">Processamento aprimorado</string>
-    <string name="audio_format_enhanced_processing_on">Controle por aplicativo e suporte aprimorado para apps ativados</string>
-    <string name="audio_format_enhanced_processing_off">Processamento aprimorado desativado</string>
-    <string name="audio_format_enhanced_processing_info_title">O que é um processamento aprimorado?</string>
+    <string name="audio_format_processing_legacy">Modo Global</string>
+    <string name="audio_format_processing_legacy_on">Aplicar globalmente à sessão 0</string>
+    <string name="audio_format_processing_legacy_off">Sessões por app (requer suporte do app)</string>
+    <string name="audio_format_enhanced_processing">Busca por sessões de mídia</string>
+    <string name="audio_format_enhanced_processing_on">Busca automaticamente as sessões de áudio dos apps.</string>
+    <string name="audio_format_enhanced_processing_off">Os apps precisam anunciar suas sessões de áudio.</string>
+    <string name="audio_format_enhanced_processing_info_title">Sobre a busca por sessões de mídia</string>
     <string name="audio_format_enhanced_processing_info">Toque para visualizar a documentação</string>
-    <string name="audio_format_enhanced_processing_info_content">Quando o processamento aprimorado está habilitado, você pode excluir determinados aplicativos de serem processados pelo LightningDSP. Use o menu de 3 pontos no canto inferior direito e selecione \'Aplicativos excluídos\' para acessar este recurso.\n\nEnquanto o modo legacy estiver desativado, o LightningDSP depende de aplicativos de mídia para enviar uma transmissão do sistema quando eles iniciarem a reprodução. Essa é uma vantagem sobre o modo legado, pois cada aplicativo tem seu próprio motor de efeito LightningDSP designado a ele, que permite um controle mais refinado. Caso contrário, com o modo legado ativado, todos os aplicativos compartilharão um único motor de processamento, que o Android não recomenda e não deve mais ser usado.\n\nInfelizmente, nem todos os aplicativos de mídia fazem isso corretamente e, portanto, não funcionarão corretamente com o modo antigo desativado. Para resolver este problema, você pode habilitar o processamento melhorado. Em vez de depender de transmissões do sistema de novas sessões de mídia, LightningDSP irá procurar proativamente sessões de mídia por si só e permitir suporte adequado para aplicativos de mídia não cooperativos.</string>
+    <string name="audio_format_enhanced_processing_info_content">Com a busca por sessões de mídia ativada, o LightningDSP procura sessões de reprodução. Você também pode excluir apps do processamento no menu de três pontos no canto inferior direito, em “Apps excluídos”.\n\nQuando o modo Global está desativado, o LightningDSP depende dos avisos que os apps de mídia enviam ao sistema ao iniciar a reprodução. Cada app tem seu próprio mecanismo de efeitos, permitindo um controle mais preciso. O modo Global aplica um único efeito ao mix de saída selecionado pelo Android. Algumas saídas não podem usar esse efeito.\n\nAlguns apps não enviam esses avisos corretamente. A busca por sessões de mídia ajuda o LightningDSP a encontrar essas sessões e melhora a compatibilidade quando o modo Global está desativado.</string>
     <string name="audio_format_media_apps_need_restart">Você precisa reiniciar todos os aplicativos de mídia ativos após alterar esta configuração para retomar o processamento do áudio.</string>
     <string name="audio_format_summary">Codificação de áudio preferida, tamanho de buffer</string>
-    <string name="audio_format_summary_root">Modo Legacy, processamento aprimorado</string>
+    <string name="audio_format_summary_root">Modo Global, busca por sessões de mídia</string>
     <string name="audio_format_encoding">Codificação de áudio</string>
     <string name="audio_format_encoding_int16">PCM integer de 16 bits</string>
     <string name="audio_format_encoding_float">PCM ponto flutuante de 32-bit</string>
@@ -346,7 +346,7 @@
     <string name="translators">Tradutores</string>
     <string name="credits_project_page">Visitar site do projeto no GitHub</string>
     <string name="credits_project_page_summary">Relatar problemas, mantenha-se atualizado e leia o código-fonte</string>
-    <string name="credits_project_play_page">Acesse LightningDSP no Google Play</string>
+    <string name="credits_project_play_page">Visitar o LightningDSP no Google Play</string>
     <string name="credits_project_play_page_summary">Procurar por novas atualizações</string>
     <string name="credits_project_check_update">Verificar se há novas atualizações…</string>
     <string name="credits_project_check_update_summary">Baixar e instalar atualizações se disponível</string>
@@ -477,8 +477,8 @@
     <string name="editor_find_previous_match">Localizar anterior</string>
     <string name="editor_search_keyword">Buscar</string>
     <string name="editor_source_position">%1$d:%2$d</string>
-    <string name="editor_engine_down_title">LightningDSP não está ativo</string>
-    <string name="editor_engine_down">Não é possível executar o script porque o LightningDSP está desativado. Por favor, ative o LightningDSP para executar scripts.</string>
+    <string name="editor_engine_down_title">O LightningDSP não está ativo</string>
+    <string name="editor_engine_down">Não foi possível executar o script porque o LightningDSP está desativado. Ative o LightningDSP para executar scripts.</string>
     <string name="editor_save_prompt_title">Salvar alterações?</string>
     <string name="editor_save_prompt">O script atual tem alterações não salvas. Você deseja salvar as alterações ou descartá-las?</string>
     <string name="editor_script_launched">Script executado</string>
@@ -498,7 +498,7 @@
     <string name="app_compat_retry">Tente novamente</string>
     <string name="app_compat_exclude">Excluir</string>
     <string name="app_compat_title">O processamento de áudio foi suspenso para evitar a duplicação de áudio</string>
-    <string name="app_compat_explanation">O seguinte app não é suportado porque faz com que LightningDSP perca o controle do roteamento de áudio:</string>
+    <string name="app_compat_explanation">O app abaixo não é compatível porque faz o LightningDSP perder o controle do roteamento de áudio:</string>
     <!-- Root: Library load failure -->
     <!-- Enhanced processing -->
     <!-- App list -->
@@ -558,22 +558,83 @@
     <string name="device_profile_manage_copy_select">Selecione perfil para copiar</string>
     <string name="device_profile_manage_paste_select">Selecione perfis para sobrescrever</string>
     <!-- Root version check -->
-    <string name="load_fail_header">Módulo LightningDSP não instalado ou indisponível</string>
-    <string name="load_fail_card_title">Módulo LightningDSP ou efeito de áudio indisponível</string>
-    <string name="load_fail_card">O módulo ou o efeito de áudio do LightningDSP está indisponível. Confira se o módulo está instalado e ativado e tente novamente. O LightningDSP é compatível com Android 14 a 17. Se o módulo já estiver instalado, reporte o problema no GitHub.</string>
+    <string name="load_fail_header">Módulo do LightningDSP não instalado ou indisponível</string>
+    <string name="load_fail_card_title">Módulo ou efeito de áudio do LightningDSP indisponível</string>
+    <string name="load_fail_card">O módulo ou efeito de áudio do LightningDSP está indisponível. Verifique se o módulo está instalado e ativado e tente novamente. O LightningDSP é compatível com Android 14 a 17. Se o módulo já estiver instalado, relate o problema no GitHub.</string>
     <string name="load_fail_root_title">Acesso root não concedido</string>
     <string name="load_fail_root_card_title">O LightningDSP precisa de acesso root</string>
     <string name="load_fail_root_body">Conceda acesso root ao LightningDSP no seu gerenciador de root e feche e reabra o app.</string>
-    <string name="load_fail_root_details">O Fusion Mode só funciona com root. Global e Session também precisam de root e do driver do módulo montado. No KernelSU, é necessário um metamódulo de montagem compatível.</string>
+    <string name="load_fail_root_details">O modo Fusion precisa apenas de root. Os modos Global e Sessão também precisam de root e que o driver do módulo esteja montado. No KernelSU, é necessário um metamódulo de montagem compatível.</string>
     <string name="load_fail_root_retry">Verificar acesso root</string>
     <string name="module_update_title">Atualização do módulo disponível</string>
     <string name="module_update_message">O módulo LightningDSP %1$s está disponível. Abra a página da versão para baixá-lo.</string>
     <string name="module_update_skip">Ignorar esta versão</string>
     <string name="module_update_download">Baixar</string>
     <string name="module_update_no_browser">Não há navegador disponível para abrir a página da versão.</string>
-    <string name="version_mismatch_root">Pacote magisk LightningDSP requer uma atualização</string>
-    <string name="version_mismatch_root_description">O pacote de magisk LightningDSP instalado no seu dispositivo está desatualizado e não é mais suportado por este aplicativo.\n\nPor favor, obtenha o mais recente ZIP do LightningDSP magisk e instale-o via Magisk.\nNote que o pacote magisk pode substituir este app pelo aplicativo oficial LightningDSP\n\nVocê quer visitar o site de download para os pacotes Magisk agora?</string>
-    <string name="version_mismatch_root_toast">Falha ao iniciar. O pacote de magisk LightningDSP instalado é muito antigo e não é mais suportado por este aplicativo.</string>
+    <string name="version_mismatch_root">O módulo LightningDSP do Magisk precisa ser atualizado</string>
+    <string name="version_mismatch_root_description">O módulo LightningDSP instalado pelo Magisk está desatualizado e não é mais compatível com este app.\n\nBaixe o ZIP mais recente do LightningDSP e instale-o pelo Magisk. O módulo pode substituir este app pelo app oficial do LightningDSP.\n\nQuer abrir a página de download do módulo agora?</string>
+    <string name="version_mismatch_root_toast">Não foi possível iniciar. O módulo LightningDSP instalado pelo Magisk é antigo demais para este app.</string>
     <string name="module_update_checks">Buscar atualizações do módulo</string>
     <string name="module_update_checks_summary">Buscar novas versões estáveis do módulo ao abrir o LightningDSP.</string>
+
+    <!-- LightningDSP -->
+    <string name="notification_global_enabled_title">Modo Global ativado</string>
+    <string name="reverb_intensity">Intensidade da reverberação</string>
+    <string name="reverb_intensity_summary" formatted="false">Mistura o áudio original com o efeito de ambiente selecionado. Em 100%, o som fica igual ao da predefinição.</string>
+    <string name="audio_format_processing_modes_header">Modo de processamento</string>
+    <string name="audio_format_coverage_header">Cobertura de áudio</string>
+    <string name="audio_format_compatibility_header">Compatibilidade com apps</string>
+    <string name="audio_format_effect_adjustments_header">Ajustes de efeitos</string>
+    <string name="audio_format_processing_global">Modo Global</string>
+    <string name="audio_format_processing_global_summary">Aplica os efeitos ao mixer padrão do Android. Não permite controlar os efeitos por app.</string>
+    <string name="audio_format_fusion_options_header">Opções do modo Fusion</string>
+    <string name="audio_format_fusion_stability_mode">Aumentar o buffer do Fusion</string>
+    <string name="audio_format_fusion_stability_mode_summary">Permite que o buffer de saída aumente de 30 a 80 ms, o que adiciona atraso. Se houver falhas no áudio, isso pode ajudar a reduzi-las. Reinicie o modo Fusion após alterar esta opção.</string>
+    <string name="audio_format_fusion_media_key_toggle">Botões de mídia do fone no Fusion</string>
+    <string name="audio_format_fusion_media_key_toggle_summary">Direciona os botões de mídia do fone de ouvido para players compatíveis enquanto o modo Fusion está ativo. Reinicie o modo Fusion após alterar esta opção.</string>
+    <string name="audio_format_include_system_sounds">Incluir sons do sistema</string>
+    <string name="audio_format_include_system_sounds_summary">Aplica efeitos a sons de notificações, toques do teclado e outros sons do sistema.</string>
+    <string name="audio_format_processing_session">Modo Sessão</string>
+    <string name="audio_format_processing_session_summary">Aplica efeitos por app e permite controlá-los separadamente. Podem ocorrer algumas falhas no áudio. Também pode consumir mais bateria.</string>
+    <string name="audio_format_all_mixers">Cobrir sessões adicionais</string>
+    <string name="audio_format_all_mixers_summary">Cobre sessões de áudio compatíveis que ainda não são processadas pelo LightningDSP.</string>
+    <string name="audio_format_aaudio_compat">Melhorar a compatibilidade com apps</string>
+    <string name="audio_format_aaudio_compat_summary">Requer selecionar os apps incompatíveis no Vector ou LSPosed.</string>
+    <string name="audio_format_aaudio_compat_restart">Reinicie os apps selecionados para aplicar a alteração. A latência do áudio pode aumentar.</string>
+    <string name="audio_format_aaudio_reuse_session">Reutilizar sessão AAudio</string>
+    <string name="audio_format_aaudio_reuse_session_summary">Reutiliza sessões AAudio para manter os efeitos prontos. Requer que os apps estejam ativados no Vector ou LSPosed.</string>
+    <string name="audio_format_aaudio_reuse_session_restart">Reinicie os apps selecionados para aplicar a alteração.</string>
+    <string name="audio_format_aaudio_compat_failed">Não foi possível atualizar o modo de compatibilidade. Verifique o acesso root.</string>
+    <string name="audio_format_aaudio_compat_unknown">Não foi possível verificar o modo de compatibilidade. Verifique o acesso root e reabra as configurações.</string>
+    <string name="credits_app_implementation">Implementação do app</string>
+    <string name="credits_core_library_implementation">Implementação da biblioteca principal</string>
+    <string name="app_compat_instruction">Veja se é possível desativar a aceleração de hardware ou outra configuração que possa interferir no LightningDSP. Depois, toque em “Tentar novamente”.</string>
+    <string name="load_fail_metamodule_title">Nenhum metamódulo de montagem está ativo</string>
+    <string name="load_fail_metamodule_card_title">Os modos Global e Sessão precisam do driver do módulo</string>
+    <string name="load_fail_metamodule_body">Instale ou ative um metamódulo de montagem compatível com o KernelSU ou volte ao modo Fusion. O Fusion precisa de root, mas não precisa de um metamódulo.</string>
+    <string name="load_fail_use_fusion">Usar o modo Fusion</string>
+    <string name="fusion_first_run_fallback">Usando o modo Fusion porque nenhum metamódulo de montagem está ativo.</string>
+    <string name="load_fail_retry">Tentar novamente</string>
+    <string name="load_fail_root_required">É preciso acesso root para tentar recuperar o áudio.</string>
+    <string name="fusion_root_required">O modo Fusion precisa de acesso root.</string>
+    <string name="load_fail_recovery_failed">A recuperação do áudio não foi concluída. Verifique o status de recuperação do módulo antes de tentar novamente.</string>
+    <string name="load_fail_rootless_card">Esta versão do LightningDSP foi feita para dispositivos com root. Também existe uma alternativa sem root, com algumas limitações. Toque para saber mais.</string>
+    <string name="load_fail_arch_card">Uma biblioteca visível não garante que o efeito foi carregado. Se tentar novamente não resolver, verifique os logs do módulo e o serviço de efeitos de áudio antes de reinstalar.</string>
+    <string name="enhanced_processing_feature_unavailable_content">Este recurso só está disponível quando a busca por sessões de mídia está ativada. Acesse Configurações &gt; Processamento de áudio &gt; Busca por sessões de mídia para liberar este menu.\n\nA busca por sessões de mídia não pode ser usada com o modo Global ativo.</string>
+    <string name="enhanced_processing_missing_perm">A busca por sessões de mídia foi desativada por falta de permissão. Configure-a novamente nas configurações.</string>
+    <string name="revert_confirmation">Quer restaurar os valores padrão da predefinição atual do LightningDSP?</string>
+    <string name="native_control_root_required">O ldsp.control precisa de root. Conceda acesso ao LightningDSP no KernelSU ou Magisk para usar os controles nativos.</string>
+    <string name="lightning_volume_manager_title">Gerenciador de volume do LightningDSP</string>
+    <string name="diagnostic_mode">Ativar modo de diagnóstico</string>
+    <string name="diagnostic_mode_summary">Gera logs para ajudar a investigar problemas.</string>
+    <string name="diagnostic_mode_failed">Não foi possível alterar o modo de diagnóstico. Verifique o acesso root e tente novamente.</string>
+    <string name="diagnostic_mode_unknown">Não foi possível verificar o estado do diagnóstico. Reabra as configurações e tente novamente.</string>
+    <string name="notification_audio_processing_title">Processamento de áudio</string>
+    <string name="notification_fusion_relay_working">Modo Fusion em execução</string>
+    <string name="audio_format_processing_app_mixer">Modo Fusion</string>
+    <string name="audio_format_processing_app_mixer_summary">Redireciona o áudio dos apps por uma rota virtual e aplica os efeitos. Permite controlar os efeitos por app. É o modo mais estável, mas pode adicionar algum atraso. Precisa de root, sem metamódulo de montagem.</string>
+    <string name="output_extra_postgain">Pós-ganho extra</string>
+    <string name="output_extra_postgain_warning">Use com cuidado</string>
+    <string name="device_profile_save_failed">Não foi possível salvar o perfil atual do dispositivo</string>
+    <string name="load_fail_arch_card_title">O módulo já está instalado?</string>
 </resources>

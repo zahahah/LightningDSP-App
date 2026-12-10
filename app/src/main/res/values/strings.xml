@@ -23,8 +23,8 @@
     <string name="action_stop">Stop</string>
     <string name="notification_processing">Active apps: %1$s</string>
     <string name="notification_idle">Audio processing idle</string>
-    <string name="notification_audio_processing_title" translatable="false">Audio Processing</string>
-    <string name="notification_fusion_relay_working" translatable="false">Fusion mode relay working</string>
+    <string name="notification_audio_processing_title">Audio Processing</string>
+    <string name="notification_fusion_relay_working">Fusion mode relay working</string>
     <string name="notification_processing_title">Audio processing active</string>
     <string name="notification_global_enabled_title">Global mode enabled</string>
     <string name="notification_processing_disabled_title">Audio processing disabled</string>
@@ -129,7 +129,7 @@
 
     <string name="reverb_enable">Virtual room effect</string>
     <string name="reverb_intensity">Reverb intensity</string>
-    <string name="reverb_intensity_summary">Blend the original audio with the selected room effect. 100% keeps the preset sound.</string>
+    <string name="reverb_intensity_summary" formatted="false">Blend the original audio with the selected room effect. 100% keeps the preset sound.</string>
     <string name="reverb_room_type">Room type</string>
     <string name="reverb_preset_default">Default</string>
     <string name="reverb_preset_small_hall1">Small hall 1</string>
@@ -310,8 +310,8 @@
     <string name="audio_format_processing_legacy">Global mode</string>
     <string name="audio_format_processing_global">Global Mode</string>
     <string name="audio_format_processing_global_summary">Applies effects to Android\'s default audio mixer. It does not support per-app effect control.</string>
-    <string name="audio_format_processing_app_mixer" translatable="false">Fusion Mode</string>
-    <string name="audio_format_processing_app_mixer_summary" translatable="false">Routes app audio through a virtual relay and applies effects. It lets you control effects per app. It\'s the most stable mode, but may add some delay. Requires root, not a mounting metamodule.</string>
+    <string name="audio_format_processing_app_mixer">Fusion Mode</string>
+    <string name="audio_format_processing_app_mixer_summary">Routes app audio through a virtual relay and applies effects. It lets you control effects per app. It\'s the most stable mode, but may add some delay. Requires root, not a mounting metamodule.</string>
     <string name="audio_format_fusion_options_header">Fusion Mode options</string>
     <string name="audio_format_fusion_stability_mode">Increase Fusion Buffer</string>
     <string name="audio_format_fusion_stability_mode_summary">Lets the output buffer grow from 30 to 80 ms, which adds delay. If audio glitches occur, this may help reduce them. Restart Fusion Mode after changing.</string>
@@ -716,8 +716,8 @@ Tap on \'Tutorial\' below for detailed instructions.</string>
 
 Please press \'Continue\' below to re-do the setup wizard.</string>
     <string name="native_control_root_required">ldsp.control needs root access. Allow LightningDSP in KernelSU or Magisk to use native controls.</string>
-    <string name="output_extra_postgain" translatable="false">Extra Post Gain</string>
-    <string name="output_extra_postgain_warning" translatable="false">Use it cautiously</string>
+    <string name="output_extra_postgain">Extra Post Gain</string>
+    <string name="output_extra_postgain_warning">Use it cautiously</string>
     <string name="lightning_volume_manager_title">LightningDSP Volume Manager</string>
     <string name="module_update_title">Module update available</string>
     <string name="module_update_message">LightningDSP module %1$s is available. Open the release page to download it.</string>
@@ -730,4 +730,5 @@ Please press \'Continue\' below to re-do the setup wizard.</string>
     <string name="diagnostic_mode_summary" tools:ignore="MissingTranslation">Generates logs to help troubleshoot problems.</string>
     <string name="diagnostic_mode_failed" tools:ignore="MissingTranslation">Could not update diagnostic mode. Check root access and try again.</string>
     <string name="diagnostic_mode_unknown" tools:ignore="MissingTranslation">Diagnostic state could not be verified. Reopen settings and try again.</string>
+    <string name="device_profile_save_failed" tools:ignore="MissingTranslation">Unable to save the current device profile</string>
 </resources>

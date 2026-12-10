@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">El relé del modo Fusion se detuvo; la cobertura no está disponible hasta que se vuelva a intentar.</string>
+    <string name="fusion_relay_stopped_cleanup">El modo Fusion se detuvo con una limpieza incierta; Otros DSP permanecen cercados.</string>
+    <string name="fusion_cleanup_uncertain">La limpieza del modo Fusion es incierta; Otros DSP permanecen cercados.</string>
+    <string name="fusion_handoff_unavailable">Modo Fusión no disponible; La transferencia exclusiva falló o la limpieza es incierta.</string>
+    <string name="fusion_inventory_unavailable">Modo Fusion no disponible: inventario incompleto o demasiadas exclusiones de aplicaciones.</string>
+    <string name="fusion_stop_requested">Se solicita el modo Fusion desactivado; la limpieza puede estar pendiente.</string>
+    <string name="fusion_rules_update_failed">Error en la actualización de la regla del modo Fusion; La selección de aplicación solicitada no se aplicó. Verifique los registros.</string>
+    <string name="fusion_start_failed">Error en el modo Fusion: %1$s. Otros DSP pueden permanecer cercados; comprobar registros.</string>
+    <string name="fusion_started">Se inició el modo Fusión.</string>
+    <string name="fusion_updated">Modo Fusión actualizado.</string>
+    <string name="fusion_active">El modo Fusión está activo.</string>
+    <string name="fusion_work_profile_excluded">El audio del perfil de trabajo se excluye porque el inventario de aplicaciones no está disponible.</string>
+    <string name="fusion_system_sounds_excluded">Los sonidos del sistema se excluyen porque hay demasiadas aplicaciones apagadas.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Cambio de volumen del sistema no disponible: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Ajuste de volumen del sistema no disponible: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">El cambio de modo no se pudo poner en cola</string>
+    <string name="ldsp_vm_mode_change_failed">Cambio de modo no disponible: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">El cambio de volumen del sistema fue rechazado</string>
+    <string name="ldsp_vm_start_failed">No se puede iniciar la gestión de volúmenes: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Esperando una limpieza verificada del propietario de la reproducción anterior</string>
+    <string name="ldsp_vm_playback_connection_failed">Error en la conexión de reproducción: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">No se puede conservar la propiedad de la reproducción; la activación fue rechazada</string>
+    <string name="ldsp_vm_hide_named_volume">Ocultar volumen %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Mostrar volumen %1$s</string>
+</resources>

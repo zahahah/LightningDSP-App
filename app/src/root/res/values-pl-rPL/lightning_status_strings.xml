@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Przekaźnik trybu Fusion zatrzymany; zasięg jest niedostępny do czasu ponownej próby.</string>
+    <string name="fusion_relay_stopped_cleanup">Tryb Fusion został zatrzymany z powodu niepewnego czyszczenia; inne DSP pozostają ogrodzone.</string>
+    <string name="fusion_cleanup_uncertain">Czyszczenie w trybie Fusion jest niepewne; inne DSP pozostają ogrodzone.</string>
+    <string name="fusion_handoff_unavailable">Tryb Fuzji niedostępny; wyłączne przekazanie nie powiodło się lub czyszczenie jest niepewne.</string>
+    <string name="fusion_inventory_unavailable">Tryb Fusion niedostępny: niekompletny asortyment lub zbyt wiele wykluczeń aplikacji.</string>
+    <string name="fusion_stop_requested">Zażądano wyłączenia trybu Fusion; sprzątanie może być w toku.</string>
+    <string name="fusion_rules_update_failed">Aktualizacja reguły trybu Fusion nie powiodła się; żądany wybór aplikacji nie został zastosowany. Sprawdź logi.</string>
+    <string name="fusion_start_failed">Tryb fuzji nie powiódł się: %1$s. Inne DSP mogą pozostać ogrodzone; sprawdź logi.</string>
+    <string name="fusion_started">Uruchomiono tryb Fusion.</string>
+    <string name="fusion_updated">Zaktualizowano tryb Fuzji.</string>
+    <string name="fusion_active">Tryb Fuzji jest aktywny.</string>
+    <string name="fusion_work_profile_excluded">Dźwięk w profilu służbowym jest wykluczony, ponieważ spis aplikacji jest niedostępny.</string>
+    <string name="fusion_system_sounds_excluded">Dźwięki systemowe są wykluczone, ponieważ wyłączono zbyt wiele aplikacji.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Zmiana głośności systemu jest niedostępna: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Regulacja głośności systemu niedostępna: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Nie udało się ustawić w kolejce zmiany trybu</string>
+    <string name="ldsp_vm_mode_change_failed">Zmiana trybu niedostępna: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Zmiana głośności systemu została odrzucona</string>
+    <string name="ldsp_vm_start_failed">Nie można rozpocząć zarządzania woluminami: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Oczekiwanie na zweryfikowane oczyszczenie poprzedniego właściciela odtwarzania</string>
+    <string name="ldsp_vm_playback_connection_failed">Połączenie odtwarzania nie powiodło się: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Nie można zachować własności odtwarzania; Odmówiono aktywacji</string>
+    <string name="ldsp_vm_hide_named_volume">Ukryj wolumin %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Pokaż głośność %1$s</string>
+</resources>

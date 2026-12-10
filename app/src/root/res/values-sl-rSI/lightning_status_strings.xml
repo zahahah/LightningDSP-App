@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Rele načina fuzije je ustavljen; pokritost ni na voljo do ponovnega poskusa.</string>
+    <string name="fusion_relay_stopped_cleanup">Fusion Mode je ustavljen z negotovim čiščenjem; ostali DSP ostanejo ograjeni.</string>
+    <string name="fusion_cleanup_uncertain">Čiščenje v načinu Fusion je negotova; ostali DSP ostanejo ograjeni.</string>
+    <string name="fusion_handoff_unavailable">Fusion Mode ni na voljo; izključna predaja ni uspela ali pa čiščenje ni gotovo.</string>
+    <string name="fusion_inventory_unavailable">Fusion Mode ni na voljo: nepopoln inventar ali preveč izključitev aplikacij.</string>
+    <string name="fusion_stop_requested">Zahtevan je izklop načina fuzije; čiščenje morda čaka.</string>
+    <string name="fusion_rules_update_failed">Posodobitev pravila Fusion Mode ni uspela; zahtevana izbira aplikacije ni bila uporabljena. Preverite dnevnike.</string>
+    <string name="fusion_start_failed">Fusion Mode ni uspel: %1$s. Drugi DSP lahko ostanejo ograjeni; preveri dnevnike.</string>
+    <string name="fusion_started">Fusion Mode se je začel.</string>
+    <string name="fusion_updated">Fusion Mode posodobljen.</string>
+    <string name="fusion_active">Fusion Mode je aktiven.</string>
+    <string name="fusion_work_profile_excluded">Zvok delovnega profila je izključen, ker popis aplikacij ni na voljo.</string>
+    <string name="fusion_system_sounds_excluded">Sistemski zvoki so izključeni, ker je izklopljenih preveč aplikacij.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Sprememba glasnosti sistema ni na voljo: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Prilagoditev glasnosti sistema ni na voljo: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Spremembe načina ni bilo mogoče postaviti v čakalno vrsto</string>
+    <string name="ldsp_vm_mode_change_failed">Sprememba načina ni na voljo: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Sprememba glasnosti sistema je bila zavrnjena</string>
+    <string name="ldsp_vm_start_failed">Ni mogoče zagnati upravljanja glasnosti: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Čakanje na preverjeno čiščenje prejšnjega lastnika predvajanja</string>
+    <string name="ldsp_vm_playback_connection_failed">Povezava za predvajanje ni uspela: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Ni mogoče ohraniti lastništva predvajanja; aktivacija je bila zavrnjena</string>
+    <string name="ldsp_vm_hide_named_volume">Skrij glasnost %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Prikaži glasnost %1$s</string>
+</resources>

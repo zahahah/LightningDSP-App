@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Fusionsmodus-Relais angehalten; Die Abdeckung ist bis zum erneuten Versuch nicht verfügbar.</string>
+    <string name="fusion_relay_stopped_cleanup">Der Fusionsmodus wurde mit unsicherer Bereinigung gestoppt; andere DSP bleiben eingezäunt.</string>
+    <string name="fusion_cleanup_uncertain">Die Bereinigung im Fusionsmodus ist ungewiss. andere DSP bleiben eingezäunt.</string>
+    <string name="fusion_handoff_unavailable">Fusionsmodus nicht verfügbar; Die exklusive Übergabe ist fehlgeschlagen oder die Bereinigung ist ungewiss.</string>
+    <string name="fusion_inventory_unavailable">Fusion-Modus nicht verfügbar: unvollständiges Inventar oder zu viele App-Ausschlüsse.</string>
+    <string name="fusion_stop_requested">Fusionsmodus aus angefordert; Die Bereinigung steht möglicherweise noch aus.</string>
+    <string name="fusion_rules_update_failed">Aktualisierung der Fusionsmodus-Regeln fehlgeschlagen; Die angeforderte App-Auswahl wurde nicht angewendet. Protokolle prüfen.</string>
+    <string name="fusion_start_failed">Fusionsmodus fehlgeschlagen: %1$s. Andere DSPs bleiben möglicherweise eingezäunt; Überprüfen Sie die Protokolle.</string>
+    <string name="fusion_started">Der Fusionsmodus wurde gestartet.</string>
+    <string name="fusion_updated">Fusionsmodus aktualisiert.</string>
+    <string name="fusion_active">Der Fusionsmodus ist aktiv.</string>
+    <string name="fusion_work_profile_excluded">Arbeitsprofil-Audio ist ausgeschlossen, da das App-Inventar nicht verfügbar ist.</string>
+    <string name="fusion_system_sounds_excluded">Systemtöne werden ausgeschlossen, da zu viele Apps ausgeschaltet sind.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Änderung der Systemlautstärke nicht verfügbar: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Einstellung der Systemlautstärke nicht verfügbar: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Der Moduswechsel konnte nicht in die Warteschlange gestellt werden</string>
+    <string name="ldsp_vm_mode_change_failed">Moduswechsel nicht verfügbar: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Die Änderung der Systemlautstärke wurde abgelehnt</string>
+    <string name="ldsp_vm_start_failed">Die Volume-Verwaltung kann nicht gestartet werden: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Warten auf die bestätigte Bereinigung des vorherigen Playback-Eigentümers</string>
+    <string name="ldsp_vm_playback_connection_failed">Wiedergabeverbindung fehlgeschlagen: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Das Eigentum an der Wiedergabe kann nicht beibehalten werden; Die Aktivierung wurde abgelehnt</string>
+    <string name="ldsp_vm_hide_named_volume">%1$s-Volume ausblenden</string>
+    <string name="ldsp_vm_show_named_volume">%1$s-Lautstärke anzeigen</string>
+</resources>

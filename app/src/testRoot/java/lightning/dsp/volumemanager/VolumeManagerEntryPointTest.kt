@@ -84,7 +84,9 @@ class VolumeManagerEntryPointTest {
         assertFalse(enable.contains("SystemUiVolumePanelOption"))
 
         val screen = source("root/java/lightning/dsp/volumemanager/ui/LightningVolumeComposeUi.kt")
-        assertTrue(screen.contains("The SystemUI hook is optional."))
+        assertTrue(screen.contains("R.string.ldsp_vm_enable_summary"))
+        val uiLabels = File(app, "src/root/res/values/volume_ui_strings.xml").readText()
+        assertTrue(uiLabels.contains("The SystemUI hook is optional."))
         val labels = File(app, "src/root/res/values/volume_settings_sections.xml").readText()
         assertTrue(labels.contains("Use SystemUI hook to replace the stock volume panel"))
     }

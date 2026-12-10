@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Relé fúzneho režimu zastavené; pokrytie je nedostupné až do opätovného pokusu.</string>
+    <string name="fusion_relay_stopped_cleanup">Režim Fusion sa zastavil s neistým čistením; ostatné DSP zostáva oplotené.</string>
+    <string name="fusion_cleanup_uncertain">Čistenie v režime Fusion je neisté; ostatné DSP zostáva oplotené.</string>
+    <string name="fusion_handoff_unavailable">Fusion Mode nedostupný; výhradné odovzdanie zlyhalo alebo je vyčistenie neisté.</string>
+    <string name="fusion_inventory_unavailable">Režim Fusion nie je k dispozícii: neúplný inventár alebo príliš veľa vylúčení aplikácií.</string>
+    <string name="fusion_stop_requested">Vyžaduje sa vypnutie režimu Fusion Mode; možno čaká na vyčistenie.</string>
+    <string name="fusion_rules_update_failed">Aktualizácia pravidiel režimu Fusion zlyhala; požadovaný výber aplikácie nebol použitý. Skontrolujte denníky.</string>
+    <string name="fusion_start_failed">Režim fúzie zlyhal: %1$s. Ostatné DSP môžu zostať oplotené; skontrolovať denníky.</string>
+    <string name="fusion_started">Režim Fusion sa spustil.</string>
+    <string name="fusion_updated">Režim Fusion bol aktualizovaný.</string>
+    <string name="fusion_active">Režim Fusion je aktívny.</string>
+    <string name="fusion_work_profile_excluded">Zvuk pracovného profilu je vylúčený, pretože inventár aplikácie je nedostupný.</string>
+    <string name="fusion_system_sounds_excluded">Systémové zvuky sú vylúčené, pretože je vypnutých príliš veľa aplikácií.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Zmena hlasitosti systému nie je k dispozícii: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Nastavenie hlasitosti systému nie je k dispozícii: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Zmena režimu sa nedala zaradiť do poradia</string>
+    <string name="ldsp_vm_mode_change_failed">Zmena režimu nie je k dispozícii: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Zmena objemu systému bola odmietnutá</string>
+    <string name="ldsp_vm_start_failed">Nie je možné spustiť správu hlasitosti: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Čaká sa na overené vyčistenie predchádzajúceho vlastníka prehrávania</string>
+    <string name="ldsp_vm_playback_connection_failed">Zlyhalo pripojenie prehrávania: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Nie je možné zachovať vlastníctvo prehrávania; aktivácia bola odmietnutá</string>
+    <string name="ldsp_vm_hide_named_volume">Skryť hlasitosť %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Zobraziť hlasitosť %1$s</string>
+</resources>

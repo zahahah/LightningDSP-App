@@ -54,8 +54,8 @@ internal class FusionModeModeController(
             executor.execute {
                 if (requested && !supervisor.isActive()) {
                     running = false
-                    status(if (clean) "Fusion Mode relay stopped; coverage is unavailable until retry."
-                        else "Fusion Mode stopped with uncertain cleanup; other DSP remains fenced.")
+                    status(if (clean) app.getString(R.string.fusion_relay_stopped)
+                        else app.getString(R.string.fusion_relay_stopped_cleanup))
                 }
             }
         }
@@ -99,16 +99,16 @@ internal class FusionModeModeController(
             selected = emptySet()
             if (!requested) { runCatching { standbyLease?.close() }; standbyLease = null }
             if (supervisor.hasOwner()) {
-                status("Fusion Mode cleanup is uncertain; other DSP remains fenced.")
+                status(app.getString(R.string.fusion_cleanup_uncertain))
                 return
             }
             if (requested && standbyLease == null) standbyLease = runCatching(acquireExclusive).getOrNull()
             if (requested) {
                 Timber.w("Fusion Mode unavailable: incomplete inventory or too many UID exclusions")
                 status(if (standbyLease == null)
-                    "Fusion Mode unavailable; exclusive handoff failed or cleanup is uncertain."
-                else "Fusion Mode unavailable: incomplete inventory or too many app exclusions.")
-            } else status("Fusion Mode off requested; cleanup may be pending.")
+                    app.getString(R.string.fusion_handoff_unavailable)
+                else app.getString(R.string.fusion_inventory_unavailable))
+            } else status(app.getString(R.string.fusion_stop_requested))
             return
         }
         if (running && !renew && selected == next && selectedSystemSounds == nextSystemSounds &&
@@ -128,7 +128,7 @@ internal class FusionModeModeController(
             } else {
                 running = false
                 Timber.w("Fusion Mode rule update failed: %s", supervisor.lastFailureReason)
-                status("Fusion Mode rule update failed; requested app selection was not applied. Check logs.")
+                status(app.getString(R.string.fusion_rules_update_failed))
             }
             return
         }
@@ -147,7 +147,7 @@ internal class FusionModeModeController(
             if (!running) {
                 val reason = supervisor.lastFailureReason ?: "an existing relay or exclusive owner is still active"
                 Timber.w("Fusion Mode startup failed: %s; original route is not claimed", reason)
-                status("Fusion Mode failed: $reason. Other DSP may remain fenced; check logs.")
+                status(app.getString(R.string.fusion_start_failed, reason))
             } else status(activeStatus(systemSoundFallback, requested && panel.getBoolean("process_work_profile_audio", true) && !nextWorkProfileIncluded,
                 started = true))
         }
@@ -156,16 +156,16 @@ internal class FusionModeModeController(
     private fun activeStatus(systemSoundFallback: Boolean, workProfileFallback: Boolean,
         updated: Boolean = false, started: Boolean = false): String {
         val prefix = when {
-            started -> "Fusion Mode started"
-            updated -> "Fusion Mode updated"
-            else -> "Fusion Mode is active"
+            started -> app.getString(R.string.fusion_started)
+            updated -> app.getString(R.string.fusion_updated)
+            else -> app.getString(R.string.fusion_active)
         }
         val limitations = buildList {
-            if (workProfileFallback) add("work-profile audio is excluded because its app inventory is unavailable")
-            if (systemSoundFallback) add("system sounds are excluded because too many apps are turned off")
+            if (workProfileFallback) add(app.getString(R.string.fusion_work_profile_excluded))
+            if (systemSoundFallback) add(app.getString(R.string.fusion_system_sounds_excluded))
         }
         return if (limitations.isEmpty()) app.getString(R.string.notification_fusion_relay_working)
-        else "$prefix, but ${limitations.joinToString(" and ")}."
+        else (listOf(prefix) + limitations).joinToString(" ")
     }
 
     override fun close() {

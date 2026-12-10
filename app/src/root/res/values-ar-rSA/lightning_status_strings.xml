@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">توقف تتابع وضع الانصهار؛ التغطية غير متاحة حتى إعادة المحاولة.</string>
+    <string name="fusion_relay_stopped_cleanup">توقف وضع Fusion بسبب عملية التنظيف غير المؤكدة؛ لا يزال DSP الآخر مسيجًا.</string>
+    <string name="fusion_cleanup_uncertain">تنظيف وضع Fusion غير مؤكد؛ لا يزال DSP الآخر مسيجًا.</string>
+    <string name="fusion_handoff_unavailable">وضع الانصهار غير متاح؛ فشلت عملية التسليم الحصرية أو أن عملية التنظيف غير مؤكدة.</string>
+    <string name="fusion_inventory_unavailable">وضع Fusion غير متاح: المخزون غير مكتمل أو هناك عدد كبير جدًا من استثناءات التطبيقات.</string>
+    <string name="fusion_stop_requested">تم إيقاف وضع Fusion Mode؛ قد تكون عملية التنظيف معلقة.</string>
+    <string name="fusion_rules_update_failed">فشل تحديث قاعدة وضع Fusion؛ لم يتم تطبيق اختيار التطبيق المطلوب. تحقق من السجلات.</string>
+    <string name="fusion_start_failed">فشل وضع الانصهار: %1$s. قد يظل مقدمو الخدمات الآخرون مسيجين؛ التحقق من السجلات.</string>
+    <string name="fusion_started">بدأ وضع الانصهار.</string>
+    <string name="fusion_updated">تم تحديث وضع الانصهار.</string>
+    <string name="fusion_active">وضع الانصهار نشط.</string>
+    <string name="fusion_work_profile_excluded">تم استبعاد الصوت الخاص بالملف الشخصي للعمل نظرًا لعدم توفر مخزون التطبيق.</string>
+    <string name="fusion_system_sounds_excluded">يتم استبعاد أصوات النظام بسبب إيقاف تشغيل عدد كبير جدًا من التطبيقات.</string>
+    <string name="ldsp_vm_system_volume_change_failed">تغيير حجم النظام غير متاح: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">تعديل حجم النظام غير متاح: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">لا يمكن وضع تغيير الوضع في قائمة الانتظار</string>
+    <string name="ldsp_vm_mode_change_failed">تغيير الوضع غير متاح: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">تم رفض تغيير حجم النظام</string>
+    <string name="ldsp_vm_start_failed">لا يمكن بدء إدارة وحدة التخزين: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">في انتظار التنظيف الذي تم التحقق منه لمالك التشغيل السابق</string>
+    <string name="ldsp_vm_playback_connection_failed">فشل اتصال التشغيل: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">لا يمكن الاستمرار في ملكية التشغيل؛ تم رفض التنشيط</string>
+    <string name="ldsp_vm_hide_named_volume">إخفاء حجم %1$s</string>
+    <string name="ldsp_vm_show_named_volume">إظهار حجم %1$s</string>
+</resources>

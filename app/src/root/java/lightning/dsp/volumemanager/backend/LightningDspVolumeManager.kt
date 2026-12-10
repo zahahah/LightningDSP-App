@@ -21,6 +21,7 @@ import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import lightning.dsp.volumemanager.ui.LightningVolumeOverlay
 import lightning.dsp.MainApplication
+import lightning.dsp.R
 import lightning.dsp.service.NotificationListenerComponentLifecycle
 import me.timschneeberger.rootlessjamesdsp.service.NotificationListenerService
 import lightning.dsp.utils.Constants
@@ -371,7 +372,7 @@ object LightningDspVolumeManager {
             ContextCompat.startForegroundService(context, Intent(context, LightningDspVolumeService::class.java))
         } catch (exception: Exception) {
             worker.execute {
-                error = "Cannot start volume management: ${exception.javaClass.simpleName}"
+                error = context.getString(R.string.ldsp_vm_start_failed, exception.javaClass.simpleName)
                 publish()
             }
         }
@@ -529,7 +530,7 @@ object LightningDspVolumeManager {
             worker.execute { publish() }
             true
         } catch (exception: Exception) {
-            systemVolumeError = "System volume change unavailable: ${exception.javaClass.simpleName}"
+            systemVolumeError = context.getString(R.string.ldsp_vm_system_volume_change_failed, exception.javaClass.simpleName)
             worker.execute { publish() }
             false
         }
@@ -551,7 +552,7 @@ object LightningDspVolumeManager {
             worker.execute { publish() }
             true
         } catch (exception: Exception) {
-            systemVolumeError = "System volume adjustment unavailable: ${exception.javaClass.simpleName}"
+            systemVolumeError = context.getString(R.string.ldsp_vm_system_volume_adjust_failed, exception.javaClass.simpleName)
             worker.execute { publish() }
             false
         }
@@ -582,7 +583,7 @@ object LightningDspVolumeManager {
         if (activeSession?.sideEffectsAuthorized == true) {
             val queued = activeSession.offerVolumeOperation(operation)
             if (!queued) {
-                systemVolumeError = "Mode change could not be queued"
+                systemVolumeError = context.getString(R.string.ldsp_vm_mode_queue_failed)
                 worker.execute { publish() }
             }
             return queued
@@ -593,7 +594,7 @@ object LightningDspVolumeManager {
             worker.execute { publish() }
             true
         } catch (exception: Exception) {
-            systemVolumeError = "Mode change unavailable: ${exception.message ?: exception.javaClass.simpleName}"
+            systemVolumeError = context.getString(R.string.ldsp_vm_mode_change_failed, exception.message ?: exception.javaClass.simpleName)
             worker.execute { publish() }
             false
         }
@@ -606,7 +607,7 @@ object LightningDspVolumeManager {
         if (operationId <= 0L) return
         systemVolumeOperationId = operationId
         systemVolumeError = if (response.optBoolean("ok")) null else
-            response.optString("volume_operation_error").ifEmpty { "System volume change was rejected" }
+            response.optString("volume_operation_error").ifEmpty { context.getString(R.string.ldsp_vm_system_volume_rejected) }
         publish()
     }
 
@@ -615,7 +616,7 @@ object LightningDspVolumeManager {
             val application = applications.find { identityKey(it) == packageName } ?: return@execute
             // Android player ownership is UID-scoped. Do not guess between shared-UID apps.
             if (name in setOf("volume", "muted", "pan") && uidCounts[application.uid] != 1) {
-                error = "Per-app control is unavailable for packages sharing an Android UID"
+                error = context.getString(R.string.ldsp_vm_shared_uid)
                 publish()
                 return@execute
             }
@@ -645,7 +646,7 @@ object LightningDspVolumeManager {
             serviceOwner = owner
             if (!isEnabled) return@execute
             if (cleanupUncertain && !recoverCleanup()) {
-                error = "Waiting for verified cleanup of the previous playback owner"
+                error = context.getString(R.string.ldsp_vm_waiting_for_route_cleanup)
                 scheduleCleanupRecovery()
                 publish()
                 return@execute
@@ -677,7 +678,7 @@ object LightningDspVolumeManager {
                                 cleanupUncertain = !cleanupLedger.confirmLiveCleanup()
                             } else recoverCleanup()
                             if (cleanupUncertain) {
-                                error = "Waiting for verified cleanup of the previous playback owner"
+                                error = context.getString(R.string.ldsp_vm_waiting_for_route_cleanup)
                                 scheduleCleanupRecovery()
                             } else runCatching { receipt.delete() }
                             generation++
@@ -694,7 +695,7 @@ object LightningDspVolumeManager {
                     }
                 }, onWriteFailure = { failure -> worker.execute {
                     if (process === child) {
-                        error = "Playback connection failed: ${failure.javaClass.simpleName}"
+                        error = context.getString(R.string.ldsp_vm_playback_connection_failed, failure.javaClass.simpleName)
                         closeProcess(); publish()
                     }
                 } })
@@ -720,7 +721,7 @@ object LightningDspVolumeManager {
                                         // Record possible side effects durably before permitting any.
                                         // A dead app cannot run its exit callback to write this later.
                                         if (!cleanupLedger.authorize(nonce)) {
-                                            error = "Cannot persist playback ownership; activation was refused"
+                                            error = context.getString(R.string.ldsp_vm_route_save_failed)
                                             closeProcess(); publish(); return@execute
                                         }
                                         session?.authorizeSideEffects()

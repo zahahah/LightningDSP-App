@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Fusion Mode-relais gestopt; dekking is pas beschikbaar als u het opnieuw probeert.</string>
+    <string name="fusion_relay_stopped_cleanup">Fusion-modus gestopt met onzekere opruiming; andere DSP blijft omheind.</string>
+    <string name="fusion_cleanup_uncertain">Het opschonen van de Fusion-modus is onzeker; andere DSP blijft omheind.</string>
+    <string name="fusion_handoff_unavailable">Fusion-modus niet beschikbaar; exclusieve overdracht mislukt of opschonen is onzeker.</string>
+    <string name="fusion_inventory_unavailable">Fusion-modus niet beschikbaar: onvolledige inventaris of te veel app-uitsluitingen.</string>
+    <string name="fusion_stop_requested">Fusion-modus uit gevraagd; Het opruimen kan nog wachten.</string>
+    <string name="fusion_rules_update_failed">Update van regels voor Fusion-modus mislukt; de gevraagde app-selectie is niet toegepast. Controleer logboeken.</string>
+    <string name="fusion_start_failed">Fusion-modus mislukt: %1$s. Andere DSP kunnen afgeschermd blijven; controleer logboeken.</string>
+    <string name="fusion_started">Fusion-modus gestart.</string>
+    <string name="fusion_updated">Fusion-modus bijgewerkt.</string>
+    <string name="fusion_active">Fusion-modus is actief.</string>
+    <string name="fusion_work_profile_excluded">Audio van werkprofielen is uitgesloten omdat de app-inventaris niet beschikbaar is.</string>
+    <string name="fusion_system_sounds_excluded">Systeemgeluiden worden uitgesloten omdat er te veel apps zijn uitgeschakeld.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Systeemvolumewijziging niet beschikbaar: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Systeemvolumeaanpassing niet beschikbaar: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Moduswijziging kan niet in de wachtrij worden geplaatst</string>
+    <string name="ldsp_vm_mode_change_failed">Moduswijziging niet beschikbaar: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Wijziging van systeemvolume is afgewezen</string>
+    <string name="ldsp_vm_start_failed">Kan volumebeheer niet starten: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Wachten op geverifieerde opschoning van de vorige afspeeleigenaar</string>
+    <string name="ldsp_vm_playback_connection_failed">Afspeelverbinding mislukt: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Kan het eigendom van het afspelen niet behouden; activering werd geweigerd</string>
+    <string name="ldsp_vm_hide_named_volume">%1$s-volume verbergen</string>
+    <string name="ldsp_vm_show_named_volume">Toon %1$s-volume</string>
+</resources>

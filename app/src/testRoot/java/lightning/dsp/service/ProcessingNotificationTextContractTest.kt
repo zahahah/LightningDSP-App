@@ -32,8 +32,8 @@ class ProcessingNotificationTextContractTest {
         assertEquals(1, Regex("R.string.notification_fusion_relay_working").findAll(controller).count())
         assertTrue(controller.contains("running = supervisor.start()"))
         assertTrue(controller.contains("if (supervisor.updateRules(next, nextSystemSounds, nextUsers))"))
-        assertTrue(controller.contains("Fusion Mode failed: $"))
-        assertTrue(controller.contains("system sounds are excluded"))
-        assertTrue(controller.contains("Fusion Mode relay stopped; coverage is unavailable until retry."))
+        assertTrue(controller.contains("R.string.fusion_start_failed, reason"))
+        assertTrue(controller.contains("R.string.fusion_system_sounds_excluded"))
+        assertTrue(controller.contains("R.string.fusion_relay_stopped"))
     }
 }

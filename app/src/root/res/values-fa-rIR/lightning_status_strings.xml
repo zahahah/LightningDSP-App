@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">رله حالت فیوژن متوقف شد. پوشش تا زمانی که دوباره امتحان کنید در دسترس نیست.</string>
+    <string name="fusion_relay_stopped_cleanup">حالت فیوژن با پاکسازی نامشخص متوقف شد. سایر DSPها حصارکشی شده است.</string>
+    <string name="fusion_cleanup_uncertain">پاکسازی حالت فیوژن نامشخص است. سایر DSPها حصارکشی شده است.</string>
+    <string name="fusion_handoff_unavailable">حالت فیوژن در دسترس نیست. انتقال انحصاری انجام نشد یا پاکسازی نامشخص است.</string>
+    <string name="fusion_inventory_unavailable">Fusion Mode در دسترس نیست: موجودی ناقص یا حذف برنامه های زیاد.</string>
+    <string name="fusion_stop_requested">حالت فیوژن خاموش درخواست شد. ممکن است پاکسازی در انتظار باشد.</string>
+    <string name="fusion_rules_update_failed">به‌روزرسانی قانون حالت فیوژن ناموفق بود. انتخاب برنامه درخواستی اعمال نشد. سیاهههای مربوط را بررسی کنید.</string>
+    <string name="fusion_start_failed">حالت فیوژن ناموفق بود: %1$s. سایر DSPها ممکن است محصور باقی بمانند. بررسی سیاهههای مربوط</string>
+    <string name="fusion_started">حالت فیوژن شروع شد.</string>
+    <string name="fusion_updated">حالت فیوژن به روز شد.</string>
+    <string name="fusion_active">حالت فیوژن فعال است.</string>
+    <string name="fusion_work_profile_excluded">صدای نمایه کاری مستثنی است زیرا موجودی برنامه در دسترس نیست.</string>
+    <string name="fusion_system_sounds_excluded">صداهای سیستم حذف می شوند زیرا تعداد زیادی از برنامه ها خاموش هستند.</string>
+    <string name="ldsp_vm_system_volume_change_failed">تغییر حجم سیستم در دسترس نیست: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">تنظیم صدای سیستم در دسترس نیست: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">تغییر حالت نمی تواند در صف قرار گیرد</string>
+    <string name="ldsp_vm_mode_change_failed">تغییر حالت در دسترس نیست: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">تغییر حجم سیستم رد شد</string>
+    <string name="ldsp_vm_start_failed">نمی توان مدیریت حجم را شروع کرد: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">در انتظار پاکسازی تأیید شده مالک پخش قبلی</string>
+    <string name="ldsp_vm_playback_connection_failed">اتصال پخش انجام نشد: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">نمی توان مالکیت پخش را ادامه داد. فعال سازی رد شد</string>
+    <string name="ldsp_vm_hide_named_volume">مخفی کردن حجم %1$s</string>
+    <string name="ldsp_vm_show_named_volume">نمایش حجم %1$s</string>
+</resources>

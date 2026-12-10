@@ -45,7 +45,7 @@ class FusionModeWorkProfileTest {
         assertTrue(inventory.contains("ProcessBuilder(\"su\", \"-c\", \"cmd package list packages -U --user \$userId\")"))
         assertTrue(inventory.contains("val users = if (workIncluded) workInventory!!.userIds + currentUser else setOf(currentUser)"))
         assertTrue(inventory.contains("workProfileIncluded: Boolean"))
-        assertTrue(controller.contains("work-profile audio is excluded because its app inventory is unavailable"))
+        assertTrue(controller.contains("R.string.fusion_work_profile_excluded"))
         assertTrue(controller.contains("nextWorkProfileIncluded"))
     }
 }

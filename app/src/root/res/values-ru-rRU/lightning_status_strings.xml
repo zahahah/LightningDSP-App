@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Реле режима Fusion остановлено; покрытие недоступно до повторной попытки.</string>
+    <string name="fusion_relay_stopped_cleanup">Режим Fusion остановился из-за неопределенной очистки; другой DSP остается огороженным.</string>
+    <string name="fusion_cleanup_uncertain">Очистка в режиме Fusion неопределенна; другой DSP остается огороженным.</string>
+    <string name="fusion_handoff_unavailable">Режим Fusion недоступен; эксклюзивная передача обслуживания не удалась или очистка не определена.</string>
+    <string name="fusion_inventory_unavailable">Режим Fusion недоступен: инвентарь неполный или слишком много исключенных приложений.</string>
+    <string name="fusion_stop_requested">Запрошено отключение режима Fusion; возможно, предстоит очистка.</string>
+    <string name="fusion_rules_update_failed">Не удалось обновить правило режима Fusion; запрошенный выбор приложения не был применен. Проверьте журналы.</string>
+    <string name="fusion_start_failed">Ошибка режима Fusion: %1$s. Другие DSP могут оставаться огороженными; проверьте журналы.</string>
+    <string name="fusion_started">Режим Fusion запустился.</string>
+    <string name="fusion_updated">Обновлен режим Fusion.</string>
+    <string name="fusion_active">Режим Fusion активен.</string>
+    <string name="fusion_work_profile_excluded">Звук рабочего профиля исключен, поскольку инвентарь приложений недоступен.</string>
+    <string name="fusion_system_sounds_excluded">Системные звуки исключены, поскольку отключено слишком много приложений.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Изменение громкости системы недоступно: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Регулировка громкости системы недоступна: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Смена режима не может быть поставлена ​​в очередь</string>
+    <string name="ldsp_vm_mode_change_failed">Смена режима недоступна: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Изменение громкости системы отклонено</string>
+    <string name="ldsp_vm_start_failed">Невозможно запустить управление томами: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Ожидание подтвержденной очистки от предыдущего владельца воспроизведения</string>
+    <string name="ldsp_vm_playback_connection_failed">Не удалось подключиться к воспроизведению: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Невозможно сохранить право собственности на воспроизведение; в активации было отказано</string>
+    <string name="ldsp_vm_hide_named_volume">Скрыть том %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Показать объем %1$s</string>
+</resources>

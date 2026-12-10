@@ -96,7 +96,7 @@ class FileLibraryDialogFragment : ListPreferenceDialogFragmentCompat(), TargetFr
                                         requireContext().toast(getString(R.string.filelibrary_preset_created, file.nameWithoutExtension))
                                     else
                                         requireContext().showAlert(getString(R.string.filelibrary_preset_save_failed),
-                                            preset.lastSaveError ?: "Unable to write the preset file.")
+                                            preset.lastSaveError ?: getString(R.string.filelibrary_preset_write_failed))
 
                                     refresh()
                                 }
@@ -172,7 +172,7 @@ class FileLibraryDialogFragment : ListPreferenceDialogFragmentCompat(), TargetFr
                                 requireContext().toast(getString(R.string.filelibrary_preset_overwritten, name))
                             else
                                 requireContext().showAlert(getString(R.string.filelibrary_preset_save_failed),
-                                    preset.lastSaveError ?: "Unable to write the preset file.")
+                                    preset.lastSaveError ?: getString(R.string.filelibrary_preset_write_failed))
                         }
                         refresh()
                     }

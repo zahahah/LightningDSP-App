@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="fusion_relay_stopped" tools:ignore="MissingTranslation">Fusion Mode relay stopped; coverage is unavailable until retry.</string>
+    <string name="fusion_relay_stopped_cleanup" tools:ignore="MissingTranslation">Fusion Mode stopped with uncertain cleanup; other DSP remains fenced.</string>
+    <string name="fusion_cleanup_uncertain" tools:ignore="MissingTranslation">Fusion Mode cleanup is uncertain; other DSP remains fenced.</string>
+    <string name="fusion_handoff_unavailable" tools:ignore="MissingTranslation">Fusion Mode unavailable; exclusive handoff failed or cleanup is uncertain.</string>
+    <string name="fusion_inventory_unavailable" tools:ignore="MissingTranslation">Fusion Mode unavailable: incomplete inventory or too many app exclusions.</string>
+    <string name="fusion_stop_requested" tools:ignore="MissingTranslation">Fusion Mode off requested; cleanup may be pending.</string>
+    <string name="fusion_rules_update_failed" tools:ignore="MissingTranslation">Fusion Mode rule update failed; requested app selection was not applied. Check logs.</string>
+    <string name="fusion_start_failed" tools:ignore="MissingTranslation">Fusion Mode failed: %1$s. Other DSP may remain fenced; check logs.</string>
+    <string name="fusion_started" tools:ignore="MissingTranslation">Fusion Mode started.</string>
+    <string name="fusion_updated" tools:ignore="MissingTranslation">Fusion Mode updated.</string>
+    <string name="fusion_active" tools:ignore="MissingTranslation">Fusion Mode is active.</string>
+    <string name="fusion_work_profile_excluded" tools:ignore="MissingTranslation">Work-profile audio is excluded because the app inventory is unavailable.</string>
+    <string name="fusion_system_sounds_excluded" tools:ignore="MissingTranslation">System sounds are excluded because too many apps are turned off.</string>
+    <string name="ldsp_vm_system_volume_change_failed" tools:ignore="MissingTranslation">System volume change unavailable: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed" tools:ignore="MissingTranslation">System volume adjustment unavailable: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed" tools:ignore="MissingTranslation">Mode change could not be queued</string>
+    <string name="ldsp_vm_mode_change_failed" tools:ignore="MissingTranslation">Mode change unavailable: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected" tools:ignore="MissingTranslation">System volume change was rejected</string>
+    <string name="ldsp_vm_start_failed" tools:ignore="MissingTranslation">Cannot start volume management: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup" tools:ignore="MissingTranslation">Waiting for verified cleanup of the previous playback owner</string>
+    <string name="ldsp_vm_playback_connection_failed" tools:ignore="MissingTranslation">Playback connection failed: %1$s</string>
+    <string name="ldsp_vm_route_save_failed" tools:ignore="MissingTranslation">Cannot persist playback ownership; activation was refused</string>
+    <string name="ldsp_vm_hide_named_volume" tools:ignore="MissingTranslation">Hide %1$s volume</string>
+    <string name="ldsp_vm_show_named_volume" tools:ignore="MissingTranslation">Show %1$s volume</string>
+</resources>

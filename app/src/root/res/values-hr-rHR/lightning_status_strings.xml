@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Relej načina rada fuzije zaustavljen; pokrivenost je nedostupna do ponovnog pokušaja.</string>
+    <string name="fusion_relay_stopped_cleanup">Fusion Mode zaustavljen s neizvjesnim čišćenjem; drugi DSP ostaje ograđen.</string>
+    <string name="fusion_cleanup_uncertain">Čišćenje Fusion Mode je neizvjesno; drugi DSP ostaje ograđen.</string>
+    <string name="fusion_handoff_unavailable">Način fuzije nije dostupan; isključivi prijenos nije uspio ili je čišćenje neizvjesno.</string>
+    <string name="fusion_inventory_unavailable">Način fuzije nije dostupan: nepotpun inventar ili previše izuzimanja aplikacija.</string>
+    <string name="fusion_stop_requested">Zatraženo isključivanje načina fuzije; čišćenje je možda na čekanju.</string>
+    <string name="fusion_rules_update_failed">Ažuriranje pravila Fusion Mode nije uspjelo; traženi odabir aplikacije nije primijenjen. Provjerite zapise.</string>
+    <string name="fusion_start_failed">Fusion Mode nije uspio: %1$s. Drugi DSP mogu ostati ograđeni; provjerite zapisnike.</string>
+    <string name="fusion_started">Pokrenut je način rada Fusion.</string>
+    <string name="fusion_updated">Ažuriran način fuzije.</string>
+    <string name="fusion_active">Fusion Mode je aktivan.</string>
+    <string name="fusion_work_profile_excluded">Zvuk radnog profila isključen je jer inventar aplikacije nije dostupan.</string>
+    <string name="fusion_system_sounds_excluded">Zvukovi sustava isključeni su jer je previše aplikacija isključeno.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Promjena glasnoće sustava nije dostupna: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Podešavanje glasnoće sustava nije dostupno: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Promjena načina nije se mogla staviti u red čekanja</string>
+    <string name="ldsp_vm_mode_change_failed">Promjena načina rada nije dostupna: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Promjena glasnoće sustava je odbijena</string>
+    <string name="ldsp_vm_start_failed">Nije moguće pokrenuti upravljanje glasnoćom: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Čeka se potvrđeno čišćenje prethodnog vlasnika reprodukcije</string>
+    <string name="ldsp_vm_playback_connection_failed">Veza za reprodukciju nije uspjela: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Nije moguće zadržati vlasništvo nad reprodukcijom; aktivacija je odbijena</string>
+    <string name="ldsp_vm_hide_named_volume">Sakrij glasnoću %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Prikaži volumen %1$s</string>
+</resources>

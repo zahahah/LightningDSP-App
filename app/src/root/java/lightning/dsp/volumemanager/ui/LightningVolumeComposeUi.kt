@@ -372,13 +372,13 @@ internal fun LightningVolumeManagerScreen(
                     },
                     navigationIcon = {
                         if (!compact) IconButton(onClick = onClose) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to LightningDSP")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ldsp_vm_back_to_app))
                         }
                     },
                     actions = {
                         if (!compact) {
                             if (editing && editDirty) IconButton(onClick = { cancelEditing() }) {
-                                Icon(Icons.Default.Close, contentDescription = "Discard editing changes")
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ldsp_vm_discard_editing))
                             }
                             IconButton(onClick = {
                                 if (editing) {
@@ -388,14 +388,14 @@ internal fun LightningVolumeManagerScreen(
                                 } else beginEditing()
                             }) {
                                 Icon(if (editing) Icons.Default.Check else Icons.Default.Tune,
-                                    contentDescription = if (editing) "Finish editing volume controls" else "Edit volume controls")
+                                    contentDescription = if (editing) stringResource(R.string.ldsp_vm_finish_editing) else stringResource(R.string.ldsp_vm_edit_controls))
                             }
                             IconButton(onClick = onSettings) {
-                                Icon(Icons.Default.Settings, contentDescription = "Volume Manager settings")
+                                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.ldsp_vm_manager_settings))
                             }
                         } else {
                             IconButton(onClick = onClose) {
-                                Icon(Icons.Default.Close, contentDescription = "Close floating mixer")
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ldsp_vm_close_floating_mixer))
                             }
                         }
                     },
@@ -456,7 +456,7 @@ internal fun LightningVolumeManagerScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(R.string.ldsp_vm_overlay_permission),
                                     modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                                TextButton(onClick = onShowOverlay) { Text("Allow") }
+                                TextButton(onClick = onShowOverlay) { Text(stringResource(R.string.ldsp_vm_allow)) }
                             }
                         }
                     }
@@ -474,15 +474,15 @@ internal fun LightningVolumeManagerScreen(
                                             perAppDspMode, showSessionDspControls, alwaysShowSessionDspControls, appDspButtonsRevealed)
                                     })
                             } else if (editing) {
-                                Text("LightningDSP", modifier = Modifier.padding(14.dp))
+                                Text(stringResource(R.string.ldsp_dsp_card_title), modifier = Modifier.padding(14.dp))
                             }
                         }
                         if (editing && !compact) {
                             VolumeManagerIconToggle(
                                 checked = showDspCard,
-                                checkedDescription = "Hide LightningDSP card",
+                                checkedDescription = stringResource(R.string.ldsp_vm_hide_dsp_card),
                                 checkedIcon = Icons.Default.Visibility,
-                                uncheckedDescription = "Show LightningDSP card",
+                                uncheckedDescription = stringResource(R.string.ldsp_vm_show_dsp_card),
                                 uncheckedIcon = Icons.Default.VisibilityOff,
                                 onCheckedChange = { panelPrefs.edit().putBoolean("show_dsp_card", it).apply() }
                             )
@@ -508,7 +508,7 @@ internal fun LightningVolumeManagerScreen(
                                 horizontalArrangement = Arrangement.End
                             ) {
                                 IconButton(onClick = { searchExpanded = true }) {
-                                    Icon(Icons.Default.Search, contentDescription = "Search apps")
+                                    Icon(Icons.Default.Search, contentDescription = stringResource(R.string.ldsp_vm_search))
                                 }
                             }
                         }
@@ -517,9 +517,9 @@ internal fun LightningVolumeManagerScreen(
                 if (!state.enabled || !state.perAppEnabled) {
                     item(key = "manager_disabled_status") {
                         Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(if (state.enabled) "Per-app controls are off" else "Volume Manager is off",
+                            Text(if (state.enabled) stringResource(R.string.ldsp_vm_per_app_off) else stringResource(R.string.ldsp_vm_off),
                                 style = MaterialTheme.typography.titleMedium)
-                            Text("Saved app controls can still be configured here and apply when enabled.",
+                            Text(stringResource(R.string.ldsp_vm_saved_controls_hint),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -527,7 +527,7 @@ internal fun LightningVolumeManagerScreen(
                 if (query.isNotEmpty()) {
                     if (catalogApps.isEmpty()) {
                         item(key = "no_search_results") {
-                            Text("No apps match ‘$query’.", modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                            Text(stringResource(R.string.ldsp_vm_empty_search, query), modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     } else {
@@ -585,11 +585,11 @@ internal fun LightningVolumeManagerScreen(
                                     .padding(start = 6.dp, top = 4.dp, bottom = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("Inactive (${inactiveApps.size})", modifier = Modifier.weight(1f),
+                                Text(stringResource(R.string.ldsp_vm_inactive_count, inactiveApps.size), modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Icon(if (inactiveExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                    contentDescription = if (inactiveExpanded) "Collapse inactive apps" else "Expand inactive apps",
+                                    contentDescription = if (inactiveExpanded) stringResource(R.string.ldsp_vm_collapse_inactive) else stringResource(R.string.ldsp_vm_expand_inactive),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -619,14 +619,14 @@ internal fun LightningVolumeManagerScreen(
                     }
                     if (activeApps.isEmpty() && compact && !editing) {
                         item(key = "no_active_apps") {
-                            Text("No active players. Use the top-right control to show every app.",
+                            Text(stringResource(R.string.ldsp_vm_no_active_players),
                                 modifier = Modifier.padding(vertical = 24.dp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     if ((showAll || editing) && hiddenApps.isNotEmpty()) {
                         item(key = "section_hidden") {
-                            Text("Hidden apps", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.ldsp_vm_hidden_apps), style = MaterialTheme.typography.titleSmall)
                         }
                         items(hiddenApps, key = { "hidden:${it.identityKey}" }) { app ->
                             AppVolumeTrack(app, showOptions = true, editing = editing,
@@ -654,6 +654,8 @@ private fun VolumeProfilePicker(state: VolumeManagerState, expanded: Boolean, on
     var creating by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     var renaming by remember { mutableStateOf<lightning.dsp.volumemanager.backend.VolumeProfile?>(null) }
+    val saveProfileFailed = stringResource(R.string.ldsp_vm_save_profile_failed)
+    val selectProfileFailed = stringResource(R.string.ldsp_vm_select_profile_failed)
     var error by remember { mutableStateOf<String?>(null) }
     if (expanded) Popup(
         popupPositionProvider = VolumeProfilePopupPositionProvider,
@@ -674,10 +676,10 @@ private fun VolumeProfilePicker(state: VolumeManagerState, expanded: Boolean, on
                             onDismiss()
                             scope.launch {
                                 runCatching { withContext(Dispatchers.IO) { LightningDspVolumeManager.selectProfile(profile.id).get() } }
-                                    .onFailure { error = it.cause?.message ?: it.message ?: "Could not select profile" }
+                                    .onFailure { error = it.cause?.message ?: it.message ?: selectProfileFailed }
                             }
                         },
-                        onLongClickLabel = "Rename ${profile.name}",
+                        onLongClickLabel = stringResource(R.string.ldsp_vm_rename_named_profile, profile.name),
                         onLongClick = { onDismiss(); newName = profile.name; renaming = profile }
                     ).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -688,15 +690,15 @@ private fun VolumeProfilePicker(state: VolumeManagerState, expanded: Boolean, on
                 Text(profile.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        DropdownMenuItem(text = { Text("New profile") }, leadingIcon = { Icon(Icons.Default.Add, null) },
+        DropdownMenuItem(text = { Text(stringResource(R.string.ldsp_vm_new_profile)) }, leadingIcon = { Icon(Icons.Default.Add, null) },
             onClick = { onDismiss(); newName = ""; creating = true })
         }
         }
     }
     if (creating || renaming != null) AlertDialog(
         onDismissRequest = { creating = false; renaming = null },
-        title = { Text(if (renaming != null) "Rename volume profile" else "Create volume profile") },
-        text = { OutlinedTextField(value = newName, onValueChange = { newName = it }, label = { Text("Profile name") }, singleLine = true) },
+        title = { Text(if (renaming != null) stringResource(R.string.ldsp_vm_rename_profile) else stringResource(R.string.ldsp_vm_create_profile)) },
+        text = { OutlinedTextField(value = newName, onValueChange = { newName = it }, label = { Text(stringResource(R.string.ldsp_vm_profile_name)) }, singleLine = true) },
         confirmButton = { TextButton(onClick = {
             val profile = renaming
             scope.launch {
@@ -707,14 +709,14 @@ private fun VolumeProfilePicker(state: VolumeManagerState, expanded: Boolean, on
                     .onSuccess { creating = false; renaming = null }
                     .onFailure {
                         creating = false; renaming = null
-                        error = it.cause?.message ?: it.message ?: "Could not save profile"
+                        error = it.cause?.message ?: it.message ?: saveProfileFailed
                     }
             }
-        }) { Text(if (renaming != null) "Save" else "Create") } },
-        dismissButton = { TextButton(onClick = { creating = false; renaming = null }) { Text("Cancel") } },
+        }) { Text(if (renaming != null) stringResource(R.string.ldsp_vm_save) else stringResource(R.string.ldsp_vm_create)) } },
+        dismissButton = { TextButton(onClick = { creating = false; renaming = null }) { Text(stringResource(android.R.string.cancel)) } },
     )
-    error?.let { message -> AlertDialog(onDismissRequest = { error = null }, title = { Text("Profile error") },
-        text = { Text(message) }, confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } }) }
+    error?.let { message -> AlertDialog(onDismissRequest = { error = null }, title = { Text(stringResource(R.string.ldsp_vm_profile_error)) },
+        text = { Text(message) }, confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(android.R.string.ok)) } }) }
 }
 
 /** Keep the menu flush with the top of its footer button, even near the screen's bottom inset. */
@@ -923,10 +925,10 @@ private fun AppSearchField(query: String, onQueryChange: (String) -> Unit, onClo
         onValueChange = onQueryChange,
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        label = { Text("Search apps") },
+        label = { Text(stringResource(R.string.ldsp_vm_search)) },
         trailingIcon = {
             IconButton(onClick = onClose) {
-                Icon(Icons.Default.Close, contentDescription = "Close app search")
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ldsp_vm_close_search))
             }
         }
     )
@@ -936,16 +938,16 @@ private fun AppSearchField(query: String, onQueryChange: (String) -> Unit, onClo
 private fun ManagerStatus(state: VolumeManagerState, onEnabledChange: (Boolean) -> Unit) {
     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SettingRow("Enable volume manager", "Enable the root-powered floating panel and per-app controls. The SystemUI hook is optional.", state.enabled, onEnabledChange)
+            SettingRow(stringResource(R.string.ldsp_vm_enable_manager), stringResource(R.string.ldsp_vm_enable_summary), state.enabled, onEnabledChange)
             if (state.enabled && (!state.connected || state.error != null || state.systemVolumeError != null)) {
                 ManagerStatusMessage(state)
             }
             if (state.enabled && !state.connected && state.error != null) {
-                Text("If root access was denied, authorize LightningDSP in KernelSU/Magisk, then retry.",
+                Text(stringResource(R.string.ldsp_vm_retry_root_hint),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = LightningDspVolumeManager::resume) { Text("Retry connection") }
+                TextButton(onClick = LightningDspVolumeManager::resume) { Text(stringResource(R.string.ldsp_vm_retry_connection)) }
             }
-            SettingRow("Per-app volume control", "Apply individual gain to active players.",
+            SettingRow(stringResource(R.string.ldsp_vm_per_app), stringResource(R.string.ldsp_vm_per_app_summary),
                 checked = state.perAppEnabled, onCheckedChange = LightningDspVolumeManager::setPerAppEnabled)
         }
     }
@@ -1004,18 +1006,20 @@ private fun VolumeManagerFooter(state: VolumeManagerState, onShowOverlay: () -> 
             update = { view ->
                 view.findViewById<FloatingToggleButton>(R.id.volume_manager_power_toggle).apply {
                     if (isToggled != dspPowered) isToggled = dspPowered
-                    contentDescription = if (dspPowered) "Disable LightningDSP effects" else "Enable LightningDSP effects"
+                    contentDescription = view.context.getString(
+                        if (dspPowered) R.string.ldsp_vm_disable_effects else R.string.ldsp_vm_enable_effects
+                    )
                 }
             },
         )
         IconButton(onClick = onShowOverlay,
             modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)) {
-            Icon(painterResource(R.drawable.ic_volume_graphic_eq), contentDescription = "Open floating panel")
+            Icon(painterResource(R.drawable.ic_volume_graphic_eq), contentDescription = stringResource(R.string.ldsp_vm_open_panel))
         }
         if (state.perAppEnabled) {
             Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
                 IconButton(onClick = { profileMenuOpen = true }) {
-                    Icon(painterResource(R.drawable.ic_volume_profiles), contentDescription = "Volume profiles")
+                    Icon(painterResource(R.drawable.ic_volume_profiles), contentDescription = stringResource(R.string.ldsp_vm_volume_profiles))
                 }
                 VolumeProfilePicker(state, profileMenuOpen) { profileMenuOpen = false }
             }
@@ -1121,7 +1125,7 @@ private fun SystemVolumeControls(
     fun ExpansionButton() {
         IconButton(onClick = { secondaryExpanded = !secondaryExpanded }) {
             Icon(if (secondaryExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (secondaryExpanded) "Collapse other volumes" else "Expand other volumes")
+                contentDescription = stringResource(R.string.ldsp_vm_toggle_volumes))
         }
     }
     @Composable
@@ -1159,9 +1163,9 @@ private fun SystemVolumeControls(
                 if (showVisibilityOptions || editing) {
                     VolumeManagerIconToggle(
                         checked = selected,
-                        checkedDescription = "Hide $label volume",
+                        checkedDescription = stringResource(R.string.ldsp_vm_hide_named_volume, label),
                         checkedIcon = Icons.Default.Visibility,
-                        uncheckedDescription = "Show $label volume",
+                        uncheckedDescription = stringResource(R.string.ldsp_vm_show_named_volume, label),
                         uncheckedIcon = Icons.Default.VisibilityOff,
                         onCheckedChange = { checked -> preferences.edit().putBoolean("stream_$stream", checked).apply() }
                     )
@@ -1171,7 +1175,7 @@ private fun SystemVolumeControls(
     Column {
         if (grouping && presented.none { it.second == AudioManager.STREAM_MUSIC }) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("System volumes", Modifier.weight(1f))
+                Text(stringResource(R.string.ldsp_vm_streams), Modifier.weight(1f))
                 ExpansionButton()
             }
         }
@@ -1221,7 +1225,7 @@ private fun RingerModeButton(mode: Int) {
             if (mode == AudioManager.RINGER_MODE_VIBRATE) Icons.Default.Vibration
             else if (mode == AudioManager.RINGER_MODE_SILENT) Icons.AutoMirrored.Filled.VolumeOff
             else Icons.AutoMirrored.Filled.VolumeUp,
-            contentDescription = "Change ringer mode"
+            contentDescription = stringResource(R.string.ldsp_vm_ringer)
         )
     }
 }
@@ -1240,7 +1244,7 @@ private fun DoNotDisturbButton(currentFilter: Int) {
         Icon(
             if (currentFilter == android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
                 Icons.Default.NotificationsActive else Icons.Default.DoNotDisturbOn,
-            contentDescription = "Toggle do not disturb"
+            contentDescription = stringResource(R.string.ldsp_vm_dnd)
         )
     }
 }
@@ -1307,7 +1311,7 @@ private fun AppVolumeTrack(
                     Box(Modifier.size(32.dp).clip(CircleShape).background(buttonFill)
                         .border(1.dp, buttonBorder, CircleShape), contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.PowerSettingsNew,
-                            contentDescription = if (dspEnabled) "Disable LightningDSP for ${app.label}" else "Enable LightningDSP for ${app.label}",
+                            contentDescription = if (dspEnabled) stringResource(R.string.ldsp_vm_disable_app_effects, app.label) else stringResource(R.string.ldsp_vm_enable_app_effects, app.label),
                             modifier = Modifier.size(19.dp),
                             tint = if (dspEnabled && lightControls) LightAppDspEnabledIcon
                                 else if (dspEnabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1327,7 +1331,7 @@ private fun AppVolumeTrack(
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
                         contentAlignment = Alignment.Center) {
                         Icon(if (app.mediaPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (app.mediaPlaying) "Pause ${app.label}" else "Play ${app.label}",
+                            contentDescription = if (app.mediaPlaying) stringResource(R.string.ldsp_vm_pause_app, app.label) else stringResource(R.string.ldsp_vm_play_app, app.label),
                             modifier = Modifier.size(21.dp),
                             tint = if (lightControls) Color(0xFF263238) else MaterialTheme.colorScheme.onSurface)
                     }
@@ -1336,9 +1340,9 @@ private fun AppVolumeTrack(
             if (showOptions) {
                 VolumeManagerIconToggle(
                     checked = !hiddenFromPanel,
-                    checkedDescription = "Hide ${app.label} from floating panel",
+                    checkedDescription = stringResource(R.string.ldsp_vm_hide_app_from_panel, app.label),
                     checkedIcon = Icons.Default.Visibility,
-                    uncheckedDescription = "Show ${app.label} in floating panel",
+                    uncheckedDescription = stringResource(R.string.ldsp_vm_show_app_in_panel, app.label),
                     uncheckedIcon = Icons.Default.VisibilityOff,
                     onCheckedChange = { visible ->
                         hiddenFromPanel = !visible
@@ -1347,9 +1351,9 @@ private fun AppVolumeTrack(
                 )
                 VolumeManagerIconToggle(
                     checked = !muted,
-                    checkedDescription = "Mute ${app.label}",
+                    checkedDescription = stringResource(R.string.ldsp_vm_mute_app, app.label),
                     checkedIcon = Icons.AutoMirrored.Filled.VolumeUp,
-                    uncheckedDescription = "Unmute ${app.label}",
+                    uncheckedDescription = stringResource(R.string.ldsp_vm_unmute_app, app.label),
                     uncheckedIcon = Icons.AutoMirrored.Filled.VolumeOff,
                     onCheckedChange = { unmuted ->
                         muted = !unmuted
@@ -1382,7 +1386,7 @@ private fun AppOptions(
     var details by remember(app.identityKey) { mutableStateOf(false) }
     Box {
         androidx.compose.material3.IconButton(onClick = { menu = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription = "Options for ${app.label}")
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.ldsp_vm_app_options, app.label))
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             if (onPinnedChange != null) {
@@ -1392,13 +1396,13 @@ private fun AppOptions(
                 )
             }
             if (onHiddenFromManagerChange != null) {
-                DropdownMenuItem(text = { Text(if (hiddenFromManager) "Show in manager" else "Hide from manager") },
+                DropdownMenuItem(text = { Text(if (hiddenFromManager) stringResource(R.string.ldsp_vm_show_in_manager) else stringResource(R.string.ldsp_vm_hide_in_manager)) },
                     onClick = {
                         onHiddenFromManagerChange(!hiddenFromManager)
                         menu = false
                     })
             }
-            DropdownMenuItem(text = { Text("More controls") }, onClick = { menu = false; details = true })
+            DropdownMenuItem(text = { Text(stringResource(R.string.ldsp_vm_more_controls)) }, onClick = { menu = false; details = true })
         }
     }
     if (details) {
@@ -1411,20 +1415,25 @@ private fun AppOptions(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Mute", Modifier.weight(1f))
+                        Text(stringResource(R.string.ldsp_vm_mute), Modifier.weight(1f))
                         Switch(checked = muted, enabled = controllable, onCheckedChange = {
                             muted = it; LightningDspVolumeManager.setAppMuted(app.identityKey, it)
                             onEditSettingsChange?.invoke(app.identityKey, initialSettings.copy(muted = it, pan = pan, volumeButtonsIgnored = ignored))
                         })
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Ignore volume buttons", Modifier.weight(1f))
+                        Text(stringResource(R.string.ldsp_vm_ignore_buttons_short), Modifier.weight(1f))
                         Switch(checked = ignored, enabled = !app.workProfile, onCheckedChange = {
                             ignored = it; LightningDspVolumeManager.setAppVolumeButtonsIgnored(app.identityKey, it)
                             onEditSettingsChange?.invoke(app.identityKey, initialSettings.copy(muted = muted, pan = pan, volumeButtonsIgnored = it))
                         })
                     }
-                    Text("Stereo balance  ${if (pan < 0) "L ${(-pan * 100).roundToInt()}%" else if (pan > 0) "R ${(pan * 100).roundToInt()}%" else "Center"}")
+                    val balance = when {
+                        pan < 0 -> stringResource(R.string.ldsp_vm_pan_left, (-pan * 100).roundToInt())
+                        pan > 0 -> stringResource(R.string.ldsp_vm_pan_right, (pan * 100).roundToInt())
+                        else -> stringResource(R.string.ldsp_vm_pan_center)
+                    }
+                    Text(stringResource(R.string.ldsp_vm_pan_status, balance))
                     androidx.compose.material3.Slider(value = pan, enabled = controllable,
                         onValueChange = {
                             pan = it
@@ -1434,7 +1443,7 @@ private fun AppOptions(
                         valueRange = -1f..1f)
                 }
             },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { details = false }) { Text("Done") } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { details = false }) { Text(stringResource(R.string.ldsp_vm_done)) } },
             dismissButton = { androidx.compose.material3.TextButton(enabled = controllable, onClick = {
                 LightningDspVolumeManager.setAppVolume(app.identityKey, 1f)
                 LightningDspVolumeManager.setAppMuted(app.identityKey, false)
@@ -1442,7 +1451,7 @@ private fun AppOptions(
                 onEditSettingsChange?.invoke(app.identityKey,
                     initialSettings.copy(volume = 1f, muted = false, pan = 0f, volumeButtonsIgnored = ignored))
                 muted = false; pan = 0f; details = false
-            }) { Text("Reset") } }
+            }) { Text(stringResource(R.string.ldsp_vm_reset_short)) } }
         )
     }
 }
@@ -1548,7 +1557,7 @@ private fun RowScope.TrackContent(
         if (icon != null) {
             val bitmap = remember(icon) { runCatching { icon.toBitmap(48, 48).asImageBitmap() }.getOrNull() }
             Box(Modifier.size(32.dp)) {
-                if (bitmap != null) Image(bitmap, contentDescription = "$label icon", modifier = Modifier.fillMaxSize(),
+                if (bitmap != null) Image(bitmap, contentDescription = stringResource(R.string.ldsp_vm_app_icon, label), modifier = Modifier.fillMaxSize(),
                     colorFilter = if (muted) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null)
                 else Icon(Icons.Default.GraphicEq, contentDescription = null, modifier = Modifier.fillMaxSize())
                 if (workProfile) WorkProfileBadge(Modifier.align(Alignment.BottomEnd))
@@ -1574,7 +1583,7 @@ private fun RowScope.TrackContent(
 private fun WorkProfileBadge(modifier: Modifier = Modifier) {
     Box(modifier.size(15.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center) {
-        Icon(Icons.Default.Work, contentDescription = "Work profile", modifier = Modifier.size(11.dp),
+        Icon(Icons.Default.Work, contentDescription = stringResource(R.string.ldsp_vm_work_profile), modifier = Modifier.size(11.dp),
             tint = MaterialTheme.colorScheme.primary)
     }
 }

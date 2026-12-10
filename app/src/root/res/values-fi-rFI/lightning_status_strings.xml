@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Fusion Mode -rele pysäytetty; kattavuus ei ole saatavilla ennen kuin yrität uudelleen.</string>
+    <string name="fusion_relay_stopped_cleanup">Fuusiotila pysähtyi epävarman siivouksen vuoksi; muut DSP ovat aidattuja.</string>
+    <string name="fusion_cleanup_uncertain">Fusion Moden puhdistaminen on epävarmaa; muut DSP ovat aidattuja.</string>
+    <string name="fusion_handoff_unavailable">Fuusiotila ei ole käytettävissä; yksinomainen kanavanvaihto epäonnistui tai puhdistaminen on epävarmaa.</string>
+    <string name="fusion_inventory_unavailable">Fuusiotila ei ole käytettävissä: puutteellinen mainosjakauma tai liian monta sovellusten poissulkemista.</string>
+    <string name="fusion_stop_requested">Fuusiotila pois päältä pyydetty; puhdistus saattaa olla kesken.</string>
+    <string name="fusion_rules_update_failed">Fusion Mode -säännön päivitys epäonnistui; pyydettyä sovellusvalintaa ei käytetty. Tarkista lokit.</string>
+    <string name="fusion_start_failed">Fuusiotila epäonnistui: %1$s. Muut DSP:t voivat jäädä aidatuksi; tarkista lokit.</string>
+    <string name="fusion_started">Fuusiotila käynnistyi.</string>
+    <string name="fusion_updated">Fuusiotila päivitetty.</string>
+    <string name="fusion_active">Fuusiotila on aktiivinen.</string>
+    <string name="fusion_work_profile_excluded">Työprofiilin ääni jätetään pois, koska sovellusvalikoima ei ole saatavilla.</string>
+    <string name="fusion_system_sounds_excluded">Järjestelmääänet jätetään pois, koska liian monet sovellukset on poistettu käytöstä.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Järjestelmän äänenvoimakkuuden muutos ei ole käytettävissä: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Järjestelmän äänenvoimakkuuden säätö ei ole käytettävissä: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Tilanvaihtoa ei voitu asettaa jonoon</string>
+    <string name="ldsp_vm_mode_change_failed">Tilanvaihto ei ole käytettävissä: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Järjestelmän äänenvoimakkuuden muutos hylättiin</string>
+    <string name="ldsp_vm_start_failed">Äänenvoimakkuuden hallintaa ei voi käynnistää: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Odotetaan edellisen toiston omistajan vahvistettua puhdistusta</string>
+    <string name="ldsp_vm_playback_connection_failed">Toistoyhteys epäonnistui: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Toiston omistajuutta ei voi säilyttää; aktivointi evättiin</string>
+    <string name="ldsp_vm_hide_named_volume">Piilota %1$s-äänenvoimakkuus</string>
+    <string name="ldsp_vm_show_named_volume">Näytä %1$s äänenvoimakkuus</string>
+</resources>

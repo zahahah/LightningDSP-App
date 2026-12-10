@@ -90,7 +90,7 @@ class DspCardPresentationTest {
         assertTrue(card.contains("withTimeoutOrNull(250L)"))
         assertTrue(card.contains("latestOpenHome.value()"))
         assertTrue(card.contains("Intent(context, MainActivity::class.java)"))
-        assertTrue(card.contains("onLongClick(label = \"Open LightningDSP\")"))
+        assertTrue(card.contains("onLongClick(label = context.getString(R.string.ldsp_vm_open_app))"))
     }
 
     @Test fun reorderingIsPresentationOnlyAndFloatingLongPressStaysAnEffectAction() {
@@ -104,7 +104,7 @@ class DspCardPresentationTest {
         assertTrue(card.contains("openEffect(effect)"))
         assertTrue(card.contains("key(effectId)"))
         assertTrue(card.contains("change.consume()"))
-        assertTrue(card.contains("Move effect left"))
+        assertTrue(card.contains("R.string.ldsp_vm_move_effect_left"))
         assertTrue(card.contains("trackContentColor = baseText"))
         assertTrue(card.contains("progressContentColor = progressText"))
     }

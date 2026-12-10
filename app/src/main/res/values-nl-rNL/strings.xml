@@ -27,7 +27,7 @@
     <string name="notification_request_permission_title">Gebruikersactie is vereist om LightningDSP te starten</string>
     <string name="notification_request_permission">Tik om opname toestemming te verlenen en LightningDSP\'s audiobewerking in te schakelen</string>
     <!-- Session control loss notifications -->
-    <string name="session_control_loss_toast">LightningDSP stopped due to audio session control loss. Please disable other audio effect apps.</string>
+    <string name="session_control_loss_toast">LightningDSP gestopt vanwege verlies van controle over de audiosessie. Schakel andere apps met audio-effecten uit.</string>
     <string name="session_control_loss_notification_title">Audio-verwerking gestopt. Een andere app verstoort LightningDSP.</string>
     <string name="session_control_loss_notification">Schakel alstublieft alle andere apps uit die globale audio-effecten bieden, voordat LightningDSP weer wordt ingeschakeld.</string>
     <!-- App compatibility issue notifications -->

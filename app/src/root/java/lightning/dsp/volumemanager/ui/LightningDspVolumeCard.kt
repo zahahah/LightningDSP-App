@@ -67,6 +67,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.ui.res.stringResource
 import lightning.dsp.R
 import lightning.dsp.activity.MainActivity
 import lightning.dsp.interop.PostGainRangePolicy
@@ -103,7 +104,7 @@ private data class DspParameter(
     val default: Float,
     val minimum: Float,
     val maximum: Float,
-    val shortTitle: String,
+    val shortTitle: Int,
 )
 
 private data class DspEffect(
@@ -116,16 +117,16 @@ private data class DspEffect(
 )
 
 private val bassParameter = DspParameter(
-    Constants.PREF_BASS, R.string.key_bass_max_gain, R.string.bass_max_gain, 5f, 3f, 15f, "Bass gain"
+    Constants.PREF_BASS, R.string.key_bass_max_gain, R.string.bass_max_gain, 5f, 3f, 15f, R.string.ldsp_vm_bass_gain_short
 )
 private val reverbParameter = DspParameter(
-    Constants.PREF_REVERB, R.string.key_reverb_intensity, R.string.reverb_intensity, 100f, 0f, 100f, "Reverb intensity"
+    Constants.PREF_REVERB, R.string.key_reverb_intensity, R.string.reverb_intensity, 100f, 0f, 100f, R.string.ldsp_vm_reverb_intensity_short
 )
 private val stereoParameter = DspParameter(
-    Constants.PREF_STEREOWIDE, R.string.key_stereowide_mode, R.string.stereowide_level, 60f, 30f, 75f, "Stereo width"
+    Constants.PREF_STEREOWIDE, R.string.key_stereowide_mode, R.string.stereowide_level, 60f, 30f, 75f, R.string.ldsp_vm_stereo_width_short
 )
 private val tubeParameter = DspParameter(
-    Constants.PREF_TUBE, R.string.key_tube_drive, R.string.tube_drive, 2f, -3f, 12f, "Tube drive"
+    Constants.PREF_TUBE, R.string.key_tube_drive, R.string.tube_drive, 2f, -3f, 12f, R.string.ldsp_vm_tube_drive_short
 )
 
 private val dspEffects = listOf(
@@ -356,14 +357,14 @@ internal fun LightningDspVolumeCard(
                 modifier = Modifier.size(44.dp).clip(CircleShape).background(buttonFill)
                     .then(iconAction)
                     .semantics {
-                        contentDescription = "LightningDSP effects"
+                        contentDescription = context.getString(R.string.ldsp_vm_dsp_effects)
                         role = Role.Button
-                        stateDescription = if (expanded) "Expanded" else "Collapsed"
+                        stateDescription = if (expanded) context.getString(R.string.ldsp_vm_expanded) else context.getString(R.string.ldsp_vm_collapsed)
                         if (floating) {
-                            onClick(label = "Toggle LightningDSP effects") {
+                            onClick(label = context.getString(R.string.ldsp_vm_toggle_effects)) {
                                 toggleExpanded(); true
                             }
-                            onLongClick(label = "Open LightningDSP") {
+                            onLongClick(label = context.getString(R.string.ldsp_vm_open_app)) {
                                 flushPendingValue(); latestOpenHome.value(); true
                             }
                         }
@@ -382,7 +383,7 @@ internal fun LightningDspVolumeCard(
                 value = sliderValue,
                 range = range,
                 enabled = true,
-                label = parameter?.shortTitle ?: context.getString(R.string.output_control_postgain),
+                label = parameter?.let { context.getString(it.shortTitle) } ?: context.getString(R.string.output_control_postgain),
                 valueLabel = if (parameter?.key == R.string.key_reverb_intensity)
                     String.format(Locale.getDefault(), "%.0f%%", sliderValue)
                 else if (parameter?.key == R.string.key_stereowide_mode)
@@ -412,7 +413,7 @@ internal fun LightningDspVolumeCard(
             ) {
                 DspRoundControl(
                     shortTitle = null,
-                    title = "Power",
+                    title = stringResource(R.string.ldsp_vm_dsp_power),
                     checked = powered,
                     power = true,
                     onClick = {
@@ -465,14 +466,14 @@ internal fun LightningDspVolumeCard(
                                 }
                                 .semantics {
                                     customActions = listOf(
-                                        CustomAccessibilityAction("Move effect left") { moveEffect(effect.id, -1) },
-                                        CustomAccessibilityAction("Move effect right") { moveEffect(effect.id, 1) },
+                                        CustomAccessibilityAction(context.getString(R.string.ldsp_vm_move_effect_left)) { moveEffect(effect.id, -1) },
+                                        CustomAccessibilityAction(context.getString(R.string.ldsp_vm_move_effect_right)) { moveEffect(effect.id, 1) },
                                     )
                                     stateDescription = when {
-                                        draggingEffect == effect.id -> "Moving"
-                                        floating && effect.parameter != null -> "Hold and slide to adjust"
-                                        effect.parameter != null -> "Hold to adjust; drag to reorder"
-                                        else -> "Hold and drag to reorder"
+                                        draggingEffect == effect.id -> context.getString(R.string.ldsp_vm_effect_moving)
+                                        floating && effect.parameter != null -> context.getString(R.string.ldsp_vm_effect_hold_and_slide)
+                                        effect.parameter != null -> context.getString(R.string.ldsp_vm_effect_hold_adjust_drag_reorder)
+                                        else -> context.getString(R.string.ldsp_vm_effect_hold_and_drag)
                                     }
                                 },
                             onLongClick = if (floating) ({
@@ -514,6 +515,7 @@ private fun DspRoundControl(
     onLongPressDrag: ((Float) -> Unit)? = null,
     onLongPressDragEnd: (() -> Unit)? = null,
 ) {
+    val context = LocalContext.current
     val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant
     val fill = if (checked) DspBlue else DspBlue.copy(alpha = 0.24f)
     val content = if (checked) DspBlueOn else inactiveColor
@@ -571,10 +573,10 @@ private fun DspRoundControl(
                 .semantics {
                     contentDescription = title
                     role = Role.Switch
-                    stateDescription = if (checked) "On" else "Off"
+                    stateDescription = if (checked) context.getString(R.string.ldsp_vm_effect_on) else context.getString(R.string.ldsp_vm_effect_off)
                     if (onLongPressDrag != null) {
-                        onClick(label = "Toggle $title") { latestClick.value(); true }
-                        customActions = listOf(CustomAccessibilityAction("Select $title intensity") {
+                        onClick(label = context.getString(R.string.ldsp_vm_toggle_named_effect, title)) { latestClick.value(); true }
+                        customActions = listOf(CustomAccessibilityAction(context.getString(R.string.ldsp_vm_select_intensity, title)) {
                             latestLongClick.value?.invoke(); true
                         })
                     }

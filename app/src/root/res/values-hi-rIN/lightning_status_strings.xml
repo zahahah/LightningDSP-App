@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">फ़्यूज़न मोड रिले बंद हो गया; पुन: प्रयास करने तक कवरेज अनुपलब्ध है.</string>
+    <string name="fusion_relay_stopped_cleanup">अनिश्चित सफ़ाई के कारण फ्यूज़न मोड बंद हो गया; अन्य डीएसपी बाड़ेबंदी में रहे.</string>
+    <string name="fusion_cleanup_uncertain">फ़्यूज़न मोड सफ़ाई अनिश्चित है; अन्य डीएसपी बाड़ेबंदी में रहे.</string>
+    <string name="fusion_handoff_unavailable">फ़्यूज़न मोड अनुपलब्ध; एक्सक्लूसिव हैंडऑफ़ विफल या सफ़ाई अनिश्चित है।</string>
+    <string name="fusion_inventory_unavailable">फ़्यूज़न मोड अनुपलब्ध: अपूर्ण इन्वेंट्री या बहुत सारे ऐप बहिष्करण।</string>
+    <string name="fusion_stop_requested">फ़्यूज़न मोड बंद करने का अनुरोध किया गया; सफ़ाई लंबित हो सकती है.</string>
+    <string name="fusion_rules_update_failed">फ़्यूज़न मोड नियम अद्यतन विफल; अनुरोधित ऐप चयन लागू नहीं किया गया था. लॉग जांचें.</string>
+    <string name="fusion_start_failed">फ़्यूज़न मोड विफल: %1$s. अन्य डीएसपी बाड़ेबंदी में रह सकते हैं; लॉग जांचें.</string>
+    <string name="fusion_started">फ़्यूज़न मोड प्रारंभ हुआ.</string>
+    <string name="fusion_updated">फ़्यूज़न मोड अपडेट किया गया.</string>
+    <string name="fusion_active">फ़्यूज़न मोड सक्रिय है.</string>
+    <string name="fusion_work_profile_excluded">कार्य-प्रोफ़ाइल ऑडियो को बाहर रखा गया है क्योंकि ऐप इन्वेंट्री अनुपलब्ध है।</string>
+    <string name="fusion_system_sounds_excluded">सिस्टम ध्वनियाँ बाहर रखी गई हैं क्योंकि बहुत सारे ऐप्स बंद हैं।</string>
+    <string name="ldsp_vm_system_volume_change_failed">सिस्टम वॉल्यूम परिवर्तन अनुपलब्ध: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">सिस्टम वॉल्यूम समायोजन अनुपलब्ध: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">मोड परिवर्तन को कतारबद्ध नहीं किया जा सका</string>
+    <string name="ldsp_vm_mode_change_failed">मोड परिवर्तन अनुपलब्ध: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">सिस्टम वॉल्यूम परिवर्तन अस्वीकार कर दिया गया था</string>
+    <string name="ldsp_vm_start_failed">वॉल्यूम प्रबंधन प्रारंभ नहीं किया जा सकता: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">पिछले प्लेबैक स्वामी की सत्यापित सफ़ाई की प्रतीक्षा की जा रही है</string>
+    <string name="ldsp_vm_playback_connection_failed">प्लेबैक कनेक्शन विफल: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">प्लेबैक स्वामित्व कायम नहीं रह सकता; सक्रियण से इनकार कर दिया गया था</string>
+    <string name="ldsp_vm_hide_named_volume">%1$s वॉल्यूम छुपाएं</string>
+    <string name="ldsp_vm_show_named_volume">%1$s वॉल्यूम दिखाएँ</string>
+</resources>

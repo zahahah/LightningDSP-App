@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Fusion Mode aflos gestop; dekking is nie beskikbaar totdat dit weer probeer word nie.</string>
+    <string name="fusion_relay_stopped_cleanup">Fusion Mode het gestop met onsekere opruiming; ander ADV bly omhein.</string>
+    <string name="fusion_cleanup_uncertain">Fusion Mode-opruiming is onseker; ander ADV bly omhein.</string>
+    <string name="fusion_handoff_unavailable">Fusiemodus nie beskikbaar nie; eksklusiewe oorhandiging het misluk of opruiming is onseker.</string>
+    <string name="fusion_inventory_unavailable">Fusiemodus nie beskikbaar nie: onvolledige voorraad of te veel program-uitsluitings.</string>
+    <string name="fusion_stop_requested">Fusion Mode af versoek; opruiming kan wag.</string>
+    <string name="fusion_rules_update_failed">Fusion Mode reël opdatering het misluk; gevraagde programkeuse is nie toegepas nie. Gaan logs na.</string>
+    <string name="fusion_start_failed">Fusiemodus het misluk: %1$s. Ander ADV kan omhein bly; kontroleer logs.</string>
+    <string name="fusion_started">Fusion Mode het begin.</string>
+    <string name="fusion_updated">Fusion Mode opgedateer.</string>
+    <string name="fusion_active">Fusiemodus is aktief.</string>
+    <string name="fusion_work_profile_excluded">Werkprofieloudio is uitgesluit omdat die programvoorraad nie beskikbaar is nie.</string>
+    <string name="fusion_system_sounds_excluded">Stelselklanke word uitgesluit omdat te veel toepassings afgeskakel is.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Stelselvolumeverandering nie beskikbaar nie: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Stelselvolume-aanpassing nie beskikbaar nie: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Modusverandering kon nie in tou gesit word nie</string>
+    <string name="ldsp_vm_mode_change_failed">Modusverandering nie beskikbaar nie: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Stelselvolumeverandering is verwerp</string>
+    <string name="ldsp_vm_start_failed">Kan nie volumebestuur begin nie: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Wag tans vir geverifieerde skoonmaak van die vorige terugspeeleienaar</string>
+    <string name="ldsp_vm_playback_connection_failed">Terugspeelverbinding het misluk: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Kan nie speeleienaarskap voortduur nie; aktivering is geweier</string>
+    <string name="ldsp_vm_hide_named_volume">Versteek %1$s volume</string>
+    <string name="ldsp_vm_show_named_volume">Wys %1$s volume</string>
+</resources>

@@ -12,7 +12,9 @@ class VolumeManagerNotificationContractTest {
     @Test fun notificationDescribesTheServiceRatherThanHookReadiness() {
         val service = File(app,
             "src/root/java/lightning/dsp/volumemanager/backend/LightningDspVolumeService.kt").readText()
-        assertTrue(service.contains("Volume Manager service active"))
+        assertTrue(service.contains("setContentText(getString(R.string.ldsp_vm_service_active))"))
+        val labels = File(app, "src/root/res/values/volume_ui_strings.xml").readText()
+        assertTrue(labels.contains("Volume Manager service active"))
         assertFalse(service.contains("Volume panel enabled"))
     }
 }

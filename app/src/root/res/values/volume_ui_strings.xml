@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="ldsp_vm_back_to_app" tools:ignore="MissingTranslation">Back to LightningDSP</string>
+    <string name="ldsp_vm_discard_editing" tools:ignore="MissingTranslation">Discard editing changes</string>
+    <string name="ldsp_vm_finish_editing" tools:ignore="MissingTranslation">Finish editing volume controls</string>
+    <string name="ldsp_vm_edit_controls" tools:ignore="MissingTranslation">Edit volume controls</string>
+    <string name="ldsp_vm_manager_settings" tools:ignore="MissingTranslation">Volume Manager settings</string>
+    <string name="ldsp_vm_close_floating_mixer" tools:ignore="MissingTranslation">Close floating mixer</string>
+    <string name="ldsp_vm_hide_dsp_card" tools:ignore="MissingTranslation">Hide LightningDSP card</string>
+    <string name="ldsp_vm_show_dsp_card" tools:ignore="MissingTranslation">Show LightningDSP card</string>
+    <string name="ldsp_vm_per_app_off" tools:ignore="MissingTranslation">Per-app controls are off</string>
+    <string name="ldsp_vm_saved_controls_hint" tools:ignore="MissingTranslation">Saved app controls can still be configured here and apply when enabled.</string>
+    <string name="ldsp_vm_collapse_inactive" tools:ignore="MissingTranslation">Collapse inactive apps</string>
+    <string name="ldsp_vm_expand_inactive" tools:ignore="MissingTranslation">Expand inactive apps</string>
+    <string name="ldsp_vm_no_active_players" tools:ignore="MissingTranslation">No active players. Use the top-right control to show every app.</string>
+    <string name="ldsp_vm_hidden_apps" tools:ignore="MissingTranslation">Hidden apps</string>
+    <string name="ldsp_vm_new_profile" tools:ignore="MissingTranslation">New profile</string>
+    <string name="ldsp_vm_rename_profile" tools:ignore="MissingTranslation">Rename volume profile</string>
+    <string name="ldsp_vm_create_profile" tools:ignore="MissingTranslation">Create volume profile</string>
+    <string name="ldsp_vm_profile_name" tools:ignore="MissingTranslation">Profile name</string>
+    <string name="ldsp_vm_profile_error" tools:ignore="MissingTranslation">Profile error</string>
+    <string name="ldsp_vm_close_search" tools:ignore="MissingTranslation">Close app search</string>
+    <string name="ldsp_vm_enable_summary" tools:ignore="MissingTranslation">Enable the root-powered floating panel and per-app controls. The SystemUI hook is optional.</string>
+    <string name="ldsp_vm_retry_root_hint" tools:ignore="MissingTranslation">If root access was denied, authorize LightningDSP in KernelSU/Magisk, then retry.</string>
+    <string name="ldsp_vm_retry_connection" tools:ignore="MissingTranslation">Retry connection</string>
+    <string name="ldsp_vm_per_app_summary" tools:ignore="MissingTranslation">Apply individual gain to active players.</string>
+    <string name="ldsp_vm_disable_effects" tools:ignore="MissingTranslation">Disable LightningDSP effects</string>
+    <string name="ldsp_vm_enable_effects" tools:ignore="MissingTranslation">Enable LightningDSP effects</string>
+    <string name="ldsp_vm_volume_profiles" tools:ignore="MissingTranslation">Volume profiles</string>
+    <string name="ldsp_vm_more_controls" tools:ignore="MissingTranslation">More controls</string>
+    <string name="ldsp_vm_show_in_manager" tools:ignore="MissingTranslation">Show in manager</string>
+    <string name="ldsp_vm_hide_in_manager" tools:ignore="MissingTranslation">Hide from manager</string>
+    <string name="ldsp_vm_work_profile" tools:ignore="MissingTranslation">Work profile</string>
+    <string name="ldsp_vm_ignore_buttons_short" tools:ignore="MissingTranslation">Ignore volume buttons</string>
+    <string name="ldsp_vm_allow" tools:ignore="MissingTranslation">Allow</string>
+    <string name="ldsp_vm_empty_search" tools:ignore="MissingTranslation">No apps match ‘%1$s’.</string>
+    <string name="ldsp_vm_inactive_count" tools:ignore="MissingTranslation">Inactive (%1$d)</string>
+    <string name="ldsp_vm_rename_named_profile" tools:ignore="MissingTranslation">Rename %1$s</string>
+    <string name="ldsp_vm_disable_app_effects" tools:ignore="MissingTranslation">Disable LightningDSP for %1$s</string>
+    <string name="ldsp_vm_enable_app_effects" tools:ignore="MissingTranslation">Enable LightningDSP for %1$s</string>
+    <string name="ldsp_vm_app_icon" tools:ignore="MissingTranslation">%1$s icon</string>
+    <string name="ldsp_vm_save" tools:ignore="MissingTranslation">Save</string>
+    <string name="ldsp_vm_create" tools:ignore="MissingTranslation">Create</string>
+    <string name="ldsp_vm_done" tools:ignore="MissingTranslation">Done</string>
+    <string name="ldsp_vm_reset_short" tools:ignore="MissingTranslation">Reset</string>
+    <string name="ldsp_vm_save_profile_failed" tools:ignore="MissingTranslation">Could not save profile</string>
+    <string name="ldsp_vm_select_profile_failed" tools:ignore="MissingTranslation">Could not select profile</string>
+    <string name="ldsp_vm_pan_status" tools:ignore="MissingTranslation">Stereo balance: %1$s</string>
+    <string name="ldsp_vm_pan_left" tools:ignore="MissingTranslation">L %1$d%%</string>
+    <string name="ldsp_vm_pan_right" tools:ignore="MissingTranslation">R %1$d%%</string>
+    <string name="ldsp_vm_pan_center" tools:ignore="MissingTranslation">Center</string>
+    <string name="ldsp_vm_dsp_effects" tools:ignore="MissingTranslation">LightningDSP effects</string>
+    <string name="ldsp_vm_service_active" tools:ignore="MissingTranslation">Volume Manager service active</string>
+    <string name="ldsp_vm_bass_gain_short" tools:ignore="MissingTranslation">Bass gain</string>
+    <string name="ldsp_vm_reverb_intensity_short" tools:ignore="MissingTranslation">Reverb intensity</string>
+    <string name="ldsp_vm_stereo_width_short" tools:ignore="MissingTranslation">Stereo width</string>
+    <string name="ldsp_vm_tube_drive_short" tools:ignore="MissingTranslation">Tube drive</string>
+    <string name="ldsp_vm_expanded" tools:ignore="MissingTranslation">Expanded</string>
+    <string name="ldsp_vm_collapsed" tools:ignore="MissingTranslation">Collapsed</string>
+    <string name="ldsp_vm_toggle_effects" tools:ignore="MissingTranslation">Toggle LightningDSP effects</string>
+    <string name="ldsp_vm_open_app" tools:ignore="MissingTranslation">Open LightningDSP</string>
+    <string name="ldsp_vm_dsp_power" tools:ignore="MissingTranslation">Power</string>
+    <string name="ldsp_vm_move_effect_left" tools:ignore="MissingTranslation">Move effect left</string>
+    <string name="ldsp_vm_move_effect_right" tools:ignore="MissingTranslation">Move effect right</string>
+    <string name="ldsp_vm_effect_moving" tools:ignore="MissingTranslation">Moving</string>
+    <string name="ldsp_vm_effect_hold_and_slide" tools:ignore="MissingTranslation">Hold and slide to adjust</string>
+    <string name="ldsp_vm_effect_hold_adjust_drag_reorder" tools:ignore="MissingTranslation">Hold to adjust; drag to reorder</string>
+    <string name="ldsp_vm_effect_hold_and_drag" tools:ignore="MissingTranslation">Hold and drag to reorder</string>
+    <string name="ldsp_vm_effect_on" tools:ignore="MissingTranslation">On</string>
+    <string name="ldsp_vm_effect_off" tools:ignore="MissingTranslation">Off</string>
+    <string name="ldsp_vm_toggle_named_effect" tools:ignore="MissingTranslation">Toggle %1$s</string>
+    <string name="ldsp_vm_select_intensity" tools:ignore="MissingTranslation">Select %1$s intensity</string>
+    <string name="ldsp_vm_pause_app" tools:ignore="MissingTranslation">Pause %1$s</string>
+    <string name="ldsp_vm_play_app" tools:ignore="MissingTranslation">Play %1$s</string>
+    <string name="ldsp_vm_hide_app_from_panel" tools:ignore="MissingTranslation">Hide %1$s from floating panel</string>
+    <string name="ldsp_vm_show_app_in_panel" tools:ignore="MissingTranslation">Show %1$s in floating panel</string>
+    <string name="ldsp_vm_mute_app" tools:ignore="MissingTranslation">Mute %1$s</string>
+    <string name="ldsp_vm_unmute_app" tools:ignore="MissingTranslation">Unmute %1$s</string>
+</resources>

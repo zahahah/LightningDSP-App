@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filelibrary_preset_write_failed">사전 설정 파일을 쓸 수 없습니다.</string>
+</resources>

@@ -28,7 +28,7 @@ class LightningDspVolumeService : Service() {
     override fun onCreate() {
         super.onCreate()
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "LightningDSP Volume Manager", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, getString(R.string.ldsp_vm_title), NotificationManager.IMPORTANCE_LOW)
         )
         startForeground(StatusNotificationGroup.VOLUME_ID, createNotification())
         StatusNotificationGroup.serviceStarted(this, StatusNotificationGroup.VOLUME_ID)
@@ -44,8 +44,8 @@ class LightningDspVolumeService : Service() {
             Intent(this, LightningDspVolumeManagerActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-        .setContentTitle("LightningDSP Volume Manager")
-        .setContentText("Volume Manager service active")
+        .setContentTitle(getString(R.string.ldsp_vm_title))
+        .setContentText(getString(R.string.ldsp_vm_service_active))
         .setOnlyAlertOnce(true)
         .setOngoing(true).build()
 

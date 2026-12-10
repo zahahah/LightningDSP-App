@@ -196,7 +196,7 @@ class ProfileManager : BroadcastReceiver(), RoutingObserver.RoutingChangedCallba
         val targetDir = getProfileDirectory(profile.id)
         val preset = Preset(FILE_PROFILE_PRESET, targetDir)
         if (!preset.save()) {
-            context.toast(preset.lastSaveError ?: "Unable to save the current device profile")
+            context.toast(preset.lastSaveError ?: context.getString(R.string.device_profile_save_failed))
             return false
         }
         return try {
@@ -204,7 +204,7 @@ class ProfileManager : BroadcastReceiver(), RoutingObserver.RoutingChangedCallba
             true
         } catch (ex: Exception) {
             Timber.e(ex, "Unable to save device profile metadata")
-            context.toast("Unable to save the current device profile")
+            context.toast(context.getString(R.string.device_profile_save_failed))
             false
         }
     }

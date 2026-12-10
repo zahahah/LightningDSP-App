@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Relé do modo Fusion parado; a cobertura fica indisponível até tentar novamente.</string>
+    <string name="fusion_relay_stopped_cleanup">O Fusion Mode parou com uma limpeza incerta; outro DSP permanece cercado.</string>
+    <string name="fusion_cleanup_uncertain">A limpeza do modo Fusion é incerta; outro DSP permanece cercado.</string>
+    <string name="fusion_handoff_unavailable">Modo Fusão indisponível; a transferência exclusiva falhou ou a limpeza é incerta.</string>
+    <string name="fusion_inventory_unavailable">Modo Fusion indisponível: inventário incompleto ou muitas exclusões de aplicações.</string>
+    <string name="fusion_stop_requested">Modo Fusion desativado solicitado; a limpeza pode estar pendente.</string>
+    <string name="fusion_rules_update_failed">Falha na atualização da regra do modo Fusion; a seleção da aplicação solicitada não foi aplicada. Verifique os registos.</string>
+    <string name="fusion_start_failed">Falha no modo de fusão: %1$s. Outros DSP podem permanecer cercados; verifique os registos.</string>
+    <string name="fusion_started">Modo Fusão iniciado.</string>
+    <string name="fusion_updated">Modo Fusão atualizado.</string>
+    <string name="fusion_active">O modo de fusão está ativo.</string>
+    <string name="fusion_work_profile_excluded">O áudio do perfil de trabalho foi eliminado porque o inventário da aplicação não está disponível.</string>
+    <string name="fusion_system_sounds_excluded">Os sons do sistema são eliminados porque muitas aplicações estão desativadas.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Alteração de volume do sistema indisponível: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Ajuste do volume do sistema indisponível: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Não foi possível colocar a mudança de modo na fila</string>
+    <string name="ldsp_vm_mode_change_failed">Mudança de modo indisponível: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">A alteração do volume do sistema foi rejeitada</string>
+    <string name="ldsp_vm_start_failed">Não é possível iniciar a gestão de volume: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Aguarda limpeza verificada do anterior proprietário da reprodução</string>
+    <string name="ldsp_vm_playback_connection_failed">Falha na ligação de reprodução: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Não é possível persistir a propriedade da reprodução; ativação foi recusada</string>
+    <string name="ldsp_vm_hide_named_volume">Ocultar volume %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Mostrar volume %1$s</string>
+</resources>

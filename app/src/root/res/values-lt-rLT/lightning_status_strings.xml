@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Sujungimo režimo relė sustojo; aprėptis nepasiekiama, kol bandysite iš naujo.</string>
+    <string name="fusion_relay_stopped_cleanup">Sujungimo režimas sustabdytas neaiškiai išvalius; kiti DSP lieka aptverti.</string>
+    <string name="fusion_cleanup_uncertain">„Fusion Mode“ valymas neaiškus; kiti DSP lieka aptverti.</string>
+    <string name="fusion_handoff_unavailable">„Fusion“ režimas nepasiekiamas; išskirtinis perdavimas nepavyko arba išvalymas neaiškus.</string>
+    <string name="fusion_inventory_unavailable">„Fusion“ režimas nepasiekiamas: neužbaigtos atsargos arba per daug programų išskyrimų.</string>
+    <string name="fusion_stop_requested">Prašoma išjungti sintezės režimą; gali būti laukiama valymo.</string>
+    <string name="fusion_rules_update_failed">„Fusion Mode“ taisyklės atnaujinimas nepavyko; prašomos programos pasirinkimas nebuvo pritaikytas. Patikrinkite žurnalus.</string>
+    <string name="fusion_start_failed">Sujungimo režimas nepavyko: %1$s. Kitas DSP gali likti aptvertas; tikrinti žurnalus.</string>
+    <string name="fusion_started">Pradėtas sintezės režimas.</string>
+    <string name="fusion_updated">Fusion režimas atnaujintas.</string>
+    <string name="fusion_active">Sujungimo režimas aktyvus.</string>
+    <string name="fusion_work_profile_excluded">Darbo profilio garsas neįtrauktas, nes programos skelbimų vietos nepasiekiamos.</string>
+    <string name="fusion_system_sounds_excluded">Sistemos garsai neįtraukiami, nes išjungta per daug programų.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Sistemos garsumo keitimas negalimas: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Sistemos garsumo reguliavimas negalimas: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Režimo pakeitimo nepavyko įtraukti į eilę</string>
+    <string name="ldsp_vm_mode_change_failed">Režimo keitimas negalimas: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Sistemos garsumo pakeitimas buvo atmestas</string>
+    <string name="ldsp_vm_start_failed">Negalima paleisti garsumo valdymo: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Laukiama patvirtinto ankstesnio atkūrimo savininko išvalymo</string>
+    <string name="ldsp_vm_playback_connection_failed">Atkūrimo ryšys nepavyko: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Negalima išlaikyti atkūrimo nuosavybės teisės; buvo atsisakyta aktyvuoti</string>
+    <string name="ldsp_vm_hide_named_volume">Slėpti %1$s garsumą</string>
+    <string name="ldsp_vm_show_named_volume">Rodyti %1$s garsumą</string>
+</resources>

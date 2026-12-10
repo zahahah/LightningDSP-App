@@ -90,8 +90,8 @@ class VolumeDisplayOrderTest {
         assertTrue(ui.contains("VolumeDisplayOrder.visibleSystemStreams("))
         assertTrue(ui.contains("VolumeDisplayOrder.move(streamIds, from, to)"))
         assertTrue(ui.contains("showDspCard"))
-        assertTrue(ui.contains("Hide LightningDSP card"))
-        assertTrue(ui.contains("Back to LightningDSP"))
+        assertTrue(ui.contains("R.string.ldsp_vm_hide_dsp_card"))
+        assertTrue(ui.contains("R.string.ldsp_vm_back_to_app"))
         assertTrue(ui.contains("longPressTimeoutMillis"))
         assertTrue(ui.contains("enabled = controllable && !editing"))
     }

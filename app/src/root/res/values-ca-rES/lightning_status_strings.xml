@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">El relé de mode de fusió s\'ha aturat; la cobertura no està disponible fins que no torni a intentar-ho.</string>
+    <string name="fusion_relay_stopped_cleanup">El mode de fusió es va aturar amb una neteja incerta; un altre DSP roman tancat.</string>
+    <string name="fusion_cleanup_uncertain">La neteja del mode de fusió és incerta; un altre DSP roman tancat.</string>
+    <string name="fusion_handoff_unavailable">Mode de fusió no disponible; El lliurament exclusiu ha fallat o la neteja és incerta.</string>
+    <string name="fusion_inventory_unavailable">Mode Fusion no disponible: inventari incomplet o massa exclusions d\'aplicacions.</string>
+    <string name="fusion_stop_requested">S\'ha sol·licitat el mode de fusió desactivat; pot estar pendent de neteja.</string>
+    <string name="fusion_rules_update_failed">L\'actualització de la regla del mode de fusió ha fallat; la selecció de l\'aplicació sol·licitada no s\'ha aplicat. Comproveu els registres.</string>
+    <string name="fusion_start_failed">El mode de fusió ha fallat: %1$s. Altres DSP poden romandre tancats; comprovar els registres.</string>
+    <string name="fusion_started">S\'ha iniciat el mode de fusió.</string>
+    <string name="fusion_updated">Mode de fusió actualitzat.</string>
+    <string name="fusion_active">El mode de fusió està actiu.</string>
+    <string name="fusion_work_profile_excluded">L\'àudio del perfil de treball s\'exclou perquè l\'inventari d\'aplicacions no està disponible.</string>
+    <string name="fusion_system_sounds_excluded">S\'exclouen els sons del sistema perquè hi ha massa aplicacions desactivades.</string>
+    <string name="ldsp_vm_system_volume_change_failed">El canvi de volum del sistema no està disponible: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Ajust de volum del sistema no disponible: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">No s\'ha pogut posar en cua el canvi de mode</string>
+    <string name="ldsp_vm_mode_change_failed">Canvi de mode no disponible: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">S\'ha rebutjat el canvi de volum del sistema</string>
+    <string name="ldsp_vm_start_failed">No es pot iniciar la gestió del volum: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">S\'està esperant la neteja verificada del propietari anterior de la reproducció</string>
+    <string name="ldsp_vm_playback_connection_failed">La connexió de reproducció ha fallat: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">No es pot mantenir la propietat de la reproducció; s\'ha rebutjat l\'activació</string>
+    <string name="ldsp_vm_hide_named_volume">Amaga el volum %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Mostra el volum %1$s</string>
+</resources>

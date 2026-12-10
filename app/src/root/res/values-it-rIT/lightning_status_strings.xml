@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Relè della modalità Fusion interrotto; la copertura non è disponibile fino al nuovo tentativo.</string>
+    <string name="fusion_relay_stopped_cleanup">La modalità Fusion si è interrotta con una pulizia incerta; l\'altro DSP rimane recintato.</string>
+    <string name="fusion_cleanup_uncertain">La pulizia della modalità Fusion è incerta; l\'altro DSP rimane recintato.</string>
+    <string name="fusion_handoff_unavailable">Modalità fusione non disponibile; il trasferimento esclusivo non è riuscito o la pulizia è incerta.</string>
+    <string name="fusion_inventory_unavailable">Modalità Fusion non disponibile: inventario incompleto o troppe esclusioni di app.</string>
+    <string name="fusion_stop_requested">Modalità Fusion disattivata richiesta; la pulizia potrebbe essere in sospeso.</string>
+    <string name="fusion_rules_update_failed">Aggiornamento delle regole della modalità Fusion non riuscito; la selezione dell\'app richiesta non è stata applicata. Controlla i log.</string>
+    <string name="fusion_start_failed">Modalità fusione non riuscita: %1$s. Altri DSP potrebbero rimanere recintati; controllare i registri.</string>
+    <string name="fusion_started">È stata avviata la modalità Fusion.</string>
+    <string name="fusion_updated">Modalità Fusione aggiornata.</string>
+    <string name="fusion_active">La modalità Fusion è attiva.</string>
+    <string name="fusion_work_profile_excluded">L\'audio del profilo di lavoro è escluso perché l\'inventario dell\'app non è disponibile.</string>
+    <string name="fusion_system_sounds_excluded">I suoni di sistema sono esclusi perché troppe app sono disattivate.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Modifica del volume di sistema non disponibile: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Regolazione del volume del sistema non disponibile: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Impossibile mettere in coda il cambio di modalità</string>
+    <string name="ldsp_vm_mode_change_failed">Cambio modalità non disponibile: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">La modifica del volume del sistema è stata rifiutata</string>
+    <string name="ldsp_vm_start_failed">Impossibile avviare la gestione del volume: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">In attesa della pulizia verificata del precedente proprietario della riproduzione</string>
+    <string name="ldsp_vm_playback_connection_failed">Connessione per la riproduzione non riuscita: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Impossibile mantenere la proprietà della riproduzione; l\'attivazione è stata rifiutata</string>
+    <string name="ldsp_vm_hide_named_volume">Nascondi il volume %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Mostra il volume %1$s</string>
+</resources>

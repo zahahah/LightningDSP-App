@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Реле режиму Fusion зупинено; покриття недоступне до повторної спроби.</string>
+    <string name="fusion_relay_stopped_cleanup">Режим Fusion зупинено з невпевненим очищенням; інший DSP залишається огородженим.</string>
+    <string name="fusion_cleanup_uncertain">Очищення в режимі Fusion є невизначеним; інший DSP залишається огородженим.</string>
+    <string name="fusion_handoff_unavailable">Режим Fusion недоступний; ексклюзивна передача не вдалася або очищення непевне.</string>
+    <string name="fusion_inventory_unavailable">Режим Fusion недоступний: неповний інвентар або занадто багато виключень програм.</string>
+    <string name="fusion_stop_requested">Вимкнути режим Fusion; очищення може очікуватися.</string>
+    <string name="fusion_rules_update_failed">Помилка оновлення правила режиму Fusion; запитаний вибір програми не було застосовано. Перевірте журнали.</string>
+    <string name="fusion_start_failed">Помилка режиму Fusion: %1$s. Інші DSP можуть залишатися огородженими; перевірити журнали.</string>
+    <string name="fusion_started">Режим Fusion запущено.</string>
+    <string name="fusion_updated">Режим Fusion оновлено.</string>
+    <string name="fusion_active">Режим Fusion активний.</string>
+    <string name="fusion_work_profile_excluded">Аудіо в робочому профілі виключено, оскільки інвентаризація програми недоступна.</string>
+    <string name="fusion_system_sounds_excluded">Системні звуки виключено, оскільки забагато програм вимкнено.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Зміна гучності системи недоступна: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Системне регулювання гучності недоступне: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Не вдалося поставити зміну режиму в чергу</string>
+    <string name="ldsp_vm_mode_change_failed">Зміна режиму недоступна: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Зміну гучності системи відхилено</string>
+    <string name="ldsp_vm_start_failed">Не вдається запустити керування гучністю: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Очікування перевіреного очищення попереднього власника відтворення</string>
+    <string name="ldsp_vm_playback_connection_failed">Помилка підключення для відтворення: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Неможливо зберегти право власності на відтворення; в активації було відмовлено</string>
+    <string name="ldsp_vm_hide_named_volume">Приховати том %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Показати обсяг %1$s</string>
+</resources>

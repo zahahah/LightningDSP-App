@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Το ρελέ Fusion Mode σταμάτησε. Η κάλυψη δεν είναι διαθέσιμη μέχρι την επανάληψη.</string>
+    <string name="fusion_relay_stopped_cleanup">Η λειτουργία Fusion σταμάτησε με αβέβαιο καθαρισμό. άλλο DSP παραμένει περιφραγμένο.</string>
+    <string name="fusion_cleanup_uncertain">Η εκκαθάριση του Fusion Mode είναι αβέβαιη. άλλο DSP παραμένει περιφραγμένο.</string>
+    <string name="fusion_handoff_unavailable">Η λειτουργία Fusion δεν είναι διαθέσιμη. Η αποκλειστική μεταβίβαση απέτυχε ή η εκκαθάριση είναι αβέβαιη.</string>
+    <string name="fusion_inventory_unavailable">Η λειτουργία Fusion δεν είναι διαθέσιμη: ελλιπές απόθεμα ή πάρα πολλές εξαιρέσεις εφαρμογών.</string>
+    <string name="fusion_stop_requested">Ζητείται απενεργοποίηση λειτουργίας Fusion. μπορεί να εκκρεμεί η εκκαθάριση.</string>
+    <string name="fusion_rules_update_failed">Η ενημέρωση κανόνα Fusion Mode απέτυχε. δεν εφαρμόστηκε η ζητούμενη επιλογή εφαρμογής. Ελέγξτε τα αρχεία καταγραφής.</string>
+    <string name="fusion_start_failed">Η λειτουργία Fusion απέτυχε: %1$s. Άλλα DSP ενδέχεται να παραμείνουν περιφραγμένα. ημερολόγια ελέγχου.</string>
+    <string name="fusion_started">Η λειτουργία Fusion ξεκίνησε.</string>
+    <string name="fusion_updated">Η λειτουργία Fusion ενημερώθηκε.</string>
+    <string name="fusion_active">Η λειτουργία Fusion είναι ενεργή.</string>
+    <string name="fusion_work_profile_excluded">Ο ήχος προφίλ εργασίας εξαιρείται επειδή το απόθεμα της εφαρμογής δεν είναι διαθέσιμο.</string>
+    <string name="fusion_system_sounds_excluded">Οι ήχοι συστήματος εξαιρούνται επειδή πάρα πολλές εφαρμογές είναι απενεργοποιημένες.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Μη διαθέσιμη αλλαγή όγκου συστήματος: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Η ρύθμιση της έντασης του συστήματος δεν είναι διαθέσιμη: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Δεν ήταν δυνατή η ουρά αλλαγής λειτουργίας</string>
+    <string name="ldsp_vm_mode_change_failed">Η αλλαγή λειτουργίας δεν είναι διαθέσιμη: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Η αλλαγή όγκου συστήματος απορρίφθηκε</string>
+    <string name="ldsp_vm_start_failed">Δεν είναι δυνατή η εκκίνηση της διαχείρισης όγκου: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Αναμονή για επαληθευμένη εκκαθάριση του προηγούμενου κατόχου αναπαραγωγής</string>
+    <string name="ldsp_vm_playback_connection_failed">Η σύνδεση αναπαραγωγής απέτυχε: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Δεν είναι δυνατή η διατήρηση της ιδιοκτησίας αναπαραγωγής. η ενεργοποίηση απορρίφθηκε</string>
+    <string name="ldsp_vm_hide_named_volume">Απόκρυψη έντασης ήχου %1$s</string>
+    <string name="ldsp_vm_show_named_volume">Εμφάνιση έντασης ήχου %1$s</string>
+</resources>

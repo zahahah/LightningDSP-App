@@ -39,23 +39,34 @@ class SettingsAboutFragment : SettingsBaseFragment() {
         googlePlay?.isVisible = !isRoot()
         selfCheckUpdates?.isVisible = isRoot()
 
-        Translator.readLanguageMap(requireContext()).forEach { (cc, tls) ->
+        val context = requireContext()
+        val translators = Translator.readLanguageMap(context)
+        val lightningLocales = resources.getStringArray(R.array.lightningdsp_translation_locales).toSet()
+
+        (translators.keys + lightningLocales).forEach { cc ->
+            val credits = translators[cc].orEmpty().map {
+                it.name to Uri.parse("https://crowdin.com/profile/${it.username}")
+            } + if (cc in lightningLocales) {
+                listOf(getString(R.string.credits_lightning_zahah) to Uri.parse("https://github.com/zahahah"))
+            } else {
+                emptyList()
+            }
             translatorsGroup?.addPreference(Preference(requireContext()).apply {
                 val language = Locale.forLanguageTag(cc).getDisplayLanguage(requireContext().resources.configuration.locales[0])
                 val region = Locale.forLanguageTag(cc).getDisplayCountry(requireContext().resources.configuration.locales[0])
 
                 isIconSpaceReserved = false
                 title = if(region.isNullOrBlank()) language else "$language ($region)"
-                summary = tls.joinToString(", ") { it.name }
+                summary = credits.joinToString(", ") { it.first }
 
                 setOnPreferenceClickListener {
-                    if(tls.size == 1)
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://crowdin.com/profile/${tls[0].username}")))
+                    if(credits.size == 1)
+                        startActivity(Intent(Intent.ACTION_VIEW, credits[0].second))
                     else {
                         this@SettingsAboutFragment.context?.let { ctx ->
                             MaterialAlertDialogBuilder(ctx)
-                                .setItems(tls.map { it.name }.toTypedArray()) { dialogInterface, i ->
-                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://crowdin.com/profile/${tls[i].username}")))
+                                .setItems(credits.map { it.first }.toTypedArray()) { dialogInterface, i ->
+                                    startActivity(Intent(Intent.ACTION_VIEW, credits[i].second))
                                     dialogInterface.dismiss()
                                 }
                                 .setTitle(title)

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fusion_relay_stopped">Fusion Mode relæ stoppet; dækning er ikke tilgængelig, før du prøver igen.</string>
+    <string name="fusion_relay_stopped_cleanup">Fusion Mode stoppede med usikker oprydning; andre DSP forbliver indhegnet.</string>
+    <string name="fusion_cleanup_uncertain">Fusion Mode oprydning er usikker; andre DSP forbliver indhegnet.</string>
+    <string name="fusion_handoff_unavailable">Fusion Mode ikke tilgængelig; eksklusiv overdragelse mislykkedes, eller oprydning er usikker.</string>
+    <string name="fusion_inventory_unavailable">Fusion-tilstand er ikke tilgængelig: ufuldstændig beholdning eller for mange appekskluderinger.</string>
+    <string name="fusion_stop_requested">Fusion Mode fra anmodet; oprydning afventer muligvis.</string>
+    <string name="fusion_rules_update_failed">Fusion Mode regelopdatering mislykkedes; anmodet appvalg blev ikke anvendt. Tjek logfiler.</string>
+    <string name="fusion_start_failed">Fusionstilstand mislykkedes: %1$s. Andre DSP kan forblive indhegnet; kontrollere logs.</string>
+    <string name="fusion_started">Fusion Mode startede.</string>
+    <string name="fusion_updated">Fusion Mode opdateret.</string>
+    <string name="fusion_active">Fusion Mode er aktiv.</string>
+    <string name="fusion_work_profile_excluded">Arbejdsprofillyd er ekskluderet, fordi appbeholdningen ikke er tilgængelig.</string>
+    <string name="fusion_system_sounds_excluded">Systemlyde er udelukket, fordi for mange apps er slået fra.</string>
+    <string name="ldsp_vm_system_volume_change_failed">Systemvolumenændring ikke tilgængelig: %1$s</string>
+    <string name="ldsp_vm_system_volume_adjust_failed">Systemlydstyrkejustering er ikke tilgængelig: %1$s</string>
+    <string name="ldsp_vm_mode_queue_failed">Tilstandsændring kunne ikke sættes i kø</string>
+    <string name="ldsp_vm_mode_change_failed">Tilstandsændring ikke tilgængelig: %1$s</string>
+    <string name="ldsp_vm_system_volume_rejected">Ændring af systemvolumen blev afvist</string>
+    <string name="ldsp_vm_start_failed">Kan ikke starte volumenstyring: %1$s</string>
+    <string name="ldsp_vm_waiting_for_route_cleanup">Venter på bekræftet oprydning af den tidligere afspilningsejer</string>
+    <string name="ldsp_vm_playback_connection_failed">Afspilningsforbindelse mislykkedes: %1$s</string>
+    <string name="ldsp_vm_route_save_failed">Kan ikke fortsætte afspilningsejerskabet; aktivering blev afvist</string>
+    <string name="ldsp_vm_hide_named_volume">Skjul %1$s volumen</string>
+    <string name="ldsp_vm_show_named_volume">Vis %1$s volumen</string>
+</resources>
