@@ -5,7 +5,7 @@ module and companion app for shaping sound and managing volume. Keep your
 favorite music player. LightningDSP works alongside it.
 
 The latest stable releases are [module 6.7.5](https://github.com/zahahah/LightningDSP/releases/tag/v6.7.5)
-and [app 1.7.5](https://github.com/zahahah/LightningDSP-App/releases/tag/LightningDSPManager-1.7.5).
+and [app 1.7.6](https://github.com/zahahah/LightningDSP-App/releases/tag/LightningDSPManager-1.7.6).
 The module ZIP includes the signed root app. An APK by itself does not install
 the audio driver.
 

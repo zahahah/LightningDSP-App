@@ -4,9 +4,9 @@ object AndroidConfig {
     const val compileSdk = 35
     const val targetSdk = 34
 
-    const val versionName = "1.7.5"
+    const val versionName = "1.7.6"
     // Root flavor adds four; keep stable codes monotonic after beta builds.
-    const val versionCode = 167
+    const val versionCode = 168
 
     const val kotlinVersion = "2.1.0"
     const val kspVersion = "2.1.0-1.0.29"
