@@ -13,7 +13,6 @@
 extern "C" {
 #include "../EELStdOutExtension.h"
 #include <jdsp_header.h>
-#include <liblightningdsp.h>
 }
 
 // C interop
@@ -171,7 +170,6 @@ Java_lightning_dsp_interop_LightningDspWrapper_free(JNIEnv *env, jobject obj, jl
 
 extern "C" JNIEXPORT jint JNICALL
 Java_lightning_dsp_interop_LightningDspWrapper_getBenchmarkSize(JNIEnv *env, jobject obj) {
-    static_assert(MAX_BENCHMARK == LDSP_RUST_BENCHMARK_TABLE_SIZE);
     return MAX_BENCHMARK;
 }
 
@@ -183,12 +181,8 @@ Java_lightning_dsp_interop_LightningDspWrapper_runBenchmark(JNIEnv *env, jobject
     auto c0 = env->GetDoubleArrayElements(jc0, nullptr);
     auto c1 = env->GetDoubleArrayElements(jc1, nullptr);
 
-    // The active application engine is still JamesDSP. Keep its synchronous
-    // measurement and global table update, then mirror the resulting table to
-    // Rust so a later Rust-owned engine sees the user's current calibration.
     JamesDSP_Start_benchmark();
     JamesDSP_Save_benchmark(c0, c1);
-    ldsp_rust_load_global_benchmarks(c0, c1, LDSP_RUST_BENCHMARK_TABLE_SIZE);
 
     env->ReleaseDoubleArrayElements(jc0, c0, 0);
     env->ReleaseDoubleArrayElements(jc1, c1, 0);
@@ -203,7 +197,6 @@ Java_lightning_dsp_interop_LightningDspWrapper_loadBenchmark(JNIEnv *env, jobjec
     auto c1 = env->GetDoubleArrayElements(jc1, nullptr);
 
     JamesDSP_Load_benchmark(c0, c1);
-    ldsp_rust_load_global_benchmarks(c0, c1, LDSP_RUST_BENCHMARK_TABLE_SIZE);
 
     env->ReleaseDoubleArrayElements(jc0, c0, JNI_ABORT);
     env->ReleaseDoubleArrayElements(jc1, c1, JNI_ABORT);

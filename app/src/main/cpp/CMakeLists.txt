@@ -12,13 +12,6 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -ffunction-sections -fdata-sections -Ofa
 project(lightningdsplib LANGUAGES C)
 project(lightningdsp-wrapper LANGUAGES CXX)
 
-# The Rust cdylib is built for each selected Android ABI by Gradle before
-# externalNativeBuild configures this project. Keep its location explicit so
-# local and CI builds use the same generated artifacts.
-if(NOT DEFINED LDSP_RUST_ANDROID_LIB_DIR OR NOT DEFINED LDSP_RUST_INCLUDE_DIR)
-    message(FATAL_ERROR "LDSP_RUST_ANDROID_LIB_DIR and LDSP_RUST_INCLUDE_DIR must be supplied by Gradle")
-endif()
-
 include(libjdspimptoolbox/CMakeLists.txt)
 include(liblightningdsp-wrapper/CMakeLists.txt)
 

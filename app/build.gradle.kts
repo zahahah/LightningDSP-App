@@ -14,39 +14,11 @@ plugins {
 // set -Plightningdsp.modernXposed=false only for an intentional legacy compatibility build.
 val modernXposed = providers.gradleProperty("lightningdsp.modernXposed").map { it.toBooleanStrict() }.orElse(true).get()
 val xposedSources = if (modernXposed) "src/xposedModern" else "src/xposedLegacy"
-val rustAndroidFfiRepo = providers.gradleProperty("lightningdsp.rustRepo")
-    .orElse(file("../../LibLightningDSP-Rust").absoluteFile.normalize().absolutePath)
-val rustAndroidFfiOutput = layout.buildDirectory.dir("generated/rustAndroidJniLibs")
-val rustAndroidNdkDir = providers.gradleProperty("lightningdsp.ndkDir")
-    .orElse(providers.provider {
-        android.ndkDirectory.absolutePath
-    })
-
-val buildRustAndroidFfi = tasks.register<Exec>("buildRustAndroidFfi") {
-    val rustRepo = rustAndroidFfiRepo.get()
-    inputs.files(fileTree(rustRepo) {
-        include("Cargo.toml", "Cargo.lock", ".cargo/config.toml", "src/**", "android-ffi/**")
-        exclude("android-ffi/target/**", "android-ffi/build/**", "android-ffi/.omx/**")
-    })
-    inputs.file(file("${rustRepo}/tools/build_android_ffi.sh"))
-    inputs.property("rustAndroidNdkDir", rustAndroidNdkDir)
-    outputs.dir(rustAndroidFfiOutput)
-    doFirst {
-        commandLine(
-            "bash",
-            "${rustRepo}/tools/build_android_ffi.sh",
-            rustAndroidNdkDir.get(),
-            rustAndroidFfiOutput.get().asFile.absolutePath,
-        )
-    }
-}
 
 android {
 
     val SUPPORTED_ABIS = setOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
     compileSdk = AndroidConfig.compileSdk
-    // Keep the Rust linker and Gradle/CMake on the same tested Android toolchain.
-    ndkVersion = "27.0.12077973"
     project.setProperty("archivesBaseName", "RootlessLightningDSP-v${AndroidConfig.versionName}")
 
     defaultConfig {
@@ -67,8 +39,6 @@ android {
         externalNativeBuild {
             cmake {
                 arguments.addAll(listOf("-DANDROID_ARM_NEON=ON"))
-                arguments.add("-DLDSP_RUST_ANDROID_LIB_DIR=${rustAndroidFfiOutput.get().asFile.absolutePath}")
-                arguments.add("-DLDSP_RUST_INCLUDE_DIR=${rustAndroidFfiRepo.get()}/android-ffi/include")
                 cFlags.add("-std=gnu11 -Wno-incompatible-pointer-types -Wno-implicit-int -Wno-implicit-function-declaration")
             }
         }
@@ -346,12 +316,10 @@ val applyLightningDspPatches = tasks.register("applyLightningDspPatches") {
 val applyPostGainPatch = tasks.register("applyLightningDspPostGainPatch") {
     dependsOn(applyLightningDspPatches)
 }
-tasks.named("preBuild").configure {
-    dependsOn(applyPostGainPatch, buildRustAndroidFfi)
-}
+tasks.named("preBuild").configure { dependsOn(applyPostGainPatch) }
 tasks.configureEach {
     if (name.startsWith("configureCMake") || name.startsWith("buildCMake") ||
         name.startsWith("externalNativeBuild")) {
-        dependsOn(applyPostGainPatch, buildRustAndroidFfi)
+        dependsOn(applyPostGainPatch)
     }
 }
