@@ -6,7 +6,6 @@ Here’s what changed since 1.7.5.
 - Retry now calls the recovery script from the installed LightningDSP module path.
 
 ### DSP and localization
-- Keep the Rust DSP library staged for all supported APK ABIs while the existing C engine remains responsible for audio processing.
 - Keep the DSP source pinned to a CI-reachable upstream revision and retain the tested DSP patches.
 - Make LightningDSP controls and runtime messages available across all supported locales, with translator credits preserved.
 
