@@ -69,10 +69,19 @@ public final class SystemUiVolumePanelHook {
     }
 
     public static void install(HookBackend backend, String packageName, String processName) {
-        // SystemUI also runs auxiliary processes (for example :screenshot).
-        // Only its main process owns the volume dialog and may host our window.
-        if (!SYSTEM_UI.equals(packageName) || !SYSTEM_UI.equals(processName)) return;
         if (Build.VERSION.SDK_INT < 30) return;
+        // LibXposed may dispatch package callbacks for packages loaded into the
+        // current process, not only the process's primary package. This hook is
+        // process-owned: only the main SystemUI process owns the volume dialog.
+        // Use Android's live process identity instead of coupling installation
+        // to whichever package callback happened to arrive first.
+        String currentProcess = Build.VERSION.SDK_INT >= 28 ? Application.getProcessName() : processName;
+        if (currentProcess == null || currentProcess.isEmpty()) currentProcess = processName;
+        if (!SystemUiHookTargetPolicy.isMainProcess(currentProcess)) {
+            if (DiagnosticMode.isEnabled() && SYSTEM_UI.equals(packageName))
+                HookPlatform.log("LightningDSP SystemUI volume panel ignored callback for process=" + currentProcess);
+            return;
+        }
         // Package-ready can be dispatched again as its splits are loaded.
         // Do not clear a live readiness receipt or spawn a second startup chain.
         if (!startupScheduled.compareAndSet(false, true)) return;

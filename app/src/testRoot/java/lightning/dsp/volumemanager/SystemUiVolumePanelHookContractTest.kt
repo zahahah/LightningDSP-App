@@ -46,7 +46,9 @@ class SystemUiVolumePanelHookContractTest {
             "src/root/java/lightning/dsp/interop/AudioCompatibilityHook.java").readText()
         assertTrue(hook.contains("com.android.systemui.volume.VolumeDialogControllerImpl"))
         assertTrue(hook.contains("com.android.systemui.volume.VolumeDialogControl"))
-        assertTrue(hook.contains("if (!SYSTEM_UI.equals(packageName) || !SYSTEM_UI.equals(processName)) return"))
+        assertTrue(hook.contains("Application.getProcessName()"))
+        assertTrue(hook.contains("SystemUiHookTargetPolicy.isMainProcess(currentProcess)"))
+        assertFalse(hook.contains("!SYSTEM_UI.equals(packageName) || !SYSTEM_UI.equals(processName)"))
         assertTrue(host.contains("Application.getProcessName()"))
         assertTrue(compatibility.contains("private static boolean isPlatformHookTarget"))
         assertTrue(compatibility.contains("\"android\".equals(packageName)"))
@@ -59,7 +61,6 @@ class SystemUiVolumePanelHookContractTest {
         assertTrue(hook.contains("CONTROLLER_RETRY_MS = 500L"))
         val startupGuard = "if (!startupScheduled.compareAndSet(false, true)) return;"
         assertTrue(hook.contains(startupGuard))
-        assertTrue(hook.indexOf("equals(processName)) return") < hook.indexOf(startupGuard))
         assertTrue(hook.indexOf(startupGuard) < hook.indexOf("clearReadinessMarker(application);"))
         assertTrue(hook.contains("SystemUiHookReadiness.clear(application, Process.myPid())"))
         assertTrue(hook.contains("could not clear stale readiness receipt"))

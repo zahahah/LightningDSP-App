@@ -1,12 +1,20 @@
 package lightning.dsp.volumemanager
 
 import lightning.dsp.volumemanager.backend.SystemUiHookReadinessPolicy
+import lightning.dsp.volumemanager.backend.SystemUiHookTargetPolicy
 import lightning.dsp.volumemanager.backend.SystemUiPanelDefaultPolicy
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SystemUiHookReadinessPolicyTest {
+    @Test fun volumeHookTargetsTheMainSystemUiProcessIndependentOfPackageCallbacks() {
+        assertTrue(SystemUiHookTargetPolicy.isMainProcess("com.android.systemui"))
+        assertFalse(SystemUiHookTargetPolicy.isMainProcess("com.android.systemui:screenshot"))
+        assertFalse(SystemUiHookTargetPolicy.isMainProcess("com.lightning.dsp"))
+        assertFalse(SystemUiHookTargetPolicy.isMainProcess(null))
+    }
+
     @Test fun readinessCanOnlyBePublishedByTheLiveSystemUiCaller() {
         assertTrue(SystemUiHookReadinessPolicy.canRegister(
             callerUid = 1000, systemUiUid = 1000, callerPid = 4321, claimedPid = 4321))

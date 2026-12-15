@@ -39,3 +39,11 @@ internal object SystemUiHookReadinessPolicy {
     fun canRead(callerUid: Int, appUid: Int, systemUiUid: Int): Boolean =
         callerUid == 0 || callerUid == appUid || (systemUiUid >= 0 && callerUid == systemUiUid)
 }
+
+internal object SystemUiHookTargetPolicy {
+    private const val SYSTEM_UI_PROCESS = "com.android.systemui"
+
+    /** The replacement belongs to the main process, not a package callback within that process. */
+    @JvmStatic
+    fun isMainProcess(processName: String?): Boolean = processName == SYSTEM_UI_PROCESS
+}
