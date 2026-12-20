@@ -229,6 +229,9 @@ Törlés</string>
     <string name="session_continuous_polling">Folyamatos lekérdezés kényszerítése</string>
     <string name="session_continuous_polling_off">Csak a munkamenet eseményeit figyelje a rendszerből</string>
     <string name="session_continuous_polling_on">Folyamatosan sorolja fel az audio munkameneteket</string>
+    <string name="audio_format_fusion_auto_suspend">A Fusion automatikus felfüggesztése tétlenség esetén</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Ha a képernyő ki van kapcsolva, és 30 másodpercig nem halad át hang a Fusion módon keresztül, a Fusion energiatakarékossági okból felfüggeszti a működését. A képernyő újbóli bekapcsolásakor folytatja a működést. A felfüggesztés alatt elindított hang az Android szokásos hangútvonalán halad, amíg a Fusion újra működésbe nem lép.</string>
+    <string name="fusion_auto_suspended">A Fusion működése szünetel, amíg a képernyő ki van kapcsolva. A képernyő újbóli bekapcsolásakor a Fusion folytatja a működését.</string>
     <string name="backup_settings">Mentés és visszaállítás</string>
     <!-- Theme names -->
     <string name="theme_default">Alapértelmezett</string>

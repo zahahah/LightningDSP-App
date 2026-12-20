@@ -256,6 +256,9 @@
     <string name="audio_format_header">Ses işleme</string>
     <string name="audio_format_section_header">Tercih edilen ses formatı</string>
     <string name="audio_format_processing_header">Ses işleme seçenekleri</string>
+    <string name="audio_format_fusion_auto_suspend">Boştayken Fusion\'ı otomatik olarak askıya al</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Ekran kapalıyken 30 saniye boyunca Fusion üzerinden ses geçmezse Fusion, boştaki güç tüketimini azaltmak için askıya alınır. Ekran açıldığında yeniden çalışmaya başlar. Fusion askıdayken başlayan sesler, Fusion yeniden çalışana kadar Android\'in normal ses yolunu kullanır.</string>
+    <string name="fusion_auto_suspended">Ekran kapalıyken Fusion askıda. Ekran açıldığında yeniden çalışmaya başlayacak.</string>
     <string name="audio_format_processing_legacy">Eski mod</string>
     <string name="audio_format_processing_legacy_on">Genel olarak oturumu 0\'a ekle (kullanımdan kaldırıldı)</string>
     <string name="audio_format_processing_legacy_off">Her uygulamaya ayrı ayrı iliştirin</string>

@@ -269,6 +269,9 @@ Graphic eq</string>
     <string name="audio_format_section_header">Preferowany format audio</string>
     <string name="audio_format_processing_header">Opcje przetwarzania dźwięku</string>
     <string name="audio_format_processing_legacy">Tryb Legacy</string>
+    <string name="audio_format_fusion_auto_suspend">Automatycznie wstrzymuj Fusion w razie bezczynności</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Jeśli ekran jest wyłączony i przez 30 sekund żaden dźwięk nie przechodzi przez Fusion, tryb Fusion zostaje wstrzymany, aby oszczędzać energię. Wznawia działanie po ponownym włączeniu ekranu. Dźwięk, którego odtwarzanie rozpocznie się w trakcie wstrzymania, jest kierowany standardową trasą audio systemu Android do czasu wznowienia działania Fusion.</string>
+    <string name="fusion_auto_suspended">Tryb Fusion jest wstrzymany, gdy ekran jest wyłączony. Wznowi działanie po ponownym włączeniu ekranu.</string>
     <string name="audio_format_processing_legacy_on">Dołącz globalnie do sesji 0 (przestarzałe)</string>
     <string name="audio_format_processing_legacy_off">Dołącz do każdej aplikacji indywidualnie</string>
     <string name="audio_format_enhanced_processing">Ulepszone przetwarzanie</string>

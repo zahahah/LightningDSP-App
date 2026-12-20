@@ -267,6 +267,9 @@
     <string name="audio_format_header">Pemrosesan audio</string>
     <string name="audio_format_section_header">Format audio pilihan</string>
     <string name="audio_format_processing_header">Pemroses audio idle</string>
+    <string name="audio_format_fusion_auto_suspend">Jeda Fusion secara otomatis saat tidak aktif</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Jika layar mati dan tidak ada audio yang melewati Fusion selama 30 detik, Fusion akan dijeda untuk menghemat daya saat tidak aktif. Fusion kembali aktif saat layar menyala. Audio yang mulai diputar saat Fusion dijeda menggunakan jalur audio normal Android hingga Fusion kembali aktif.</string>
+    <string name="fusion_auto_suspended">Fusion dijeda selama layar mati. Fusion akan kembali aktif saat layar menyala.</string>
     <string name="audio_format_processing_legacy">Mode Legacy</string>
     <string name="audio_format_processing_legacy_on">Sandingkan secara global ke sesi 0 (usang)</string>
     <string name="audio_format_processing_legacy_off">Sandingkan untuk setiap aplikasi satu per satu</string>

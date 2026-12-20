@@ -265,6 +265,9 @@
     <string name="audio_format_section_header">Preferovaný formát zvuku</string>
     <string name="audio_format_processing_header">Možnosti zpracování zvuku</string>
     <string name="audio_format_processing_legacy">Režim kompatability</string>
+    <string name="audio_format_fusion_auto_suspend">Automaticky pozastavit Fusion při nečinnosti</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Pokud je obrazovka vypnutá a po dobu 30 sekund přes Fusion neprochází žádný zvuk, Fusion se kvůli úspoře energie pozastaví. Po opětovném rozsvícení obrazovky se Fusion znovu aktivuje. Zvuk, který se začne přehrávat během pozastavení, používá běžnou zvukovou cestu Androidu, dokud se Fusion znovu neaktivuje.</string>
+    <string name="fusion_auto_suspended">Fusion je pozastavený, dokud je obrazovka vypnutá. Znovu se aktivuje, jakmile se obrazovka rozsvítí.</string>
     <string name="audio_format_processing_legacy_on">Připojit globálně k relaci 0 (zastaralé)</string>
     <string name="audio_format_processing_legacy_off">Připojit k každé aplikaci jednotlivě</string>
     <string name="audio_format_enhanced_processing">Vylepšené zpracování</string>

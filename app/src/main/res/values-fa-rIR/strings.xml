@@ -13,6 +13,9 @@
     <!-- Rootless flavor -->
     <!-- Root flavor -->
     <!-- Settings -->
+    <string name="audio_format_fusion_auto_suspend">توقف موقت خودکار Fusion در حالت بیکار</string>
+    <string name="audio_format_fusion_auto_suspend_summary">اگر صفحه خاموش باشد و تا ۳۰ ثانیه هیچ صدایی از Fusion عبور نکند، Fusion برای کاهش مصرف انرژی در حالت بیکار موقتاً متوقف می‌شود و با روشن شدن صفحه دوباره شروع به کار می‌کند. صدایی که پخش آن هنگام توقف شروع می‌شود، تا شروع دوبارهٔ کار Fusion از مسیر معمول صدای اندروید عبور می‌کند.</string>
+    <string name="fusion_auto_suspended">تا وقتی صفحه خاموش است، Fusion موقتاً متوقف می‌ماند. با روشن شدن صفحه دوباره شروع به کار می‌کند.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

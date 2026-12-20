@@ -96,6 +96,9 @@
     <string name="limit_tested_devices_title">Testatut laitteet</string>
     <!-- Settings -->
     <string name="title_activity_settings">Asetukset</string>
+    <string name="audio_format_fusion_auto_suspend">Keskeytä Fusion automaattisesti, kun se ei ole käytössä</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Jos näyttö on sammutettu eikä ääntä reititetä Fusionin kautta 30 sekuntiin, Fusion keskeyttää toimintansa virran säästämiseksi. Fusion jatkaa toimintaansa, kun näyttö syttyy uudelleen. Keskeytyksen aikana käynnistyvä ääni kulkee Androidin tavallista äänireittiä pitkin, kunnes Fusion jatkaa toimintaansa.</string>
+    <string name="fusion_auto_suspended">Fusionin toiminta on keskeytetty, kun näyttö on pois päältä. Fusion jatkaa toimintaansa, kun näyttö syttyy uudelleen.</string>
     <string name="audio_format_buffer_size">Puskurin koko</string>
     <string name="autostart_service_at_boot">Avaa käynnistyksen jälkeen</string>
     <string name="autostart_service_at_boot_off">Älä aloita palvelua automaattisesti käynnistyksen jälkeen</string>

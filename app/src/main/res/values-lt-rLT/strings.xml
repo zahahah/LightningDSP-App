@@ -13,6 +13,9 @@
     <!-- Rootless flavor -->
     <!-- Root flavor -->
     <!-- Settings -->
+    <string name="audio_format_fusion_auto_suspend">Automatiškai pristabdyti „Fusion“, kai nenaudojamas</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Jei ekranas išjungtas ir 30 sekundžių garsas nenukreipiamas per „Fusion“, režimas pristabdomas, kad būtų taupoma energija. Jis vėl pradeda veikti įjungus ekraną. Jei atkūrimas pradedamas režimui esant pristabdytam, garsas nukreipiamas įprastu „Android“ maršrutu, kol „Fusion“ vėl pradeda veikti.</string>
+    <string name="fusion_auto_suspended">„Fusion“ pristabdytas, kol ekranas išjungtas. Jis vėl pradės veikti įjungus ekraną.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

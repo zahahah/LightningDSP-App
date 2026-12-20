@@ -15,6 +15,9 @@
     <!-- Root flavor -->
     <!-- Settings -->
     <string name="title_activity_settings">Nastavenia</string>
+    <string name="audio_format_fusion_auto_suspend">Automaticky pozastaviť Fusion pri nečinnosti</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Ak je obrazovka vypnutá a cez Fusion 30 sekúnd neprechádza žiadny zvuk, Fusion sa pozastaví, aby šetril energiu. Činnosť obnoví, keď sa obrazovka znova rozsvieti. Zvuk, ktorý sa začne prehrávať počas pozastavenia, sa smeruje bežnou zvukovou cestou v Androide, kým Fusion neobnoví činnosť.</string>
+    <string name="fusion_auto_suspended">Fusion je pozastavený, kým je obrazovka vypnutá. Činnosť obnoví, keď sa obrazovka znova rozsvieti.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

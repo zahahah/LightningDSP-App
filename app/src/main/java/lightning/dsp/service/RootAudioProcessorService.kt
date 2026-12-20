@@ -141,12 +141,12 @@ open class RootAudioProcessorService : BaseAudioProcessorService(), KoinComponen
         notificationManager = getSystemService<NotificationManager>()!!
         if (isRoot()) {
             ensureMixerFallback()
-            fusionMode = FusionModeModeController(this, ::acquireMixerExclusive) { message ->
+            fusionMode = FusionModeModeController(this, ::acquireMixerExclusive) { message, notifyUser ->
                 backgroundScope.launch {
                     fusionModeStatus = message
                     if (app.isFusionMode) {
                         updateServiceNotification()
-                        android.widget.Toast.makeText(applicationContext, message, android.widget.Toast.LENGTH_LONG).show()
+                        if (notifyUser) android.widget.Toast.makeText(applicationContext, message, android.widget.Toast.LENGTH_LONG).show()
                     }
                 }
             }

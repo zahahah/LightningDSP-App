@@ -18,6 +18,7 @@ internal class FusionModeSupervisor(
     private val prepareEffect: (Int) -> AutoCloseable?,
     private val mayRoute: () -> Boolean = { true },
     private val directPolicyUpdates: Boolean = false,
+    private val onPlaybackIdleStateChanged: (Long, Boolean) -> Unit = { _, _ -> },
     private val onUnexpectedExit: (Boolean) -> Unit = {},
 ) : AutoCloseable {
     private var child: Process? = null
@@ -28,10 +29,13 @@ internal class FusionModeSupervisor(
     private var responsesDrained = CountDownLatch(0)
     private var responses: ArrayBlockingQueue<String>? = null
     private var updateId = 0L
+    private var idleSuspendRequestId = 0L
+    private var generation = 0L
     @Volatile var lastFailureReason: String? = null
         private set
 
     @Synchronized fun start(): Boolean {
+        val processGeneration = ++generation
         lastFailureReason = null
         if (child != null || exclusive != null) return false
         routeMayBeRegistered.set(false)
@@ -64,6 +68,14 @@ internal class FusionModeSupervisor(
                         val line = readBoundedLine(reader) ?: break
                         if (line.startsWith("APP_MIXER:RELEASED")) ack.set(true)
                         if (line == "APP_MIXER:ROUTING") routeMayBeRegistered.set(true)
+                        if (line == "APP_MIXER:PLAYBACK_IDLE") {
+                            onPlaybackIdleStateChanged(processGeneration, true)
+                            continue
+                        }
+                        if (line == "APP_MIXER:PLAYBACK_ACTIVE") {
+                            onPlaybackIdleStateChanged(processGeneration, false)
+                            continue
+                        }
                         if (!lines.offer(line)) break
                     }
                 } catch (error: IOException) {
@@ -111,6 +123,49 @@ internal class FusionModeSupervisor(
 
     @Synchronized fun isActive(): Boolean = child?.isAlive == true
     @Synchronized fun hasOwner(): Boolean = child != null || exclusive != null
+    @Synchronized fun currentGeneration(): Long = generation
+
+    /** Requests a final state check on the relay thread before the owner is stopped. */
+    @Synchronized fun suspendIfPlaybackIdle(timeoutMs: Long = 3_000): Boolean? {
+        val process = child ?: return null
+        val lines = responses ?: return null
+        if (!process.isAlive || timeoutMs <= 0) return null
+        val id = ++idleSuspendRequestId
+        return try {
+            process.outputStream.write("SUSPEND_IF_IDLE $id\n".toByteArray(Charsets.US_ASCII))
+            process.outputStream.flush()
+            val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+            while (true) {
+                val remaining = deadline - System.nanoTime()
+                if (remaining <= 0) break
+                val line = lines.poll(remaining, TimeUnit.NANOSECONDS) ?: break
+                if (line == "APP_MIXER:EOF") break
+                val prefix = "APP_MIXER:SUSPEND_DECISION $id "
+                if (line.startsWith(prefix)) {
+                    when (line.removePrefix(prefix)) {
+                        "IDLE" -> return true
+                        "ACTIVE" -> return false
+                        else -> {
+                            lastFailureReason = "idle-suspend confirmation was malformed"
+                            break
+                        }
+                    }
+                }
+                if (line.startsWith("APP_MIXER:FAILED ")) {
+                    lastFailureReason = line.removePrefix("APP_MIXER:FAILED ").take(160)
+                    break
+                }
+            }
+            runCatching {
+                process.outputStream.write("CANCEL_SUSPEND $id\n".toByteArray(Charsets.US_ASCII))
+                process.outputStream.flush()
+            }
+            null
+        } catch (error: Exception) {
+            lastFailureReason = "idle-suspend confirmation failed: ${error.javaClass.simpleName}"
+            null
+        }
+    }
 
     /** Changes the registered mix without closing the shared playback path. */
     @Synchronized fun updateExclusions(exclusions: Set<Int>): Boolean = updateRules(exclusions, false)

@@ -67,6 +67,20 @@ internal data class FusionModeExperimentConfig(
     }
 }
 
+/** Guard for the Fusion-only idle suspension lifecycle. */
+internal object FusionModeAutoSuspendPolicy {
+    const val IDLE_SCREEN_OFF_TIMEOUT_MILLIS = 30_000L
+
+    fun shouldArm(enabled: Boolean, fusionRequested: Boolean, relayRunning: Boolean,
+                  screenInteractive: Boolean, playbackIdle: Boolean,
+                  screenEventsAvailable: Boolean = true): Boolean =
+        enabled && fusionRequested && relayRunning && !screenInteractive && playbackIdle && screenEventsAvailable
+
+    fun shouldResume(fusionRequested: Boolean, screenInteractive: Boolean,
+                     suspendedForIdle: Boolean): Boolean =
+        fusionRequested && screenInteractive && suspendedForIdle
+}
+
 /** One fixed-size buffer; partial writes are drained before reading the next block. */
 internal object FusionModePcmRelay {
     // A few PCM16 counts are below -78 dBFS and can come from DSP quantization noise.
@@ -89,12 +103,17 @@ internal object FusionModePcmRelay {
         hasActiveSourcePlayback: () -> Boolean? = { null },
         onPlaybackIdle: () -> Unit = {},
         onPlaybackResume: () -> Unit = {},
+        onPlaybackStateChanged: (Boolean) -> Unit = {},
+        shouldSuspendWhenIdle: () -> Long? = { null },
+        onIdleSuspendDecision: (Long, Boolean) -> Unit = { _, _ -> },
+        suspendConfirmationNanos: Long = 100_000_000L,
         startPlaybackIdle: Boolean = false,
         hasPlaybackTail: (ShortArray, Int) -> Boolean = { _, _ -> false },
         shouldDrainAfterPause: () -> Boolean = { false },
     ): Counts {
         require(buffer.isNotEmpty() && buffer.size <= 65536)
-        require(maxWriteStallNanos > 0 && progressIntervalNanos > 0 && idlePlaybackTimeoutNanos > 0)
+        require(maxWriteStallNanos > 0 && progressIntervalNanos > 0 && idlePlaybackTimeoutNanos > 0 &&
+            suspendConfirmationNanos >= 0)
         val queue = ShortArray(buffer.size * 4)
         var head = 0
         var queued = 0
@@ -108,10 +127,15 @@ internal object FusionModePcmRelay {
         var lastReport = nowNanos()
         var lastActivity = lastReport
         var playbackIdle = startPlaybackIdle
+        var suspendStateIdle = startPlaybackIdle
+        onPlaybackStateChanged(playbackIdle)
         var drainingAfterPause = false
         var lastRead = lastReport
         var lastWriteProgress = lastReport
         var maxReadGap = 0L
+        var evaluatedSuspendId = 0L
+        var confirmingSuspendId = 0L
+        var suspendConfirmStartedNanos = 0L
         while (shouldContinue()) {
             var progressed = false
             // Unlike the serial pump, a partial/zero write does not prevent the
@@ -141,6 +165,8 @@ internal object FusionModePcmRelay {
                         if (playbackIdle) {
                             onPlaybackResume()
                             playbackIdle = false
+                            suspendStateIdle = false
+                            onPlaybackStateChanged(false)
                         }
                         if (queued == 0) lastWriteProgress = now
                         val tail = (head + queued) % queue.size
@@ -173,7 +199,15 @@ internal object FusionModePcmRelay {
             }
             val now = nowNanos()
             val platformActive = hasActiveSourcePlayback()
-            if (platformActive == true) lastActivity = now
+            if (platformActive == true) {
+                lastActivity = now
+                // Playback discovery can become active before PCM arrives. Mark
+                // suspension eligibility active without starting AudioTrack early.
+                if (suspendStateIdle) {
+                    suspendStateIdle = false
+                    onPlaybackStateChanged(false)
+                }
+            }
             if (drainingAfterPause && (platformActive != false || !shouldDrainAfterPause())) {
                 drainingAfterPause = false
             }
@@ -181,7 +215,31 @@ internal object FusionModePcmRelay {
                 (drainingAfterPause || now - lastActivity >= idlePlaybackTimeoutNanos)) {
                 onPlaybackIdle()
                 playbackIdle = true
+                suspendStateIdle = true
+                onPlaybackStateChanged(true)
                 drainingAfterPause = false
+            }
+            if (playbackIdle && !suspendStateIdle && queued == 0 && platformActive != true &&
+                now - lastActivity >= idlePlaybackTimeoutNanos) {
+                suspendStateIdle = true
+                onPlaybackStateChanged(true)
+            }
+            val suspendId = shouldSuspendWhenIdle()
+            if (suspendId != null && suspendId > evaluatedSuspendId) {
+                val sufficientlyIdle = playbackIdle && queued == 0 && platformActive != true &&
+                    now - lastActivity >= idlePlaybackTimeoutNanos
+                if (!sufficientlyIdle) {
+                    evaluatedSuspendId = suspendId
+                    confirmingSuspendId = 0L
+                    onIdleSuspendDecision(suspendId, false)
+                } else if (confirmingSuspendId != suspendId) {
+                    confirmingSuspendId = suspendId
+                    suspendConfirmStartedNanos = now
+                } else if (now - suspendConfirmStartedNanos >= suspendConfirmationNanos) {
+                    evaluatedSuspendId = suspendId
+                    onIdleSuspendDecision(suspendId, true)
+                    return Counts(readSamples, writtenSamples, discardedSilentSamples, discardedPostPauseSamples)
+                }
             }
             if (now - lastReport >= progressIntervalNanos) {
                 onProgress(now, Counts(readSamples, writtenSamples, discardedSilentSamples, discardedPostPauseSamples),

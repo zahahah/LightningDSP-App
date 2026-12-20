@@ -268,6 +268,9 @@
     <string name="audio_format_header">การประมวลผลเสียง</string>
     <string name="audio_format_section_header">รูปแบบเสียงที่ต้องการ</string>
     <string name="audio_format_processing_header">ตัวเลือกการประมวลผลเสียง</string>
+    <string name="audio_format_fusion_auto_suspend">พักการทำงานของ Fusion อัตโนมัติเมื่อไม่ได้ใช้งาน</string>
+    <string name="audio_format_fusion_auto_suspend_summary">หากไม่มีเสียงผ่าน Fusion เป็นเวลา 30 วินาทีขณะที่หน้าจอดับ Fusion จะพักการทำงานเพื่อลดการใช้พลังงานขณะไม่ได้ใช้งาน และจะกลับมาทำงานเมื่อหน้าจอสว่างขึ้น เสียงที่เริ่มเล่นระหว่างที่ Fusion พักการทำงานจะใช้เส้นทางเสียงตามปกติของ Android จนกว่า Fusion จะกลับมาทำงาน</string>
+    <string name="fusion_auto_suspended">Fusion พักการทำงานอยู่ขณะที่หน้าจอดับ และจะกลับมาทำงานเมื่อหน้าจอสว่างขึ้น</string>
     <string name="audio_format_processing_legacy">โหมดดั้งเดิม</string>
     <string name="audio_format_processing_legacy_on">แนบส่วนกลางกับเซสชัน 0 (เลิกใช้แล้ว)</string>
     <string name="audio_format_processing_legacy_off">แนบกับแต่ละแอปแยกกัน</string>

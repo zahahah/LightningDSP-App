@@ -588,6 +588,9 @@
     <string name="audio_format_processing_global">Modo Global</string>
     <string name="audio_format_processing_global_summary">Aplica os efeitos ao mixer padrão do Android. Não permite controlar os efeitos por app.</string>
     <string name="audio_format_fusion_options_header">Opções do modo Fusion</string>
+    <string name="audio_format_fusion_auto_suspend">Suspender o Fusion automaticamente quando ocioso</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Após 30 segundos sem áudio roteado com a tela apagada, o Fusion é suspenso para economizar energia em repouso e volta a funcionar quando a tela acende. Se a reprodução começar durante a suspensão, o áudio segue a rota padrão do Android até o Fusion voltar a funcionar.</string>
+    <string name="fusion_auto_suspended">O Fusion fica suspenso enquanto a tela está apagada. Ele volta a funcionar quando a tela acender.</string>
     <string name="audio_format_fusion_stability_mode">Aumentar o buffer do Fusion</string>
     <string name="audio_format_fusion_stability_mode_summary">Permite que o buffer de saída aumente de 30 a 80 ms, o que adiciona atraso. Se houver falhas no áudio, isso pode ajudar a reduzi-las. Reinicie o modo Fusion após alterar esta opção.</string>
     <string name="audio_format_fusion_media_key_toggle">Botões de mídia do fone no Fusion</string>

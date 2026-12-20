@@ -267,6 +267,9 @@
     <string name="audio_format_header">音频处理</string>
     <string name="audio_format_section_header">首选音频格式</string>
     <string name="audio_format_processing_header">音频处理选项</string>
+    <string name="audio_format_fusion_auto_suspend">空闲时自动暂停 Fusion</string>
+    <string name="audio_format_fusion_auto_suspend_summary">屏幕关闭期间，如果连续 30 秒没有音频经过 Fusion，Fusion 将暂停以降低空闲功耗，并在屏幕唤醒时恢复运行。暂停期间开始播放的音频会走 Android 的常规音频路径，直到 Fusion 恢复运行。</string>
+    <string name="fusion_auto_suspended">屏幕关闭期间，Fusion 已暂停。屏幕唤醒后将恢复运行。</string>
     <string name="audio_format_processing_legacy">传统模式</string>
     <string name="audio_format_processing_legacy_on">将全局附加到会话 0 (已作废)</string>
     <string name="audio_format_processing_legacy_off">单独附加到每个应用程序</string>

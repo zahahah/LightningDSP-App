@@ -186,6 +186,9 @@
     <string name="onboarding_perm_notification_title">Aviseringsbehörighet</string>
     <!-- Settings -->
     <string name="title_activity_settings">Inställningar</string>
+    <string name="audio_format_fusion_auto_suspend">Pausa Fusion automatiskt vid inaktivitet</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Om skärmen är avstängd och inget ljud har dirigerats via Fusion på 30 sekunder pausas Fusion för att spara ström. Fusion återupptas när skärmen tänds igen. Ljud som börjar spelas upp under pausen går via Androids vanliga ljudväg tills Fusion återupptas.</string>
+    <string name="fusion_auto_suspended">Fusion-läget är pausat medan skärmen är avstängd. Det återupptas när skärmen tänds igen.</string>
     <string name="backup_settings">Säkerhetskopiera och återställ</string>
     <!-- Theme names -->
     <string name="theme_default">Förvald</string>

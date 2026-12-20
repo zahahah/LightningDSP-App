@@ -16,6 +16,9 @@
     <!-- Root flavor -->
     <!-- Settings -->
     <string name="title_activity_settings">Поставке</string>
+    <string name="audio_format_fusion_auto_suspend">Аутоматски паузирај Fusion када мирује</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Ако звук не пролази кроз Fusion 30 секунди док је екран искључен, Fusion паузира рад да би уштедео енергију и наставља с радом када се екран укључи. Ако репродукција почне током паузе, звук се усмерава уобичајеном путањом Android-а док Fusion не настави с радом.</string>
+    <string name="fusion_auto_suspended">Fusion је паузиран док је екран искључен. Наставиће с радом када се екран укључи.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

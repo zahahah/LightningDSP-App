@@ -268,6 +268,9 @@
     <string name="audio_format_section_header">Gewenste audioformaat</string>
     <string name="audio_format_processing_header">Audio-verwerking opties</string>
     <string name="audio_format_processing_legacy">Oude modus</string>
+    <string name="audio_format_fusion_auto_suspend">Fusion automatisch pauzeren bij inactiviteit</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Als het scherm uit is en er 30 seconden lang geen audio via Fusion loopt, pauzeert Fusion om stroom te besparen. Fusion wordt hervat zodra het scherm weer aangaat. Audio die tijdens de pauze begint te spelen, volgt de normale audioroute van Android totdat Fusion wordt hervat.</string>
+    <string name="fusion_auto_suspended">Fusion is gepauzeerd zolang het scherm uit is. Fusion wordt hervat zodra het scherm weer aangaat.</string>
     <string name="audio_format_processing_legacy_on">Bevestig globaal aan sessie 0 (verouderd)</string>
     <string name="audio_format_processing_legacy_off">Bevestig aan elke app afzonderlijk</string>
     <string name="audio_format_enhanced_processing">Verbeterde verwerking</string>

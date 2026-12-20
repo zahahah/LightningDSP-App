@@ -109,6 +109,9 @@
     <!-- Root flavor -->
     <!-- Settings -->
     <string name="title_activity_settings">Postavke</string>
+    <string name="audio_format_fusion_auto_suspend">Automatski pauziraj Fusion kad je neaktivan</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Ako je zaslon isključen i kroz Fusion 30 sekundi ne prolazi zvuk, Fusion se pauzira radi uštede energije. Nastavlja s radom kada se zaslon ponovno uključi. Zvuk čija reprodukcija započne tijekom pauze koristi uobičajeni put zvuka u Androidu dok Fusion ne nastavi s radom.</string>
+    <string name="fusion_auto_suspended">Fusion je pauziran dok je zaslon isključen. Nastavit će s radom kada se zaslon ponovno uključi.</string>
     <string name="audio_format_summary_plugin">Convolver optimizacije</string>
     <string name="audio_format_optimization_header">Optimizacije Convolver modula</string>
     <string name="backup_settings">Sigurnosno kopiranje i vraćanje podataka</string>

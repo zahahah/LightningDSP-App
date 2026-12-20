@@ -7,6 +7,21 @@ class FusionModeExperimentContractTest {
     private fun args(uid: String = "10322", seconds: String = "30") = arrayOf(
         "--manual-routing-test", "--uids=$uid", "--seconds=$seconds", "--acknowledge-audio-interruption")
 
+    @Test fun autoSuspendIsBoundedToIdleFusionWhileScreenIsOffAndResumesOnWake() {
+        assertEquals(30_000L, FusionModeAutoSuspendPolicy.IDLE_SCREEN_OFF_TIMEOUT_MILLIS)
+        assertTrue(FusionModeAutoSuspendPolicy.shouldArm(true, true, true, false, true))
+        assertFalse(FusionModeAutoSuspendPolicy.shouldArm(false, true, true, false, true))
+        assertFalse(FusionModeAutoSuspendPolicy.shouldArm(true, false, true, false, true))
+        assertFalse(FusionModeAutoSuspendPolicy.shouldArm(true, true, false, false, true))
+        assertFalse(FusionModeAutoSuspendPolicy.shouldArm(true, true, true, true, true))
+        assertFalse(FusionModeAutoSuspendPolicy.shouldArm(true, true, true, false, false))
+        assertFalse(FusionModeAutoSuspendPolicy.shouldArm(true, true, true, false, true, screenEventsAvailable = false))
+        assertTrue(FusionModeAutoSuspendPolicy.shouldResume(true, true, true))
+        assertFalse(FusionModeAutoSuspendPolicy.shouldResume(true, false, true))
+        assertFalse(FusionModeAutoSuspendPolicy.shouldResume(false, true, true))
+        assertFalse(FusionModeAutoSuspendPolicy.shouldResume(true, true, false))
+    }
+
     @Test fun fusionModeUsesBoundedPeriodAlignedBuffersInsteadOfLargeFixedFloor() {
         assertEquals(240, FusionModeLatencyPolicy.framesPerBurst("240"))
         assertEquals(240, FusionModeLatencyPolicy.framesPerBurst(null))

@@ -13,6 +13,9 @@
     <!-- Rootless flavor -->
     <!-- Root flavor -->
     <!-- Settings -->
+    <string name="audio_format_fusion_auto_suspend">Suspèn automàticament Fusion quan estigui inactiu</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Si la pantalla està apagada i no passa cap àudio per Fusion durant 30 segons, Fusion entra en suspensió per estalviar energia. Es reactiva quan la pantalla es torna a encendre. L\'àudio que es comença a reproduir durant la suspensió segueix la ruta d\'àudio habitual d\'Android fins que Fusion es reactiva.</string>
+    <string name="fusion_auto_suspended">Fusion està en suspensió mentre la pantalla està apagada. Es reactivarà quan la pantalla es torni a encendre.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

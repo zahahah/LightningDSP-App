@@ -56,6 +56,7 @@ class FusionModeBufferedRelayTest {
         var writes = 0
         var running = true
         val events = mutableListOf<String>()
+        val playbackStates = mutableListOf<Boolean>()
         val counts = FusionModePcmRelay.runBuffered(ShortArray(4), { running }, { buffer ->
             when (reads++) {
                 0 -> { buffer.fill(0); 4 }
@@ -73,10 +74,76 @@ class FusionModeBufferedRelayTest {
             hasActivePcm = FusionModePcmRelay::hasSignalAboveSilenceFloor,
             beforePump = { events += "start" },
             onPlaybackIdle = { events += "pause" },
-            onPlaybackResume = { events += "resume" })
+            onPlaybackResume = { events += "resume" },
+            onPlaybackStateChanged = playbackStates::add)
 
         assertEquals(FusionModePcmRelay.Counts(6, 6), counts)
         assertEquals(listOf("start", "write:4", "write:2", "pause", "resume", "write:2"), events)
+        assertEquals(listOf(false, true, false), playbackStates)
+    }
+
+    @Test fun initiallyIdleRelayReportsIdleAfterStartupWithoutWritingSilence() {
+        var reads = 0
+        val states = mutableListOf<Boolean>()
+        FusionModePcmRelay.runBuffered(ShortArray(4), { reads < 2 }, { reads++; 4 },
+            { _, _, _ -> fail("Idle PCM must not be written"); 0 }, {},
+            hasActivePcm = { _, _ -> false }, startPlaybackIdle = true,
+            onPlaybackStateChanged = states::add)
+        assertEquals(listOf(true), states)
+    }
+
+    @Test fun idleSuspendRequestNeedsASecondConfirmationInterval() {
+        var now = 0L
+        var decision: Boolean? = null
+        val counts = FusionModePcmRelay.runBuffered(ShortArray(4), { decision == null }, { 0 },
+            { _, _, _ -> fail("Idle PCM must not be written"); 0 },
+            { now += 50_000_000L }, nowNanos = { ++now }, idlePlaybackTimeoutNanos = 1L,
+            startPlaybackIdle = true,
+            shouldSuspendWhenIdle = { if (decision == null) 1L else null },
+            onIdleSuspendDecision = { _, idle -> decision = idle },
+            suspendConfirmationNanos = 100_000_000L)
+        assertEquals(true, decision)
+        assertEquals(FusionModePcmRelay.Counts(0, 0), counts)
+    }
+
+    @Test fun audioArrivingAtIdleSuspendBoundaryCancelsSuspensionAndIsWritten() {
+        var now = 0L
+        var reads = 0
+        var decision: Boolean? = null
+        var requestActive = false
+        val output = mutableListOf<Short>()
+        val counts = FusionModePcmRelay.runBuffered(ShortArray(4), { decision == null }, { block ->
+            if (reads++ < 2) 0 else { block.fill(12); 4 }
+        }, { block, offset, count ->
+            repeat(count) { output += block[offset + it] }
+            count
+        }, { now += 50_000_000L }, nowNanos = { now }, idlePlaybackTimeoutNanos = 10_000_000L,
+            onPlaybackStateChanged = { if (it) requestActive = true },
+            hasActivePcm = FusionModePcmRelay::hasSignalAboveSilenceFloor,
+            // The helper keeps an accepted request pending until the relay answers,
+            // even if PCM arrives and changes the relay back to active.
+            shouldSuspendWhenIdle = { if (requestActive) 7L else null },
+            onIdleSuspendDecision = { _, idle -> decision = idle },
+            suspendConfirmationNanos = 100_000_000L)
+        assertEquals(false, decision)
+        assertEquals(listOf(12.toShort(), 12.toShort(), 12.toShort(), 12.toShort()), output)
+        assertEquals(FusionModePcmRelay.Counts(4, 4), counts)
+    }
+
+    @Test fun routedPlaybackReportedActiveBeforePcmPreventsIdleSuspension() {
+        var now = 0L
+        var decision: Boolean? = null
+        val states = mutableListOf<Boolean>()
+        val counts = FusionModePcmRelay.runBuffered(ShortArray(4), { decision == null }, { 0 },
+            { _, _, _ -> fail("No PCM has arrived yet"); 0 },
+            { now += 50_000_000L }, nowNanos = { now }, idlePlaybackTimeoutNanos = 10_000_000L,
+            startPlaybackIdle = true, hasActiveSourcePlayback = { true },
+            onPlaybackStateChanged = states::add,
+            shouldSuspendWhenIdle = { 1L },
+            onIdleSuspendDecision = { _, idle -> decision = idle })
+        assertEquals(false, decision)
+        assertEquals(listOf(true, false), states)
+        assertEquals(FusionModePcmRelay.Counts(0, 0), counts)
     }
 
     @Test fun shortCaptureGapsDoNotPausePlayback() {

@@ -13,6 +13,9 @@
     <!-- Rootless flavor -->
     <!-- Root flavor -->
     <!-- Settings -->
+    <string name="audio_format_fusion_auto_suspend">השהיה אוטומטית של Fusion כשאינו בשימוש</string>
+    <string name="audio_format_fusion_auto_suspend_summary">אם המסך כבוי ולא עובר שמע דרך Fusion במשך 30 שניות, Fusion מושהה כדי לחסוך בחשמל וחוזר לפעול כשהמסך נדלק. שמע שמתחיל להתנגן בזמן ההשהיה עובר בנתיב השמע הרגיל של Android עד ש-Fusion חוזר לפעול.</string>
+    <string name="fusion_auto_suspended">Fusion מושהה כל עוד המסך כבוי. הוא יחזור לפעול כשהמסך יידלק.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

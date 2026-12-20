@@ -267,6 +267,9 @@
     <string name="audio_format_header">Обработка аудио</string>
     <string name="audio_format_section_header">Выбранный аудиоформат</string>
     <string name="audio_format_processing_header">Параметры обработки аудио</string>
+    <string name="audio_format_fusion_auto_suspend">Автоматическая приостановка Fusion при простое</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Если при выключенном экране звук не направляется через Fusion в течение 30 секунд, режим приостанавливается для экономии энергии и возобновляет работу при включении экрана. Если воспроизведение начинается во время паузы, звук идёт по обычному маршруту Android, пока Fusion не возобновит работу.</string>
+    <string name="fusion_auto_suspended">Работа Fusion приостановлена, пока экран выключен. Fusion возобновит работу при включении экрана.</string>
     <string name="audio_format_processing_legacy">Режим legacy</string>
     <string name="audio_format_processing_legacy_on">Прикрепить глобально к сессии 0 (устаревшее)</string>
     <string name="audio_format_processing_legacy_off">Прикреплять к каждому приложению отдельно</string>

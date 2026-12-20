@@ -13,6 +13,9 @@
     <!-- Rootless flavor -->
     <!-- Root flavor -->
     <!-- Settings -->
+    <string name="audio_format_fusion_auto_suspend">Samodejno začasno ustavi Fusion ob nedejavnosti</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Če je zaslon izklopljen in 30 sekund prek načina Fusion ni usmerjen noben zvok, se Fusion začasno ustavi, da prihrani energijo. Fusion znova začne delovati, ko se zaslon vklopi. Zvok, ki se začne predvajati med mirovanjem, se usmerja po običajni zvočni poti sistema Android, dokler Fusion znova ne začne delovati.</string>
+    <string name="fusion_auto_suspended">Fusion je začasno ustavljen, dokler je zaslon izklopljen. Znova začne delovati, ko se zaslon vklopi.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

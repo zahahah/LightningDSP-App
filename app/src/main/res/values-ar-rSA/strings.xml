@@ -267,6 +267,9 @@
     <string name="audio_format_header">معالجة الصوت</string>
     <string name="audio_format_section_header">تنسيق الصوت المفضل</string>
     <string name="audio_format_processing_header">خيارات معالجة الصوت</string>
+    <string name="audio_format_fusion_auto_suspend">إيقاف Fusion مؤقتًا تلقائيًا عند الخمول</string>
+    <string name="audio_format_fusion_auto_suspend_summary">إذا ظلت الشاشة مطفأة ولم يمر أي صوت عبر Fusion لمدة 30 ثانية، يتوقف Fusion مؤقتًا لتقليل استهلاك الطاقة في وضع الخمول، ويستأنف عمله عند تشغيل الشاشة. يستخدم الصوت الذي يبدأ تشغيله خلال التوقف المؤقت مسار أندرويد المعتاد إلى أن يستأنف Fusion عمله.</string>
+    <string name="fusion_auto_suspended">Fusion متوقف مؤقتًا ما دامت الشاشة مطفأة. سيستأنف عمله عند تشغيل الشاشة.</string>
     <string name="audio_format_processing_legacy">الوضع القديم</string>
     <string name="audio_format_processing_legacy_on">إرفاق الشامل إلى الجلسة 0 (مهملة)</string>
     <string name="audio_format_processing_legacy_off">إرفاق إلى كل تطبيق على حدة</string>

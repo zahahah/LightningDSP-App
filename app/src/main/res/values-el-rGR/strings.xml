@@ -15,6 +15,9 @@
     <!-- Root flavor -->
     <!-- Settings -->
     <string name="title_activity_settings">Ρυθμίσεων</string>
+    <string name="audio_format_fusion_auto_suspend">Αυτόματη αναστολή του Fusion σε αδράνεια</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Αν η οθόνη είναι σβηστή και δεν δρομολογείται ήχος μέσω του Fusion για 30 δευτερόλεπτα, το Fusion τίθεται σε αναστολή για εξοικονόμηση ενέργειας. Επανενεργοποιείται όταν ανάψει ξανά η οθόνη. Ο ήχος που αρχίζει να αναπαράγεται κατά την αναστολή ακολουθεί τη συνήθη διαδρομή ήχου του Android μέχρι να επανενεργοποιηθεί το Fusion.</string>
+    <string name="fusion_auto_suspended">Το Fusion βρίσκεται σε αναστολή όσο η οθόνη είναι σβηστή. Θα επανενεργοποιηθεί όταν ανάψει ξανά η οθόνη.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

@@ -165,4 +165,37 @@ class FusionModeIntegrationContractTest {
         assertTrue(helper.contains("stabilityMode = args[7].endsWith(\"=1\")"))
         assertTrue(helper.contains("FusionModePlaybackBufferTuner(recoveryFloor, config.stabilityMode)"))
     }
+
+    @Test fun idleAutoSuspendIsDefaultOnAndOnlyRunsInsideFusion() {
+        val preferences = read("main/res/xml/app_audio_format_preferences.xml")
+        val defaults = read("main/res/values/defaults.xml")
+        val fragment = read("main/java/lightning/dsp/fragment/settings/SettingsAudioFormatFragment.kt")
+        val controller = read("root/java/lightning/dsp/interop/fusionmode/FusionModeModeController.kt")
+        val supervisor = read("root/java/lightning/dsp/interop/fusionmode/FusionModeSupervisor.kt")
+        val relay = read("root/java/lightning/dsp/interop/fusionmode/FusionModeExperimentContract.kt")
+        val helper = read("root/java/lightning/dsp/interop/fusionmode/FusionModeRoutingExperiment.kt")
+        val service = read("main/java/lightning/dsp/service/RootAudioProcessorService.kt")
+
+        assertTrue(preferences.contains("@string/key_audioformat_fusion_auto_suspend"))
+        assertTrue(defaults.contains("default_audioformat_fusion_auto_suspend\" translatable=\"false\">true"))
+        assertTrue(fragment.contains("fusionOptions?.isVisible = isRoot() && mixerEnabled"))
+        assertTrue(controller.contains("FusionModeAutoSuspendPolicy.IDLE_SCREEN_OFF_TIMEOUT_MILLIS"))
+        assertTrue(controller.contains("Intent.ACTION_SCREEN_ON"))
+        assertTrue(controller.contains("Intent.ACTION_SCREEN_OFF"))
+        assertTrue(controller.contains("fusionRequested = requested && modeAndPowerWanted()"))
+        assertTrue(controller.contains("screenEventsAvailable = screenReceiverRegistered"))
+        assertTrue(controller.contains("idleSuspendTask?.cancel(false)"))
+        assertTrue(controller.contains("supervisor.suspendIfPlaybackIdle()"))
+        assertTrue(controller.contains("suspendFusionForIdle()"))
+        assertTrue(controller.contains("supervisor.close()"))
+        val reconciliation = controller.substringAfter("private fun reconcile").substringBefore("private fun onScreenInteractivityChanged")
+        assertTrue(reconciliation.lastIndexOf("cancelIdleSuspend()") < reconciliation.indexOf("if (running) supervisor.close()"))
+        assertTrue(relay.contains("onPlaybackStateChanged: (Boolean) -> Unit"))
+        assertTrue(relay.contains("shouldSuspendWhenIdle: () -> Long?"))
+        assertTrue(helper.contains("APP_MIXER:PLAYBACK_IDLE"))
+        assertTrue(helper.contains("APP_MIXER:PLAYBACK_ACTIVE"))
+        assertTrue(supervisor.contains("onPlaybackIdleStateChanged(processGeneration, true)"))
+        assertTrue(supervisor.contains("onPlaybackIdleStateChanged(processGeneration, false)"))
+        assertTrue(service.contains("if (notifyUser) android.widget.Toast"))
+    }
 }

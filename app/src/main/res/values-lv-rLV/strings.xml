@@ -13,6 +13,9 @@
     <!-- Rootless flavor -->
     <!-- Root flavor -->
     <!-- Settings -->
+    <string name="audio_format_fusion_auto_suspend">Automātiski apturēt „Fusion” dīkstāvē</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Ja ekrāns ir izslēgts un 30 sekundes skaņa netiek novirzīta caur „Fusion”, režīms tiek apturēts, lai taupītu enerģiju, un atsāk darbu, kad ekrāns ieslēdzas. Ja atskaņošana sākas, kamēr „Fusion” ir apturēts, skaņa tiek novirzīta pa ierasto „Android” maršrutu, līdz „Fusion” atsāk darbu.</string>
+    <string name="fusion_auto_suspended">„Fusion” darbība ir apturēta, kamēr ekrāns ir izslēgts. „Fusion” atsāks darbu, kad ekrāns ieslēgsies.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

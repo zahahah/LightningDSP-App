@@ -268,6 +268,9 @@
     <string name="audio_format_section_header">Format audio préféré</string>
     <string name="audio_format_processing_header">Options du traitement audio</string>
     <string name="audio_format_processing_legacy">Mode hérité</string>
+    <string name="audio_format_fusion_auto_suspend">Suspendre automatiquement Fusion en cas d\'inactivité</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Si l\'écran est éteint et qu\'aucun flux audio ne passe par Fusion pendant 30 secondes, Fusion se met en veille pour économiser de l\'énergie. Il se réactive lorsque l\'écran se rallume. Le son dont la lecture démarre pendant la mise en veille suit le circuit audio habituel d\'Android jusqu\'à la réactivation de Fusion.</string>
+    <string name="fusion_auto_suspended">Fusion est en veille tant que l\'écran est éteint. Il se réactive dès que l\'écran se rallume.</string>
     <string name="audio_format_processing_legacy_on">Attacher globalement à la session 0 (obsolète)</string>
     <string name="audio_format_processing_legacy_off">Attacher chaque application individuellement</string>
     <string name="audio_format_enhanced_processing">Traitement amélioré</string>

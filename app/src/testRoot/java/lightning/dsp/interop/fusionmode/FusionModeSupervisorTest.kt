@@ -13,6 +13,8 @@ class FusionModeSupervisorTest {
         private val acknowledge: Boolean = true,
         private val failBeforeRoute: Boolean = false,
         private val rejectUpdate: Boolean = false,
+        private val reportPlaybackStates: Boolean = false,
+        private val suspendDecision: String? = null,
     ) : Process() {
         private val responses = PipedInputStream()
         private val responseWriter = PipedOutputStream(responses)
@@ -36,11 +38,22 @@ class FusionModeSupervisorTest {
                 if (first != null) commands.add(first)
                 if (first == "READY") {
                     responseWriter.write("APP_MIXER:ROUTING\n".toByteArray()); responseWriter.flush()
+                    if (reportPlaybackStates) {
+                        responseWriter.write("APP_MIXER:PLAYBACK_IDLE\nAPP_MIXER:PLAYBACK_ACTIVE\n".toByteArray())
+                        responseWriter.flush()
+                    }
                     responseWriter.write("APP_MIXER:RUNNING session=42\n".toByteArray()); responseWriter.flush()
                     while (true) {
                         val next = input.readLine() ?: break
                         commands.add(next)
                         if (next == "STOP") break
+                        if (next.startsWith("SUSPEND_IF_IDLE ")) {
+                            val id = next.removePrefix("SUSPEND_IF_IDLE ")
+                            responseWriter.write("APP_MIXER:SUSPEND_DECISION $id ${suspendDecision ?: "ACTIVE"}\n".toByteArray())
+                            responseWriter.flush()
+                            continue
+                        }
+                        if (next.startsWith("CANCEL_SUSPEND ")) continue
                         if (next.startsWith("UPDATE ")) {
                             val id = next.split(' ')[1]
                             responseWriter.write("APP_MIXER:${if (rejectUpdate) "UPDATE_FAILED" else "UPDATED"} $id\n".toByteArray())
@@ -106,6 +119,33 @@ class FusionModeSupervisorTest {
         assertEquals(listOf("READY", "UPDATE 1 0 0,10004,10322"), helper.commands)
         supervisor.close()
         assertTrue(released)
+    }
+
+    @Test fun playbackIdleAndActiveEventsReachTheModeControllerWithoutFillingResponseQueue() {
+        val helper = Helper(reportPlaybackStates = true)
+        val states = java.util.concurrent.CopyOnWriteArrayList<Boolean>()
+        val receivedBoth = CountDownLatch(2)
+        val supervisor = FusionModeSupervisor({ helper }, { AutoCloseable {} }, { AutoCloseable {} },
+            onPlaybackIdleStateChanged = { _, idle -> states += idle; receivedBoth.countDown() })
+        assertTrue(supervisor.start())
+        assertTrue(receivedBoth.await(2, TimeUnit.SECONDS))
+        assertEquals(listOf(true, false), states)
+        supervisor.close()
+    }
+
+    @Test fun idleSuspendHandshakeAcceptsOnlyAConfirmedHelperDecision() {
+        val idleHelper = Helper(suspendDecision = "IDLE")
+        val idleSupervisor = FusionModeSupervisor({ idleHelper }, { AutoCloseable {} }, { AutoCloseable {} })
+        assertTrue(idleSupervisor.start())
+        assertEquals(true, idleSupervisor.suspendIfPlaybackIdle())
+        idleSupervisor.close()
+
+        val activeHelper = Helper(suspendDecision = "ACTIVE")
+        val activeSupervisor = FusionModeSupervisor({ activeHelper }, { AutoCloseable {} }, { AutoCloseable {} })
+        assertTrue(activeSupervisor.start())
+        assertEquals(false, activeSupervisor.suspendIfPlaybackIdle())
+        assertTrue(activeSupervisor.isActive())
+        activeSupervisor.close()
     }
 
     @Test fun rejectedRuleUpdateClosesRouteRatherThanClaimingSelectionApplied() {

@@ -18,6 +18,9 @@
     <!-- Root flavor -->
     <!-- Settings -->
     <string name="title_activity_settings">Indstillinger</string>
+    <string name="audio_format_fusion_auto_suspend">Sæt automatisk Fusion på pause ved inaktivitet</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Hvis der ikke sendes lyd gennem Fusion i 30 sekunder, mens skærmen er slukket, sættes Fusion på pause for at spare strøm. Fusion genoptages, når skærmen tændes igen. Lyd, der startes under pausen, følger Androids normale lydrute, indtil Fusion genoptages.</string>
+    <string name="fusion_auto_suspended">Fusion er sat på pause, mens skærmen er slukket. Fusion genoptages, når skærmen tændes igen.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

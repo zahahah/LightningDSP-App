@@ -13,6 +13,9 @@
     <!-- Rootless flavor -->
     <!-- Root flavor -->
     <!-- Settings -->
+    <string name="audio_format_fusion_auto_suspend">Sett Fusion automatisk på pause ved inaktivitet</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Hvis skjermen er av og ingen lyd går gjennom Fusion på 30 sekunder, settes Fusion på pause for å spare strøm. Fusion gjenopptas når skjermen slås på igjen. Lyd som startes mens Fusion er satt på pause, følger den vanlige lydruten i Android til Fusion gjenopptas.</string>
+    <string name="fusion_auto_suspended">Fusion er satt på pause mens skjermen er av. Fusion gjenopptas når skjermen slås på igjen.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

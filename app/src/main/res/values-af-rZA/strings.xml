@@ -15,6 +15,9 @@
     <!-- Root flavor -->
     <!-- Settings -->
     <string name="title_activity_settings"></string>
+    <string name="audio_format_fusion_auto_suspend">Onderbreek Fusion outomaties wanneer dit onaktief is</string>
+    <string name="audio_format_fusion_auto_suspend_summary">As geen oudio vir 30 sekondes deur Fusion gelei word terwyl die skerm af is nie, word Fusion onderbreek om krag te bespaar. Fusion word weer aktief sodra die skerm aanskakel. Oudio wat tydens die onderbreking begin speel, volg Android se gewone oudioroete totdat Fusion weer aktief is.</string>
+    <string name="fusion_auto_suspended">Fusion is onderbreek terwyl die skerm af is. Dit word weer aktief sodra die skerm aanskakel.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

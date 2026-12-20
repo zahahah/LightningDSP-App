@@ -67,6 +67,9 @@
     <!-- Root flavor -->
     <!-- Settings -->
     <string name="title_activity_settings">Setări</string>
+    <string name="audio_format_fusion_auto_suspend">Suspendă automat Fusion când este inactiv</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Dacă ecranul este stins și niciun sunet nu trece prin Fusion timp de 30 de secunde, Fusion se suspendă pentru a economisi energie. Fusion se reactivează când ecranul se aprinde din nou. Sunetul a cărui redare începe în timpul suspendării urmează traseul audio obișnuit al sistemului Android până la reactivarea modului Fusion.</string>
+    <string name="fusion_auto_suspended">Fusion este suspendat cât timp ecranul este stins. Se va reactiva când ecranul se aprinde din nou.</string>
     <string name="backup_settings">Backup și restaurare</string>
     <!-- Theme names -->
     <!-- File library preference -->

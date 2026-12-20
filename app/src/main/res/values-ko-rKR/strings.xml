@@ -267,6 +267,9 @@
     <string name="audio_format_header">오디오 처리</string>
     <string name="audio_format_section_header">선호 오디오 형식</string>
     <string name="audio_format_processing_header">오디오 처리 옵션</string>
+    <string name="audio_format_fusion_auto_suspend">유휴 상태에서 Fusion 자동 일시 중지</string>
+    <string name="audio_format_fusion_auto_suspend_summary">화면이 꺼진 상태에서 30초 동안 Fusion을 거치는 오디오가 없으면 대기 전력 소모를 줄이기 위해 Fusion이 일시 중지됩니다. 화면이 켜지면 Fusion이 다시 작동합니다. 일시 중지 중에 재생을 시작한 오디오는 Fusion이 다시 작동할 때까지 Android의 일반 오디오 경로를 사용합니다.</string>
+    <string name="fusion_auto_suspended">화면이 꺼져 있는 동안 Fusion이 일시 중지된 상태입니다. 화면이 켜지면 다시 작동합니다.</string>
     <string name="audio_format_processing_legacy">레거시 모드</string>
     <string name="audio_format_processing_legacy_on">세션 0에 전역 연결 (폐지 예정)</string>
     <string name="audio_format_processing_legacy_off">각 앱에 개별 연결</string>

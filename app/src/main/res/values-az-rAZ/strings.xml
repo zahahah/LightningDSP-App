@@ -13,6 +13,9 @@
     <!-- Rootless flavor -->
     <!-- Root flavor -->
     <!-- Settings -->
+    <string name="audio_format_fusion_auto_suspend">Boşda olarkən Fusion-u avtomatik dayandır</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Ekran sönülü ikən 30 saniyə ərzində Fusion vasitəsilə heç bir səs ötürülməzsə, enerjiyə qənaət etmək üçün Fusion müvəqqəti dayanır. Ekran yenidən yandıqda Fusion işini davam etdirir. Fasilə zamanı səsləndirilməyə başlayan audio Fusion işini davam etdirənədək Android-in adi səs marşrutu ilə ötürülür.</string>
+    <string name="fusion_auto_suspended">Ekran sönülü olduğu müddətdə Fusion fasilədədir. Ekran yenidən yandıqda Fusion işini davam etdirəcək.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

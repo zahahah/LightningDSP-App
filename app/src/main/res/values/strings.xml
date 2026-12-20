@@ -313,6 +313,9 @@
     <string name="audio_format_processing_app_mixer">Fusion Mode</string>
     <string name="audio_format_processing_app_mixer_summary">Routes app audio through a virtual relay and applies effects. It lets you control effects per app. It\'s the most stable mode, but may add some delay. Requires root, not a mounting metamodule.</string>
     <string name="audio_format_fusion_options_header">Fusion Mode options</string>
+    <string name="audio_format_fusion_auto_suspend">Auto-suspend Fusion when idle</string>
+    <string name="audio_format_fusion_auto_suspend_summary">After 30 seconds without routed audio while the screen is off, Fusion suspends to reduce idle power use and resumes when the screen wakes. Audio started while suspended uses Android\'s normal route until Fusion resumes.</string>
+    <string name="fusion_auto_suspended">Fusion is suspended while the screen is off. It will resume when the screen wakes.</string>
     <string name="audio_format_fusion_stability_mode">Increase Fusion Buffer</string>
     <string name="audio_format_fusion_stability_mode_summary">Lets the output buffer grow from 30 to 80 ms, which adds delay. If audio glitches occur, this may help reduce them. Restart Fusion Mode after changing.</string>
     <string name="audio_format_fusion_media_key_toggle" tools:ignore="MissingTranslation">Fusion media key toggle</string>

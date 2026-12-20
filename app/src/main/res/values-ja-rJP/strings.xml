@@ -270,6 +270,9 @@
     <string name="audio_format_header">オーディオ処理</string>
     <string name="audio_format_section_header">優先する音声形式</string>
     <string name="audio_format_processing_header">オーディオ処理オプション</string>
+    <string name="audio_format_fusion_auto_suspend">未使用時に Fusion を自動で一時停止</string>
+    <string name="audio_format_fusion_auto_suspend_summary">画面が消灯している間に Fusion を経由する音声が 30 秒間ないと、待機時の電力消費を抑えるために Fusion が一時停止します。画面が点灯すると再開します。一時停止中に再生を開始した音声は、Fusion が再開するまで Android の通常の音声経路を使用します。</string>
+    <string name="fusion_auto_suspended">画面の消灯中は Fusion を一時停止しています。画面が点灯すると再開します。</string>
     <string name="audio_format_processing_legacy">レガシーモード</string>
     <string name="audio_format_processing_legacy_on">セッション0をグローバルにアタッチする(非推奨)</string>
     <string name="audio_format_processing_legacy_off">各アプリに個別に添付</string>

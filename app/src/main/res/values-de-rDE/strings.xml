@@ -268,6 +268,9 @@
     <string name="audio_format_section_header">Bevorzugtes Audioformat</string>
     <string name="audio_format_processing_header">Audioverarbeitungsoptionen</string>
     <string name="audio_format_processing_legacy">Legacymodus</string>
+    <string name="audio_format_fusion_auto_suspend">Fusion bei Inaktivität automatisch pausieren</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Wenn der Bildschirm ausgeschaltet ist und 30 Sekunden lang kein Ton über Fusion geleitet wird, pausiert Fusion, um Strom zu sparen. Sobald der Bildschirm wieder angeht, wird Fusion wieder aktiv. Audio, dessen Wiedergabe während der Pause startet, läuft bis dahin über den normalen Audiopfad von Android.</string>
+    <string name="fusion_auto_suspended">Fusion pausiert, solange der Bildschirm aus ist. Die Verarbeitung wird fortgesetzt, sobald der Bildschirm wieder angeht.</string>
     <string name="audio_format_processing_legacy_on">Globale Sitzung 0 anhängen (veraltet)</string>
     <string name="audio_format_processing_legacy_off">An jede App individuell anhängen</string>
     <string name="audio_format_enhanced_processing">Erweiterte Verarbeitung</string>

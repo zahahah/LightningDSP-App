@@ -13,6 +13,9 @@
     <!-- Rootless flavor -->
     <!-- Root flavor -->
     <!-- Settings -->
+    <string name="audio_format_fusion_auto_suspend">Автоматично спиране на Fusion при неактивност</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Ако екранът е изключен и в продължение на 30 секунди през Fusion не преминава звук, Fusion временно спира, за да пести енергия. Fusion възобновява работа, когато екранът се включи отново. Звукът, чието възпроизвеждане започне през това време, минава по обичайния аудиомаршрут на Android, докато Fusion възобнови работа.</string>
+    <string name="fusion_auto_suspended">Fusion е временно спрян, докато екранът е изключен. Ще възобнови работа, когато екранът се включи отново.</string>
     <!-- Theme names -->
     <!-- File library preference -->
     <!-- LightningDSP engine messages -->

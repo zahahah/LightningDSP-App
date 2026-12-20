@@ -267,6 +267,9 @@
     <string name="audio_format_header">Đang xử lý Âm thanh</string>
     <string name="audio_format_section_header">Định dạng âm thanh ưa thích</string>
     <string name="audio_format_processing_header">Tùy chọn xử lý âm thanh</string>
+    <string name="audio_format_fusion_auto_suspend">Tự động tạm dừng Fusion khi không hoạt động</string>
+    <string name="audio_format_fusion_auto_suspend_summary">Nếu màn hình đang tắt và không có âm thanh đi qua Fusion trong 30 giây, Fusion sẽ tạm dừng để tiết kiệm điện khi không hoạt động và hoạt động trở lại khi màn hình sáng. Âm thanh bắt đầu phát trong lúc Fusion tạm dừng sẽ đi theo tuyến âm thanh thông thường của Android cho đến khi Fusion hoạt động trở lại.</string>
+    <string name="fusion_auto_suspended">Fusion đang tạm dừng khi màn hình tắt. Fusion sẽ hoạt động trở lại khi màn hình sáng.</string>
     <string name="audio_format_processing_legacy">Chế độ cổ điển</string>
     <string name="audio_format_processing_legacy_on">Gán toàn bộ vào phiên 0 (Bị loại bỏ)</string>
     <string name="audio_format_processing_legacy_off">Gán vào từng ứng dụng riêng lẻ</string>

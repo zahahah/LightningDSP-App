@@ -88,6 +88,9 @@
     <!-- Settings -->
     <string name="title_activity_settings">सेटिंग्स</string>
     <string name="backup_settings">बैकअप और पुनर्स्थापना</string>
+    <string name="audio_format_fusion_auto_suspend">इस्तेमाल न होने पर Fusion को अपने आप रोकें</string>
+    <string name="audio_format_fusion_auto_suspend_summary">स्क्रीन बंद रहने के दौरान अगर 30 सेकंड तक कोई ऑडियो Fusion से नहीं गुज़रता, तो बिजली की खपत कम करने के लिए Fusion अस्थायी रूप से रुक जाता है। स्क्रीन चालू होने पर यह फिर से काम करने लगता है। इस बीच शुरू होने वाला ऑडियो, Fusion के दोबारा चालू होने तक Android के सामान्य ऑडियो रूट से चलता है।</string>
+    <string name="fusion_auto_suspended">स्क्रीन बंद है, इसलिए Fusion अस्थायी रूप से रुका हुआ है। स्क्रीन चालू होने पर यह फिर से काम करने लगेगा।</string>
     <!-- Theme names -->
     <string name="theme_default">डिफॉल्ट</string>
     <!-- File library preference -->

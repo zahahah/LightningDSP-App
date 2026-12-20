@@ -16,6 +16,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -110,6 +111,10 @@ object FusionModeRoutingExperiment {
         }
         val commands = ArrayBlockingQueue<String>(1)
         val updater = AtomicReference<((Set<Int>, Boolean, Set<Int>) -> Boolean)?>(null)
+        val idleSuspendRequestId = AtomicLong(0L)
+        val idleSuspendDecisionId = AtomicLong(0L)
+        val idleSuspendDecisionWasIdle = AtomicBoolean(false)
+        val reportedIdleSuspendDecisionId = AtomicLong(0L)
         Thread {
             try {
                 val input = System.`in`.bufferedReader()
@@ -120,6 +125,18 @@ object FusionModeRoutingExperiment {
                         val line = FusionModeControlProtocol.readCommand(input,
                             if (config.directPolicyUpdates) FusionModeExperimentConfig.MAX_DIRECT_POLICY_UPDATE_CHARS else 256) ?: break
                         if (line == "STOP") break
+                        if (line.startsWith("SUSPEND_IF_IDLE ")) {
+                            val id = line.removePrefix("SUSPEND_IF_IDLE ").toLongOrNull()
+                            if (id == null || id <= 0) break
+                            idleSuspendRequestId.set(id)
+                            continue
+                        }
+                        if (line.startsWith("CANCEL_SUSPEND ")) {
+                            val id = line.removePrefix("CANCEL_SUSPEND ").toLongOrNull()
+                            if (id == null || id <= 0) break
+                            idleSuspendRequestId.compareAndSet(id, 0L)
+                            continue
+                        }
                         val parts = line.split(' ', limit = 5)
                         if (parts.size !in 4..5 || parts[0] != "UPDATE" || parts[1].toLongOrNull() == null || parts[2] !in setOf("0", "1")) break
                         val ok = runCatching {
@@ -138,7 +155,8 @@ object FusionModeRoutingExperiment {
                 }
             } finally { stop.set(true); commands.offer("STOP") }
         }.apply { name = "FusionMode-owner-pipe"; isDaemon = true; start() }
-        run(context, config, stop, updater, if (supervised) { session ->
+        run(context, config, stop, updater, idleSuspendRequestId, idleSuspendDecisionId,
+            idleSuspendDecisionWasIdle, reportedIdleSuspendDecisionId, if (supervised) { session ->
             println("APP_MIXER:SESSION $session")
             System.out.flush()
             check(commands.poll(10, TimeUnit.SECONDS) == "READY" && !stop.get()) {
@@ -149,6 +167,8 @@ object FusionModeRoutingExperiment {
 
     private fun run(context: Context, config: FusionModeExperimentConfig, stop: AtomicBoolean,
                     updater: AtomicReference<((Set<Int>, Boolean, Set<Int>) -> Boolean)?>,
+                    idleSuspendRequestId: AtomicLong, idleSuspendDecisionId: AtomicLong,
+                    idleSuspendDecisionWasIdle: AtomicBoolean, reportedIdleSuspendDecisionId: AtomicLong,
                     prepareExternalEffect: ((Int) -> Unit)?) {
         val audio = context.getSystemService(AudioManager::class.java)
         val sourcePlaybackObserver = FusionModeSourcePlaybackObserver(audio, config)
@@ -210,6 +230,9 @@ object FusionModeRoutingExperiment {
         var effect: AudioEffect? = null
         var localDsp: FusionModeLocalDsp? = null
         var mediaKeyBridge: FusionMediaKeySessionBridge? = null
+        val playbackIdleState = AtomicReference<Boolean?>(null)
+        val playbackStateReporterRunning = AtomicBoolean(false)
+        var playbackStateReporter: Thread? = null
         val routeLock = Any()
         try {
             check(!stop.get()) { "Owner pipe closed before routing" }
@@ -282,6 +305,28 @@ object FusionModeRoutingExperiment {
             val timing = FusionModeDspTiming()
             val captureTimestamp = AudioTimestamp()
             if (lightning.dsp.utils.logging.DiagnosticMode.isEnabled()) System.err.println("Fusion Mode relay: backend=${if (config.localDsp) "local-dsp" else "framework"} performanceMode=${target.performanceMode} sampleRate=${target.sampleRate}")
+            fun reportIdleSuspendDecisionIfNew() {
+                val decisionId = idleSuspendDecisionId.get()
+                val reported = reportedIdleSuspendDecisionId.get()
+                if (decisionId > reported && reportedIdleSuspendDecisionId.compareAndSet(reported, decisionId)) {
+                    println("APP_MIXER:SUSPEND_DECISION $decisionId ${if (idleSuspendDecisionWasIdle.get()) "IDLE" else "ACTIVE"}")
+                    System.out.flush()
+                }
+            }
+            playbackStateReporterRunning.set(true)
+            playbackStateReporter = Thread {
+                var lastState: Boolean? = null
+                while (playbackStateReporterRunning.get()) {
+                    reportIdleSuspendDecisionIfNew()
+                    val idle = playbackIdleState.get()
+                    if (idle != null && idle != lastState) {
+                        println(if (idle) "APP_MIXER:PLAYBACK_IDLE" else "APP_MIXER:PLAYBACK_ACTIVE")
+                        System.out.flush()
+                        lastState = idle
+                    }
+                    try { Thread.sleep(100) } catch (_: InterruptedException) { break }
+                }
+            }.apply { isDaemon = true; name = "FusionMode-playback-state"; start() }
             val counts = FusionModePcmRelay.runBuffered(ShortArray(relayFrames * FusionModeLatencyPolicy.CHANNELS),
                 shouldContinue = { !stop.get() && SystemClock.elapsedRealtime() < deadline },
                 read = { input ->
@@ -403,10 +448,22 @@ object FusionModeRoutingExperiment {
                 onPlaybackResume = {
                     if (target.playState != AudioTrack.PLAYSTATE_PLAYING) target.play()
                     if (diagnosticEnabled) System.err.println("Fusion Mode relay: resumed output track for active routed source playback")
+                },
+                onPlaybackStateChanged = playbackIdleState::set,
+                shouldSuspendWhenIdle = { idleSuspendRequestId.get().takeIf { it > 0L } },
+                onIdleSuspendDecision = { id, idle ->
+                    if (idleSuspendRequestId.compareAndSet(id, 0L)) {
+                        idleSuspendDecisionWasIdle.set(idle)
+                        idleSuspendDecisionId.set(id)
+                    }
                 })
+            reportIdleSuspendDecisionIfNew()
             println("APP_MIXER:STOP samplesRead=${counts.readSamples} samplesWritten=${counts.writtenSamples} silentSamplesSkipped=${counts.discardedSilentSamples} postPauseSamplesSkipped=${counts.discardedPostPauseSamples}; counters are NOT coverage proof")
         } finally {
             stop.set(true)
+            playbackStateReporterRunning.set(false)
+            playbackStateReporter?.interrupt()
+            runCatching { playbackStateReporter?.join(250) }
             updater.set(null)
             // Every cleanup is attempted independently; rollback is never skipped after an error.
             var cleanupFailure: Throwable? = null
