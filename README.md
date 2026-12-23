@@ -4,8 +4,8 @@ LightningDSP is my audio pocket knife for Android. It is a root audio-effects
 module and companion app for shaping sound and managing volume. Keep your
 favorite music player. LightningDSP works alongside it.
 
-The latest stable releases are [module 6.7.7](https://github.com/zahahah/LightningDSP/releases/tag/v6.7.7)
-and [app 1.7.7](https://github.com/zahahah/LightningDSP-App/releases/tag/LightningDSPManager-1.7.7).
+The latest stable releases are [module 6.7.8](https://github.com/zahahah/LightningDSP/releases/tag/v6.7.8)
+and [app 1.7.8](https://github.com/zahahah/LightningDSP-App/releases/tag/LightningDSPManager-1.7.8).
 The module ZIP includes the signed root app. An APK by itself does not install
 the audio driver.
 
